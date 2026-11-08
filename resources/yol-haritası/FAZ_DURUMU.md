@@ -286,9 +286,9 @@ flutter build appbundle --release --flavor prod -t lib/main.dart --dart-define=R
 
 ## ▶ FAZ 7 — v1.0.0 Lansman (AKTİF)
 
-**Hedef:** ~2026-07-14 · **Güncelleme:** 2026-08-09
+**Hedef:** ~2026-07-14 · **Güncelleme:** 2026-11-08
 
-- [ ] App Store & Google Play submit *(Android-first: Play; iOS «Yakında»)*
+- [ ] App Store & Google Play submit *(Android-first: Play; iOS: Team `77462Y5U57`, GoogleService-Info + PrivacyInfo + Debug/Release `aps-environment` hazır — insan checklist: `APPSTORE_CIKIS.md`; blok: PLA + APNs .p8 Firebase + Connect metadata + RevenueCat `appl_`)*
 - [x] Landing page güncelleme *(AidatPro ilhamı: yönetici/sakin paneli, istatistik şeridi, uzun fayda bölümleri + tema kalıcılığı — `web/` deploy 2026-08-09)*
 - [x] Firebase Analytics & Crashlytics
 - [ ] v1.0.0 release tag *(pubspec hâlâ `0.6.14+2000000026`; 1.0.0 bump + git tag yalnızca kullanıcı onayı)*

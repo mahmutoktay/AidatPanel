@@ -93,8 +93,9 @@ void main() async {
 /// Tek hata yönetimi fonksiyonu — platform'a göre Crashlytics entegrasyonunu
 /// da dahil eder. Firebase init sonrası çağrılmalıdır.
 Future<void> _installErrorHandlers() async {
-  final useCrashlytics =
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  final useCrashlytics = !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   if (useCrashlytics) {
     try {

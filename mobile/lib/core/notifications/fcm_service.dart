@@ -99,6 +99,22 @@ class FcmService {
 
     String? token;
     try {
+      // iOS: FCM token APNs token'a bağlı; erken getToken() null dönebilir.
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        String? apns = await _messaging.getAPNSToken();
+        if (apns == null || apns.isEmpty) {
+          for (var i = 0; i < 5 && (apns == null || apns.isEmpty); i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 500));
+            apns = await _messaging.getAPNSToken();
+          }
+        }
+        if ((apns == null || apns.isEmpty) && kDebugMode) {
+          debugPrint(
+            '[FCM] APNs token henüz yok; getToken denenecek. '
+            'Firebase Console\'a APNs .p8 yüklenmiş olmalı.',
+          );
+        }
+      }
       token = await _messaging.getToken();
       if (token == null || token.isEmpty) {
         await Future<void>.delayed(const Duration(seconds: 1));

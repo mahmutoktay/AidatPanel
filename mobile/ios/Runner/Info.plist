@@ -71,6 +71,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Profil fotoğrafı ve talep ekleri için kamerayla fotoğraf çekmemiz gerekiyor.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

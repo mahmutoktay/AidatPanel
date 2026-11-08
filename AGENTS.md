@@ -330,7 +330,7 @@ Abonelik kotası: buildingQuotaService → toplam bina sayısı (tekil + site al
 
 | Görev | Durum |
 |-------|-------|
-| App Store & Google Play submit | Bekliyor (Android-first) |
+| App Store & Google Play submit | Bekliyor (Android-first; iOS Team `77462Y5U57`; insan: `resources/yol-haritası/APPSTORE_CIKIS.md` — PLA + APNs + Connect + RC) |
 | Landing page güncelleme | ✅ Premium redesign (`web/` marka token + SEO) + `bash web/scripts/deploy.sh` |
 | Firebase Analytics & Crashlytics | ✅ Tamamlandı |
 | Abonelik Temel/Business + kota | ✅ Backend + mobil paywall |
@@ -493,6 +493,21 @@ Backend'den dönen her yanıt şu formatta olmalıdır:
 - Phone Auth reCAPTCHA site key'leri varsayılan olarak Identity Platform ile gömülü; override: `--dart-define=RECAPTCHA_ANDROID_SITE_KEY=...` / `RECAPTCHA_IOS_SITE_KEY=...`.
 - prodRelease: AGP 8.13.2; R8 minify + optimized resource shrink + class repackaging açık (`proguard-rules.pro`); mapping → build/app/outputs/mapping/prodRelease/mapping.txt (Crashlytics upload görevi + Play deobfuscation).
 - Dart obfuscation ayrı/opsiyonel: --obfuscate --split-debug-info=build/debug-info
+```
+
+### 6.6.1 iOS IPA / TestFlight
+
+```
+1. Ücretli Apple Developer Team (Push + Associated Domains kişisel Team ile imzalanamaz).
+2. Xcode → Signing & Capabilities: Team 77462Y5U57; Bundle ID com.aidatpanel.mobile.
+3. Firebase Console → APNs Auth Key (.p8) iOS app'e yükle; GoogleService-Info.plist ios/Runner/'da.
+4. Entitlements: Debug Runner.entitlements (aps development); Release/Profile RunnerRelease.entitlements (production).
+5. flutter build ipa --release -t lib/main.dart --dart-define=REVENUECAT_IOS_KEY=appl_...
+   (--export-options-plist=ios/ExportOptions.plist — şablon: ExportOptions.plist.example, Team 77462Y5U57)
+6. Çıktı: mobile/build/ios/ipa/*.ipa → Transporter / Xcode Organizer → TestFlight.
+- iOS’ta Android prod/dev flavor yok; düz Runner kullanılır.
+- AASA: web/.well-known/apple-app-site-association → bash web/scripts/deploy.sh --include-well-known
+- İnsan adımları (PLA, Connect, RevenueCat): resources/yol-haritası/APPSTORE_CIKIS.md
 ```
 
 ### 6.7 Veritabanı Şema Kısıtları

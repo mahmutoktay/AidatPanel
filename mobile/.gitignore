@@ -52,3 +52,6 @@ app.*.map.json
 /android/upload-keystore.jks
 /android/*.jks
 /android/*.keystore
+
+# iOS IPA export (örnek: ExportOptions.plist.example — Team ID doldurulmuş şablon)
+/ios/ExportOptions.plist

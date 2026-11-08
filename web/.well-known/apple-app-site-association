@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "REPLACE_WITH_TEAM_ID.com.aidatpanel.mobile",
+        "appID": "77462Y5U57.com.aidatpanel.mobile",
         "paths": ["/join", "/join/*"]
       }
     ]
