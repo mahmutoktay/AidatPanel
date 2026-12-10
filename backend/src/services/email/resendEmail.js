@@ -1,4 +1,5 @@
 import { logger } from "../../config/logger.js";
+import { maskEmail } from "../../utils/piiMasking.js";
 
 /**
  * Resend ile işlem e-postası gönderir.
@@ -29,12 +30,12 @@ export async function sendResendEmail({ to, subject, html }) {
       type: "resend_email_error",
       status: res.status,
       body: text,
-      to,
+      to: maskEmail(to),
     });
     return { ok: false, error: text };
   }
 
-  logger.info({ type: "resend_email_sent", to, subject });
+  logger.info({ type: "resend_email_sent", to: maskEmail(to), subject });
   return { ok: true };
 }
 

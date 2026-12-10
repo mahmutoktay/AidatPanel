@@ -1,10 +1,12 @@
 /**
  * Dekont debug logları — production öncesi izleme.
- * Temizlik: bu dosyayı kaldırın veya DEKONT_DEBUG=false yapın.
+ * Varsayılan: production'da kapalı, diğer ortamlarda açık. DEKONT_DEBUG=true|false ile zorlanır. [SEC-22]
  */
 import { logger } from "../config/logger.js";
 
-const ENABLED = process.env.DEKONT_DEBUG !== "false";
+const ENABLED = process.env.DEKONT_DEBUG
+  ? process.env.DEKONT_DEBUG !== "false"
+  : process.env.NODE_ENV !== "production";
 
 export function dekontLog(step, meta = {}) {
   if (!ENABLED) return;

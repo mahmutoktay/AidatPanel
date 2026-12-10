@@ -1,4 +1,5 @@
 import { logger } from "../../config/logger.js";
+import { maskPhone } from "../../utils/piiMasking.js";
 
 function twilioAuth() {
   const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
@@ -59,7 +60,7 @@ export async function startTwilioVerification(phone10) {
       status: res.status,
       code: data.code,
       message: data.message,
-      to,
+      to: maskPhone(to),
     });
     return { ok: false, error: data.message, code: data.code };
   }
@@ -68,7 +69,7 @@ export async function startTwilioVerification(phone10) {
     type: "twilio_verify_started",
     sid: data.sid,
     status: data.status,
-    to,
+    to: maskPhone(to),
   });
   return { ok: true, sid: data.sid, status: data.status };
 }
@@ -106,7 +107,7 @@ export async function checkTwilioVerification(phone10, code) {
       status: res.status,
       code: data.code,
       message: data.message,
-      to,
+      to: maskPhone(to),
     });
     return { ok: false, error: data.message, code: data.code, status: data.status };
   }
@@ -116,7 +117,7 @@ export async function checkTwilioVerification(phone10, code) {
     type: "twilio_verify_checked",
     status: data.status,
     approved,
-    to,
+    to: maskPhone(to),
   });
   return { ok: approved, status: data.status, sid: data.sid };
 }

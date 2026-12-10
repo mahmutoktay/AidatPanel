@@ -1,4 +1,5 @@
 import { logger } from "../../config/logger.js";
+import { maskPhone } from "../../utils/piiMasking.js";
 
 /**
  * Twilio REST SMS — ek paket gerekmez.
@@ -46,11 +47,11 @@ export async function sendTwilioSms(phone10, message) {
       status: res.status,
       code: data.code,
       message: data.message,
-      to,
+      to: maskPhone(to),
     });
     return { ok: false, error: data.message, code: data.code };
   }
 
-  logger.info({ type: "twilio_sent", sid: data.sid, to });
+  logger.info({ type: "twilio_sent", sid: data.sid, to: maskPhone(to) });
   return { ok: true, sid: data.sid };
 }

@@ -1,4 +1,5 @@
 import { logger } from "../../config/logger.js";
+import { maskPhone } from "../../utils/piiMasking.js";
 import { sendNetgsmSms } from "./netgsmProvider.js";
 import { sendTwilioSms } from "./twilioProvider.js";
 
@@ -35,6 +36,12 @@ export async function sendSms(phone10, message) {
     return sendNetgsmSms(phone10, message);
   }
 
-  logger.info({ type: "sms_dev_skip", phone: phone10, message });
+  // No provider configured: the message (it may contain a reset code) is logged
+  // only outside production so local testing still works. [SEC-22]
+  logger.info({
+    type: "sms_dev_skip",
+    phone: maskPhone(phone10),
+    ...(process.env.NODE_ENV === "production" ? {} : { message }),
+  });
   return { ok: true, dev: true };
 }
