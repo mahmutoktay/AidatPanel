@@ -34,6 +34,7 @@ import '../../../../shared/widgets/document_preview_screen.dart';
 import '../utils/dekont_parsed_fields.dart';
 import '../widgets/dekont_detail_file_row.dart';
 import '../widgets/dekont_system_info_section.dart';
+import 'package:aidatpanel/core/utils/money_parser.dart';
 
 class DekontDetailScreen extends ConsumerStatefulWidget {
   final String dekontId;
@@ -439,9 +440,9 @@ class _ManagerReviewSheetState extends ConsumerState<_ManagerReviewSheet> {
   /// Onayda uygulanacak tutar (OCR veya elle girilen).
   double? get _applyAmountPreview {
     if (!_needsManualAmount) return _parsedAmount;
-    final typed = _amountController.text.trim().replaceAll(',', '.');
+    final typed = _amountController.text.trim();
     if (typed.isEmpty) return null;
-    return double.tryParse(typed);
+    return AppMoneyParser.tryParse(typed);
   }
 
   /// Uygulama sonrası seçili aidatlarda kalacak tutar.
@@ -480,8 +481,7 @@ class _ManagerReviewSheetState extends ConsumerState<_ManagerReviewSheet> {
     double? amount;
     if (decision == DekontReviewDecision.approve) {
       if (_needsManualAmount) {
-        final typed = _amountController.text.trim().replaceAll(',', '.');
-        amount = double.tryParse(typed);
+        amount = AppMoneyParser.tryParse(_amountController.text);
         if (amount == null || amount <= 0) {
           ref
               .read(toastProvider.notifier)

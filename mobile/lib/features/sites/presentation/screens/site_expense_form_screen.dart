@@ -18,6 +18,7 @@ import '../../../expenses/presentation/utils/expense_labels.dart';
 import '../../../profile/presentation/theme/profile_settings_ui.dart';
 import '../../domain/entities/site_expense_entity.dart';
 import '../providers/site_expenses_provider.dart';
+import 'package:aidatpanel/core/utils/money_parser.dart';
 
 class SiteExpenseFormScreen extends ConsumerStatefulWidget {
   final String siteId;
@@ -114,7 +115,7 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
                 ),
               ),
               validator: (v) {
-                final n = double.tryParse(v?.trim() ?? '');
+                final n = AppMoneyParser.tryParse(v);
                 if (n == null || n <= 0) {
                   return context.t.common.fieldRequired;
                 }
@@ -196,7 +197,7 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
     final siteT = context.t.features.sites;
 
     try {
-      final amount = double.parse(_amountController.text.trim());
+      final amount = AppMoneyParser.tryParse(_amountController.text) ?? 0;
       if (_isEdit) {
         final ok = await ref
             .read(siteExpensesNotifierProvider.notifier)

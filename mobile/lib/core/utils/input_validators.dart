@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
+import 'package:aidatpanel/core/utils/money_parser.dart';
 
 /// Input validation utilities for AidatPanel forms
 /// Provides comprehensive validation with Turkish error messages
@@ -152,7 +153,11 @@ class InputValidators {
       return 'amount_required';
     }
 
-    final amount = double.tryParse(value);
+    if (value.trim().startsWith('-')) {
+      return 'amount_negative';
+    }
+
+    final amount = AppMoneyParser.tryParse(value);
     if (amount == null) {
       return 'amount_invalid';
     }
