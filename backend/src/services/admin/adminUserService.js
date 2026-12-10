@@ -108,7 +108,15 @@ export async function getAdminUserDetailService(adminId, userId, ipAddress) {
     ipAddress,
   });
 
-  return user;
+  // Never expose credentials or device tokens to the admin panel. [SEC-02]
+  const {
+    passwordHash: _passwordHash,
+    fcmToken: _fcmToken,
+    firebaseUid: _firebaseUid,
+    refreshTokenVersion: _refreshTokenVersion,
+    ...safeUser
+  } = user;
+  return safeUser;
 }
 
 export async function adminResetPasswordService(adminId, userId, ipAddress) {
