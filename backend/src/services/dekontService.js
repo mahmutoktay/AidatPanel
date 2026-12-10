@@ -505,8 +505,9 @@ export async function reviewDekont(
     if (!DEKONT_REJECTABLE_STATUSES.has(dekont.status)) {
       throw new HttpError(409, `Bu durumda dekont reddedilemez: ${dekont.status}`);
     }
-    const updated = await prisma.dekont.update({
-      where: { id: dekontId },
+    // Compare-and-set: do not overwrite an approval that landed meanwhile. [ARC-03]
+    const rejected = await prisma.dekont.updateMany({
+      where: { id: dekontId, status: dekont.status },
       data: {
         status: "REJECTED",
         reviewedById: managerId,
@@ -514,6 +515,15 @@ export async function reviewDekont(
         reviewNote: note ?? null,
         rejectionReason: note ?? "Yönetici tarafından reddedildi.",
       },
+    });
+    if (rejected.count === 0) {
+      throw new HttpError(
+        409,
+        "Bu dekont başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
+      );
+    }
+    const updated = await prisma.dekont.findUnique({
+      where: { id: dekontId },
       select: dekontListSelect,
     });
     await notifyDekontRejected(dekontId);

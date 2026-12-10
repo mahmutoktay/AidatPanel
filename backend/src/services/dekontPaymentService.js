@@ -144,9 +144,24 @@ export async function applyDekontPayment({
     return isDueFullyPaid({ ...due, payments: nextPayments });
   });
 
+  const dekontStatus = allFullyPaid ? "PAYMENT_APPLIED" : "PAYMENT_PARTIAL";
+
   const tx = await prisma.$transaction(async (p) => {
     const payments = [];
     const updatedDues = [];
+
+    // Compare-and-set: only the first of two concurrent approvals moves the
+    // dekont out of the status we read; the other gets 409 and writes nothing. [ARC-03]
+    const claimed = await p.dekont.updateMany({
+      where: { id: dekont.id, status: dekont.status },
+      data: { status: dekontStatus, reviewedById: managerId, reviewedAt: paidAt },
+    });
+    if (claimed.count === 0) {
+      throw new HttpError(
+        409,
+        "Bu dekont başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
+      );
+    }
 
     for (const due of dues) {
       await p.dekontDueAllocation.upsert({
@@ -178,13 +193,20 @@ export async function applyDekontPayment({
       const nextPayments = [...(due.payments ?? []), { amount }];
       const fullyPaid = isDueFullyPaid({ ...due, payments: nextPayments });
 
-      const updatedDue = await p.due.update({
-        where: { id: due.id },
+      // Guarded update: locks the due row and fails if it was paid/waived meanwhile.
+      const dueUpdate = await p.due.updateMany({
+        where: { id: due.id, status: { notIn: ["PAID", "WAIVED"] } },
         data: fullyPaid
           ? { status: "PAID", paidAt, overdueDays: 0 }
-          : {},
+          : { updatedAt: paidAt },
       });
-      updatedDues.push(updatedDue);
+      if (dueUpdate.count === 0) {
+        throw new HttpError(
+          409,
+          "Seçilen aidat başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
+        );
+      }
+      updatedDues.push(await p.due.findUnique({ where: { id: due.id } }));
 
       await p.dekontDueAllocation.update({
         where: {
@@ -193,8 +215,6 @@ export async function applyDekontPayment({
         data: { allocatedAmount: amount },
       });
     }
-
-    const dekontStatus = allFullyPaid ? "PAYMENT_APPLIED" : "PAYMENT_PARTIAL";
 
     const updatedDekont = await p.dekont.update({
       where: { id: dekont.id },

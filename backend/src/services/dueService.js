@@ -224,9 +224,44 @@ export const updateDueStatusService = async (dueId, managerId, { status, paidAt,
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    const row = await tx.due.update({
-      where: { id: dueId },
+    // Compare-and-set on the status we read: a concurrent "paid" or waive makes
+    // count 0 → 409 instead of a second payment. The update also locks the row,
+    // so the remaining amount below is read after any concurrent dekont payment. [ARC-03]
+    const claimed = await tx.due.updateMany({
+      where: { id: dueId, status: previousStatus },
       data: updateData,
+    });
+    if (claimed.count === 0) {
+      throw new HttpError(
+        409,
+        "Bu aidat başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
+      );
+    }
+
+    const paid = await tx.duePayment.aggregate({
+      where: { dueId },
+      _sum: { amount: true },
+    });
+    const { remainingAmount: freshRemaining } = computeDuePaymentTotals({
+      amount: due.amount,
+      payments: [{ amount: paid._sum.amount ?? 0 }],
+    });
+    if (freshRemaining <= 0.01) {
+      throw new HttpError(409, "Bu aidatın kalan borcu yok.");
+    }
+
+    await tx.duePayment.create({
+      data: {
+        dueId,
+        amount: freshRemaining,
+        paidAt: updateData.paidAt ?? new Date(),
+        currency: due.currency,
+        note: note ?? "Manuel ödeme",
+      },
+    });
+
+    return tx.due.findUnique({
+      where: { id: dueId },
       include: {
         apartment: {
           select: { id: true, number: true },
@@ -234,18 +269,6 @@ export const updateDueStatusService = async (dueId, managerId, { status, paidAt,
         ...duePaymentsAmountInclude,
       },
     });
-
-    await tx.duePayment.create({
-      data: {
-        dueId,
-        amount: remainingAmount,
-        paidAt: updateData.paidAt ?? new Date(),
-        currency: due.currency,
-        note: note ?? "Manuel ödeme",
-      },
-    });
-
-    return row;
   });
 
   if (status === "PAID" && previousStatus !== "PAID" && resident) {
