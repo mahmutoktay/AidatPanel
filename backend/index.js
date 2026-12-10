@@ -28,9 +28,18 @@ import { errorHandler, notFoundHandler } from "./src/middlewares/errorHandler.js
 import { logger, requestLogger } from "./src/config/logger.js";
 import { attachWebSocketServer } from "./src/realtime/wsGateway.js";
 import { ensureDekontStorageDirs } from "./src/utils/ensureDekontStorage.js";
-import { startDueAutoGenerateScheduler } from "./src/jobs/dueAutoGenerateJob.js";
-import { startAdminActivityScheduler } from "./src/jobs/adminActivityJob.js";
-import { startTicketRestrictionExpiryJob } from "./src/jobs/ticketRestrictionExpiryJob.js";
+import {
+  startDueAutoGenerateScheduler,
+  stopDueAutoGenerateScheduler,
+} from "./src/jobs/dueAutoGenerateJob.js";
+import {
+  startAdminActivityScheduler,
+  stopAdminActivityScheduler,
+} from "./src/jobs/adminActivityJob.js";
+import {
+  startTicketRestrictionExpiryJob,
+  stopTicketRestrictionExpiryJob,
+} from "./src/jobs/ticketRestrictionExpiryJob.js";
 
 const app = express();
 
@@ -106,6 +115,7 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 let server;
+let realtime;
 
 async function bootstrap() {
   await connectDB();
@@ -130,7 +140,7 @@ async function bootstrap() {
   server = app.listen(port, () => {
     logger.info("Server started", { port });
   });
-  attachWebSocketServer(server);
+  realtime = attachWebSocketServer(server);
   startDueAutoGenerateScheduler();
   startAdminActivityScheduler();
   startTicketRestrictionExpiryJob();
@@ -157,15 +167,40 @@ process.on("uncaughtException", async (err) => {
   process.exit(1);
 });
 
-// Graceful shutdown
-process.on("SIGTERM", async () => {
-  logger.info("SIGTERM received, shutting down gracefully");
-  if (!server) {
-    process.exit(0);
-    return;
+// Graceful shutdown: PM2 sends SIGINT, systemd/docker send SIGTERM. [ARC-16]
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let shuttingDown = false;
+
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`${signal} received, shutting down gracefully`);
+
+  // Hard stop if open connections keep the server alive.
+  setTimeout(() => {
+    logger.error("Graceful shutdown timed out, forcing exit");
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS).unref();
+
+  stopDueAutoGenerateScheduler();
+  stopAdminActivityScheduler();
+  stopTicketRestrictionExpiryJob();
+  try {
+    realtime?.close();
+  } catch (_) {
+    /* ignore */
   }
-  server.close(async () => {
+
+  if (server) {
+    await new Promise((resolve) => server.close(() => resolve()));
+  }
+  try {
     await disconnectDB();
-    process.exit(0);
-  });
-});
+  } catch (_) {
+    /* ignore */
+  }
+  process.exit(0);
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

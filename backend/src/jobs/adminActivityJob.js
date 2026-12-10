@@ -3,6 +3,8 @@ import { aggregateUserActivityDaily } from "../services/admin/adminAnalyticsServ
 
 const INTERVAL_MS = Number(process.env.ADMIN_ACTIVITY_INTERVAL_MS) || 24 * 60 * 60 * 1000;
 
+let intervalHandle = null;
+
 export function startAdminActivityScheduler() {
   const run = async () => {
     try {
@@ -14,6 +16,11 @@ export function startAdminActivityScheduler() {
   };
 
   run();
-  setInterval(run, INTERVAL_MS);
+  intervalHandle = setInterval(run, INTERVAL_MS);
   logger.info("Admin activity scheduler started", { intervalMs: INTERVAL_MS });
+}
+
+export function stopAdminActivityScheduler() {
+  if (intervalHandle) clearInterval(intervalHandle);
+  intervalHandle = null;
 }
