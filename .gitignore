@@ -34,3 +34,6 @@ adminpanel/scripts/deploy.local.json
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Deploy archives (build output)
+backend/*.tar.gz
