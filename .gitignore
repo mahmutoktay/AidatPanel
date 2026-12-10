@@ -19,3 +19,18 @@ node_modules/
 # Deploy secrets (per site)
 web/scripts/deploy.local.json
 adminpanel/scripts/deploy.local.json
+
+# Secrets (any unit)
+.env.*
+!.env.example
+!.env.test.example
+*.jks
+*.keystore
+*.p8
+*.p12
+**/key.properties
+*-firebase-adminsdk-*.json
+**/deploy.local.json
+
+# Claude Code local settings
+.claude/settings.local.json
