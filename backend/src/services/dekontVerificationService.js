@@ -50,6 +50,24 @@ async function tryAutoApplyPayment(dekontId, managerId) {
   }
 }
 
+/** Thrown when the dekont left the expected status (e.g. a manager rejected it). */
+class PipelineSupersededError extends Error {}
+
+const PIPELINE_ACTIVE_STATUSES = ["EXTRACTING", "PARSED", "PARSE_LOW_CONFIDENCE"];
+
+/**
+ * Compare-and-set status write for the pipeline. A manager may reject (or
+ * approve) while OCR runs; the pipeline must never overwrite that decision
+ * or auto-apply a payment afterwards. [ARC-26]
+ */
+async function transitionDekont(dekontId, fromStatuses, data) {
+  const { count } = await prisma.dekont.updateMany({
+    where: { id: dekontId, status: { in: fromStatuses } },
+    data,
+  });
+  if (count === 0) throw new PipelineSupersededError();
+}
+
 /**
  * Ücretsiz OCR pipeline: fileValidation → OCR (pdf-parse / Tesseract) → iş kuralları.
  * Claude Vision kullanılmaz.
@@ -79,10 +97,12 @@ export async function runVerificationPipeline(dekontId, attempt = 1, options = {
     return;
   }
 
-  await prisma.dekont.update({
-    where: { id: dekontId },
-    data: { status: "EXTRACTING" },
-  });
+  try {
+    await transitionDekont(dekontId, [dekont.status], { status: "EXTRACTING" });
+  } catch (err) {
+    if (err instanceof PipelineSupersededError) return;
+    throw err;
+  }
   dekontLog("pipeline.extracting", { dekontId, attempt });
 
   try {
@@ -93,9 +113,9 @@ export async function runVerificationPipeline(dekontId, attempt = 1, options = {
         size: dekont.sizeBytes,
       });
       if (!fileCheck.ok) {
-        await prisma.dekont.update({
-          where: { id: dekontId },
-          data: { status: "REJECTED", parseError: fileCheck.message },
+        await transitionDekont(dekontId, ["EXTRACTING"], {
+          status: "REJECTED",
+          parseError: fileCheck.message,
         });
         await notifyDekontStatus(dekontId);
         return;
@@ -114,34 +134,29 @@ export async function runVerificationPipeline(dekontId, attempt = 1, options = {
       textLen: ocr.rawText?.length ?? 0,
     });
 
-    await prisma.dekont.update({
-      where: { id: dekontId },
-      data: {
-        status:
-          ocr.confidence < DEKONT_OCR_MIN_CONFIDENCE
-            ? "PARSE_LOW_CONFIDENCE"
-            : "PARSED",
-        rawText: ocr.rawText || null,
-        parsedJson: ocr.parsed ?? null,
-        parserProfile: ocr.profile ?? null,
-        referenceNumber: ocr.parsed?.referenceNumber ?? null,
-        receiverIban: ocr.parsed?.receiverIban ?? null,
-        parsedAmount: ocr.parsed?.amount ?? null,
-        transactionDate: ocr.parsed?.transactionDate
-          ? new Date(ocr.parsed.transactionDate)
-          : null,
-      },
+    const parsedStatus =
+      ocr.confidence < DEKONT_OCR_MIN_CONFIDENCE
+        ? "PARSE_LOW_CONFIDENCE"
+        : "PARSED";
+    await transitionDekont(dekontId, ["EXTRACTING"], {
+      status: parsedStatus,
+      rawText: ocr.rawText || null,
+      parsedJson: ocr.parsed ?? null,
+      parserProfile: ocr.profile ?? null,
+      referenceNumber: ocr.parsed?.referenceNumber ?? null,
+      receiverIban: ocr.parsed?.receiverIban ?? null,
+      parsedAmount: ocr.parsed?.amount ?? null,
+      transactionDate: ocr.parsed?.transactionDate
+        ? new Date(ocr.parsed.transactionDate)
+        : null,
     });
 
     const rules = await evaluateDekontBusinessRules(dekontId, ocr.parsed);
 
-    await prisma.dekont.update({
-      where: { id: dekontId },
-      data: {
-        status: rules.suggestedStatus,
-        recipientVerified: rules.recipientOk ?? null,
-        verificationJson: { rules, pipelineAttempt: attempt },
-      },
+    await transitionDekont(dekontId, [parsedStatus], {
+      status: rules.suggestedStatus,
+      recipientVerified: rules.recipientOk ?? null,
+      verificationJson: { rules, pipelineAttempt: attempt },
     });
 
     if (rules.recipientOk === true) {
@@ -171,14 +186,19 @@ export async function runVerificationPipeline(dekontId, attempt = 1, options = {
       await notifyDekontStatus(dekontId);
     }
   } catch (err) {
+    if (err instanceof PipelineSupersededError) {
+      dekontLog("pipeline.superseded", { dekontId, attempt });
+      return;
+    }
     if (attempt < DEKONT_PIPELINE_MAX_RETRIES) {
-      await prisma.dekont.update({
-        where: { id: dekontId },
+      const { count } = await prisma.dekont.updateMany({
+        where: { id: dekontId, status: { in: PIPELINE_ACTIVE_STATUSES } },
         data: {
           status: "RECEIVED",
           parseError: `retry ${attempt}: ${err.message || String(err)}`,
         },
       });
+      if (count === 0) return;
       enqueueDekontPipeline(
         () => runVerificationPipeline(dekontId, attempt + 1, { skipUploadValidation: true }),
         { label: `retry-${dekontId}-${attempt + 1}` }
@@ -186,14 +206,14 @@ export async function runVerificationPipeline(dekontId, attempt = 1, options = {
       return;
     }
 
-    await prisma.dekont.update({
-      where: { id: dekontId },
+    const { count } = await prisma.dekont.updateMany({
+      where: { id: dekontId, status: { in: PIPELINE_ACTIVE_STATUSES } },
       data: {
         status: "EXTRACT_FAILED",
         parseError: err.message || String(err),
         verificationJson: { pipelineAttempt: attempt },
       },
     });
-    await notifyDekontStatus(dekontId);
+    if (count > 0) await notifyDekontStatus(dekontId);
   }
 }
