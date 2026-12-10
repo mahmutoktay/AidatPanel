@@ -50,7 +50,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `?focus=` sorgu değeri ve yönetici adları `<script>` içine `JSON.stringify` ile kaçışsız basılıyor. `JSON.stringify`, `</script>` dizisini kaçırmıyor. Herkese açık `/auth/register` 50 karakterlik serbest ad kabul ediyor, bu yüzden kayıtlı XSS de mümkün. CSP `unsafe-inline` izin veriyor.
 - **Neden önemli:** Kimliği doğrulanmamış bir saldırgan admin oturumunu ele geçirebilir. SUPER_ADMIN ise yedek indirme ile tüm KVKK verisine ulaşır.
 - **Öneri:** Script içi JSON'da `<`, `>`, `&`, U+2028/2029 karakterlerini `\uXXXX` ile kaçıran bir yardımcı kullanmak; `focus` değerini doğrulamak; ileride CSP nonce.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (68ccddb)
 
 ### ARC-01 — %5 göreli tolerans eksik ödenmiş aidatı "ÖDENDİ" yapıyor
 - **Önem:** P0
@@ -59,7 +59,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `isDueFullyPaid`, eşleştirme için kullanılan `withinAmountTolerance` fonksiyonunu (%5) ödeme tamamlanma kararında da kullanıyor. 1000 TL aidata 950 TL onaylanınca aidat PAID oluyor. `serializeDueForApi` ise PAID kayıtta `paidAmount`'u aidat tutarına eşitleyip eksiği gizliyor.
 - **Neden önemli:** 50 TL borç sessizce siliniyor; rapor ve listeler eksiği göstermiyor.
 - **Öneri:** `isDueFullyPaid` yalnızca kalan ≤ 0,01 kontrolü yapsın; tolerans yalnızca eşleşme önerisinde kalsın. Maskelemenin kaldırılması ve eski kayıtların düzeltilmesi ayrı iş (ARC-21).
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (ae2abd8)
 
 ### ARC-02 — Mobilde tutar ayrıştırma: "1.250" 1,25 TL olarak kaydediliyor
 - **Önem:** P0
@@ -68,7 +68,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Alan nokta ve virgüle izin veriyor, değer ise `replaceAll(',', '.')` + `double.tryParse` ile okunuyor. Türkçe binlik yazımı "1.250" 1,25 olarak okunuyor; "1.250,50" ise null dönüyor. Aynı mantık 4 yerde kopya ve testsiz.
 - **Neden önemli:** Yönetici aidatı 1000 kat düşük kaydedebilir (50+ yaş kullanıcılar binlik ayraç yazar).
 - **Öneri:** Testleri olan tek bir `AppMoneyParser.tryParse` yazıp tüm girişlerde kullanmak.
-- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+- **Efor:** M · **Köklü:** hayır · **Durum:** düzeltildi (039e33e)
 
 ### SEC-02 — Admin `GET /admin/users/:id` tüm User satırını döndürüyor (passwordHash dahil)
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -76,7 +76,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `include` var ama `select` yok. Yanıtta `passwordHash`, `fcmToken`, `firebaseUid` ve `refreshTokenVersion` dönüyor.
 - **Neden önemli:** Her admin rolü bcrypt özetlerini görüyor; SEC-01 ile birleşince sızıntı mümkün.
 - **Öneri:** Hassas alanları yanıttan çıkarmak.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (76a583e)
 
 ### SEC-03 — Daire silmede IDOR
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -84,7 +84,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Bina sahipliği doğrulanıyor ama silinen dairenin o binaya ait olduğu doğrulanmıyor. `DELETE /buildings/:kendi/apartments/:baskasi` çağrısı başkasının dairesini siler.
 - **Neden önemli:** Başka bir yöneticinin verisi silinebilir (UUID tahmini ve FK kısıtı riski azaltıyor).
 - **Öneri:** Silmeyi `deleteMany({ where: { id, buildingId } })` ile yapmak; sayı 0 ise 404 dönmek.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (f844ab2)
 
 ### SEC-04 — `/auth/check-identifier` hesap varlığını ve adı sızdırıyor, limit fiilen yok
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -138,7 +138,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `otpLimiter` yalnızca telefon/e-posta anahtarlı. Farklı numaralarla sınırsız SMS tetiklenebilir; tek genel sınır `apiLimiter` (600/15 dk/IP).
 - **Neden önemli:** SMS maliyeti ve toll fraud (Twilio/NetGsm faturası).
 - **Öneri:** SMS gönderen uçlara ek olarak IP anahtarlı bir limiter eklemek.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (de58060)
 
 ### ARC-03 — Dekont onayı ve manuel "ödendi" işaretlemede çift ödeme yarışı
 - **Önem:** P1 · **Alan:** Mimari (para)
@@ -146,7 +146,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** "Zaten işlendi mi" kontrolü transaction dışında yapılıyor. İki eşzamanlı onay iki `DuePayment` yazar. REJECT dalı da koşulsuz güncelliyor.
 - **Neden önemli:** Tahsilat kayıtları şişer; geri alma ucu yok.
 - **Öneri:** Transaction içinde koşullu `updateMany` (compare-and-set) yapmak; count 0 ise 409 dönmek. DB unique kısıtı ARC-04'te.
-- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+- **Efor:** M · **Köklü:** hayır · **Durum:** düzeltildi (39b05dd)
 
 ### ARC-04 — DB benzersizlik kısıtları eksik: `Due(apartmentId, year, month)`, `DuePayment(dekontId, dueId)`
 - **Önem:** P1 · **Alan:** Mimari (para)
@@ -215,7 +215,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Elle yazılmış registrant `com.google.flutter.recaptcha.RecaptchaEnterprisePlugin` sınıfını kaydetmiyor (R8 keep kuralı var). `Recaptcha.fetchClient` release'te `MissingPluginException` atıyor ve hata sessizce yutuluyor.
 - **Neden önemli:** SMS toll-fraud savunması Android'de istemci sinyali göndermiyor; `ENFORCE` moduna geçilirse sakin girişi kırılır.
 - **Öneri:** Registrant'a ve kontrol scriptine eklemek.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (1200fd8)
 
 ### DEP-01 — Backend üretim bağımlılıklarında 34 açık (3 critical, 14 high)
 - **Önem:** P1 · **Alan:** Bağımlılık
@@ -223,7 +223,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `ws` (bellek tüketimi), `multer` (DoS / `fileSize` bypass), `body-parser`, `proxy-addr` ve firebase-admin'in transitif bağımlılıklarında açık var.
 - **Neden önemli:** Tek süreçli API DoS ile düşürülebilir.
 - **Öneri:** `npm audit fix` (kırıcı olmayan); ardından `npm test`.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** kısmen düzeltildi (15fab70; 34 → 19 açık, kritik yok; kalanlar zod 4 / sharp / uuid / file-type kırıcı yükseltmesi ister, DEP-05 ile birlikte)
 
 ### DEP-02 — `sharp` 0.33.5 ve `file-type` 19 açıklı sürümler
 - **Önem:** P1 · **Alan:** Bağımlılık
@@ -239,7 +239,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Mock'ta `otpLimiter` yok. İki `node:test` dosyası jest'te "test bulunamadı" ile düşüyor. `tools/ibanRecipientMatch.test.mjs` hiç çalışmıyor.
 - **Neden önemli:** CI her zaman kırmızı, gerçek regresyonlar görünmüyor; dekont regex testleri koşmuyor.
 - **Öneri:** Mock'u düzeltmek, `node:test` dosyalarını jest'e çevirmek, ölü script'i kaldırmak.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (3d79e46)
 
 ### TST-02 — Mobil CI `flutter analyze` 257 info yüzünden kırmızı
 - **Önem:** P1 · **Alan:** Test
@@ -247,7 +247,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Info'ların 252'si Flutter 3.50'deki `material_ui` deprecation uyarısı; analyze non-zero dönüyor.
 - **Neden önemli:** CI her PR'da kırmızı.
 - **Öneri:** `flutter analyze --no-fatal-infos`; ayrıca 5 gerçek info'yu (3 `unawaited_return_in_try_block` vb.) düzeltmek.
-- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (a3d1157)
 
 ### TST-03 — Para ve yetki çekirdeği testsiz: `dekontPaymentService`, `dekontService` erişim/review, `utils/access.js`, `updateDueStatusService`
 - **Önem:** P1 · **Alan:** Test
@@ -337,7 +337,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | DEP-04 | P2 | npm 12 install script'lerini engelliyor (prisma, @prisma/engines, sharp…); `allowScripts` yok | `backend/package.json` | VPS npm sürümünü kontrol etmek; `npm approve-scripts` | S | hayır | açık |
 | DEP-05 | P2 | Node 20 EOL (2026-04); CI Node 20'de; `engines` alanı yok | `.github/workflows/backend-ci.yml:48` | Node 24 LTS (VPS + CI) | M | evet | onay bekliyor |
 | DEP-06 | P2 | `deploy.sh`: `npm ci ... 2>/dev/null \|\| npm install` hatayı yutuyor; `prisma` devDependency | `backend/scripts/deploy.sh:176-178` | Fallback'i kaldırmak; `prisma`'yı dependencies'e almak | S | evet (deploy) | onay bekliyor |
-| DEP-07 | P2 | adminpanel'de 4 açık (express transitif) | `adminpanel/package-lock.json` | `npm audit fix` | S | hayır | açık |
+| DEP-07 | P2 | adminpanel'de 4 açık (express transitif) | `adminpanel/package-lock.json` | `npm audit fix` | S | hayır | düzeltildi (ed4214d) |
 | DEP-08 | P2 | `file_picker` beta sürümde (`^12.0.0-beta.7`); stabil 12.3.0 var | `mobile/pubspec.yaml:50` | Yükseltip cihazda dekont yüklemeyi denemek | S | hayır | açık |
 | DEP-09 | P2 | Flutter SDK sabitlenmemiş; lock drift SDK kaynaklı | `mobile/pubspec.yaml`, `.github/workflows/mobile-ci.yml` | `.fvmrc` + CI `flutter-version` | S | hayır | açık |
 | DEP-10 | P2 | `require(key.properties)` debug build'i de kırıyor; CI Android build almıyor | `mobile/android/app/build.gradle.kts:71-85` | İmzalamayı koşullu yapmak; CI'a debug APK eklemek | M | evet (imzalama) | onay bekliyor |
