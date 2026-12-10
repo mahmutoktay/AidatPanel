@@ -72,8 +72,6 @@ DATABASE_URL=postgresql://...
 
 JWT_SECRET=...                         # min 32 karakter
 REFRESH_TOKEN_SECRET=...               # eski ad JWT_REFRESH_SECRET DEĞİL
-JWT_EXPIRES_IN=15m
-REFRESH_TOKEN_EXPIRES_IN=30d
 
 # Opsiyonel
 ALLOWED_ORIGINS=https://admin.aidatpanel.com,...
@@ -99,14 +97,12 @@ SMS_IP_RATE_LIMIT_MAX=10               # opsiyonel; /auth/otp/send için IP baş
 DEKONT_MAX_BYTES=10485760
 DEKONT_UPLOAD_DIR=./uploads/dekonts
 DEKONT_AMOUNT_TOLERANCE=0.05
-DEKONT_AI_AUTO_THRESHOLD=0.85
 DEKONT_AUTO_APPLY_PAYMENT=false
 DEKONT_OCR_MIN_CONFIDENCE=0.6
 DEKONT_PIPELINE_MAX_RETRIES=1
 # DEKONT_PIPELINE_CONCURRENCY=1
 # DEKONT_OCR_IN_WORKER=true
 
-REVENUECAT_API_KEY=...
 REVENUECAT_WEBHOOK_SECRET=...
 
 # Admin panel (mobil JWT ile paylaşılmaz)
