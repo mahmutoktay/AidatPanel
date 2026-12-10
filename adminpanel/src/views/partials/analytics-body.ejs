@@ -51,7 +51,7 @@
 
 <script>
   (function(){
-    const data = <%- JSON.stringify(analytics || []) %>;
+    const data = <%- safeJson(analytics || []) %>;
     if (typeof Chart !== 'undefined' && data.length) {
       Chart.defaults.color = '#a1a1aa';
       const labels = [...new Set(data.map(d => d.date))];

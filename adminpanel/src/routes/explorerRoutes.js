@@ -15,7 +15,7 @@ router.get("/", async (req, res) => {
     title: "Müşteri Gezgini",
     admin: req.admin,
     currentPath: "/explorer",
-    focus: req.query.focus || null,
+    focus: /^[0-9a-f-]{36}$/i.test(String(req.query.focus || "")) ? String(req.query.focus) : null,
     initialManagers: ok ? json?.data?.items ?? [] : [],
     managersError: ok ? null : json?.message || "Yöneticiler yüklenemedi.",
   });

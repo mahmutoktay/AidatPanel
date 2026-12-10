@@ -141,9 +141,9 @@
 <script>
 document.addEventListener('alpine:init', () => {
   Alpine.data('customerExplorer', () => buildCustomerExplorer(
-    <%- JSON.stringify(focus || '') %>,
-    <%- JSON.stringify(typeof initialManagers !== 'undefined' ? initialManagers : []) %>,
-    <%- JSON.stringify(typeof managersError !== 'undefined' && managersError ? managersError : null) %>
+    <%- safeJson(focus || '') %>,
+    <%- safeJson(typeof initialManagers !== 'undefined' ? initialManagers : []) %>,
+    <%- safeJson(typeof managersError !== 'undefined' && managersError ? managersError : null) %>
   ));
 });
 

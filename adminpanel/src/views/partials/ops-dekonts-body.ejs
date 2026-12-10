@@ -82,7 +82,7 @@
 
 <script>
 (function(){
-  const data = <%- JSON.stringify(summary.byStatus || []) %>;
+  const data = <%- safeJson(summary.byStatus || []) %>;
   if (typeof Chart !== 'undefined' && data.length) {
     Chart.defaults.color = '#a1a1aa';
     new Chart(document.getElementById('dekontStatusChart'), {

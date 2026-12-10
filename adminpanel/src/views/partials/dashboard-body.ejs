@@ -111,7 +111,7 @@
   Chart.defaults.color = '#a1a1aa';
   Chart.defaults.borderColor = '#27272a';
 
-  const dauData = <%- JSON.stringify(_activeUsers) %>;
+  const dauData = <%- safeJson(_activeUsers) %>;
   if (dauData.length) {
     const labels = [...new Set(dauData.map(d => d.date))];
     new Chart(document.getElementById('dauChart'), {
@@ -127,7 +127,7 @@
     });
   }
 
-  const weekly = <%- JSON.stringify(_segments.weeklySignups || []) %>;
+  const weekly = <%- safeJson(_segments.weeklySignups || []) %>;
   if (weekly.length) {
     new Chart(document.getElementById('signupChart'), {
       type: 'bar',
@@ -142,7 +142,7 @@
     });
   }
 
-  const plans = <%- JSON.stringify(_segments.planDistribution || []) %>;
+  const plans = <%- safeJson(_segments.planDistribution || []) %>;
   if (plans.length) {
     new Chart(document.getElementById('planChart'), {
       type: 'doughnut',
