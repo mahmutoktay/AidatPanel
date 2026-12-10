@@ -35,6 +35,7 @@ $symbolByPlugin = @{
     "pdfx"                          = "PdfxPlugin"
     "permission_handler_android"      = "PermissionHandlerPlugin"
     "purchases_flutter"             = "PurchasesFlutterPlugin"
+    "recaptcha_enterprise_flutter"  = "recaptcha.RecaptchaEnterprisePlugin"
     "receive_sharing_intent"        = "ReceiveSharingIntentPlugin"
     "share_plus"                    = "share.SharePlusPlugin"
     "sqflite_android"               = "sqflite.SqflitePlugin"

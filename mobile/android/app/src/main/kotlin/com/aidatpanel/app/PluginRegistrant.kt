@@ -158,6 +158,14 @@ object PluginRegistrant {
             "url_launcher_android"
         )
 
+        // reCAPTCHA Enterprise: SMS toll-fraud signal for Firebase Phone Auth. [DEP-03]
+        // R8 keep rule: proguard-rules.pro (RecaptchaEnterprisePlugin <init>).
+        addPluginReflective(
+            flutterEngine,
+            "com.google.flutter.recaptcha.RecaptchaEnterprisePlugin",
+            "recaptcha_enterprise_flutter"
+        )
+
     }
 
 
