@@ -28,6 +28,23 @@ describe("duePaymentTotals", () => {
     ).toBe(true);
   });
 
+  test("isDueFullyPaid ignores the dekont matching tolerance [ARC-01]", () => {
+    // 950 / 1000 is within the 5% matching tolerance but leaves 50 TL unpaid.
+    expect(
+      isDueFullyPaid({ amount: 1000, payments: [{ amount: 950 }] })
+    ).toBe(false);
+    expect(
+      isDueFullyPaid({ amount: 1000, payments: [{ amount: 999.98 }] })
+    ).toBe(false);
+    // Sub-kuruş float noise still counts as paid.
+    expect(
+      isDueFullyPaid({ amount: 0.3, payments: [{ amount: 0.1 }, { amount: 0.2 }] })
+    ).toBe(true);
+    expect(
+      isDueFullyPaid({ amount: "1033.50", payments: [{ amount: "1033.50" }] })
+    ).toBe(true);
+  });
+
   test("allocateAmountFifo oldest first across two dues", () => {
     const dues = [
       { id: "b", year: 2026, month: 7, amount: 500, payments: [] },
