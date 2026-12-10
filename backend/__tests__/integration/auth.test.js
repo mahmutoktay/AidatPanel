@@ -25,6 +25,7 @@ jest.unstable_mockModule("../../src/middlewares/rateLimitMiddleware.js", () => (
   authLimiter: (_r, _s, n) => n(), apiLimiter: (_r, _s, n) => n(),
   dekontUploadLimiter: (_r, _s, n) => n(), strictLimiter: (_r, _s, n) => n(),
   otpLimiter: (_r, _s, n) => n(),
+  smsIpLimiter: (_r, _s, n) => n(),
 }));
 jest.unstable_mockModule("../../src/middlewares/revenueCatWebhookAuth.js", () => ({
   revenueCatWebhookAuth: (_r, _s, n) => n(),

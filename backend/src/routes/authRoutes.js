@@ -19,6 +19,7 @@ import {
 import {
   authLimiter,
   otpLimiter,
+  smsIpLimiter,
   strictLimiter,
 } from "../middlewares/rateLimitMiddleware.js";
 import { validate, authSchemas } from "../middlewares/validate.js";
@@ -42,7 +43,7 @@ router.post(
 );
 router.post("/refresh", validate(authSchemas.refreshToken), refreshToken);
 router.post("/join", validate(authSchemas.join), join);
-router.post("/otp/send", otpLimiter, validate(authSchemas.otpSend), sendOtp);
+router.post("/otp/send", smsIpLimiter, otpLimiter, validate(authSchemas.otpSend), sendOtp);
 router.post("/otp/verify", otpLimiter, validate(authSchemas.otpVerify), verifyOtp);
 router.post(
   "/firebase-phone",

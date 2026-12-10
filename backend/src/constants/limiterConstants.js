@@ -8,6 +8,7 @@
  * - API_RATE_LIMIT_MAX
  * - AUTH_RATE_LIMIT_MAX
  * - OTP_RATE_LIMIT_MAX
+ * - SMS_IP_RATE_LIMIT_MAX
  * - DEKONT_UPLOAD_RATE_MAX
  * - DEKONT_UPLOAD_RATE_WINDOW_MS
  */
@@ -64,3 +65,9 @@ export const OTP_WINDOW_MS = 15 * 60 * 1000;
 
 /** OTP için maksimum istek (telefon başına, pencere başına) */
 export const OTP_MAX_REQUESTS = 20;
+
+/** SMS gönderen uçlar için IP başına pencere: 1 saat (ms) [SEC-08] */
+export const SMS_IP_WINDOW_MS = 60 * 60 * 1000;
+
+/** SMS gönderen uçlar için IP başına maksimum istek (farklı numaralarla SMS pompalamaya karşı) */
+export const SMS_IP_MAX_REQUESTS = 10;

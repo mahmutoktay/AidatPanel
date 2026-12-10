@@ -11,6 +11,8 @@ import {
   STRICT_MAX_REQUESTS,
   OTP_WINDOW_MS,
   OTP_MAX_REQUESTS,
+  SMS_IP_WINDOW_MS,
+  SMS_IP_MAX_REQUESTS,
 } from "../constants/limiterConstants.js";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -106,6 +108,28 @@ export const otpLimiter = rateLimit({
     success: false,
     message:
       "Çok fazla doğrulama kodu isteği. Lütfen kısa süre bekleyip tekrar deneyin.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * SMS gönderen uçlar — IP başına saatlik limit. [SEC-08]
+ * otpLimiter telefon bazlı olduğu için farklı numaralarla sınırsız SMS
+ * tetiklenebiliyordu (SMS maliyeti / toll fraud). İkisi birlikte kullanılır.
+ */
+const smsIpMaxRequests =
+  Number(process.env.SMS_IP_RATE_LIMIT_MAX) ||
+  (isProduction ? SMS_IP_MAX_REQUESTS : 100);
+
+export const smsIpLimiter = rateLimit({
+  windowMs: SMS_IP_WINDOW_MS,
+  max: smsIpMaxRequests,
+  skip: () => isE2E,
+  message: {
+    success: false,
+    message:
+      "Bu ağdan çok fazla doğrulama kodu istendi. Lütfen bir saat sonra tekrar deneyin.",
   },
   standardHeaders: true,
   legacyHeaders: false,

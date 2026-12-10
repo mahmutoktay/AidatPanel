@@ -93,6 +93,7 @@ TWILIO_VERIFY_SERVICE_SID=...          # doluysa legacy OTP Verify ile gider
 NETGSM_USER=...
 NETGSM_PASS=...
 NETGSM_HEADER=AIDATPANEL
+SMS_IP_RATE_LIMIT_MAX=10               # opsiyonel; /auth/otp/send için IP başına saatlik limit (prod varsayılanı 10)
 
 # Dekont / OCR / listeler
 DEKONT_MAX_BYTES=10485760
