@@ -10,6 +10,7 @@ import '../../../../core/utils/month_labels.dart';
 import '../../../../core/utils/pagination_scroll.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../../shared/widgets/app_confirm_actions.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 import '../../../../shared/widgets/dashboard_secondary_scaffold.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
@@ -149,6 +150,12 @@ class _SiteExpensesScreenState extends ConsumerState<SiteExpensesScreen> {
           Expanded(
             child: state.isLoading && state.expenses.isEmpty
                 ? const Center(child: CircularProgressIndicator())
+                // An API error must not render as the empty state. [UX-01]
+                : state.error != null && state.expenses.isEmpty
+                    ? AsyncErrorWidget(
+                        message: state.error!,
+                        onRetry: _load,
+                      )
                 : state.expenses.isEmpty
                     ? EmptyStateWidget(
                         icon: Icons.receipt_long_outlined,

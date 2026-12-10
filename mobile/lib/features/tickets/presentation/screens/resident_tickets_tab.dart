@@ -7,6 +7,7 @@ import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/pagination_scroll.dart';
 import '../../../../l10n/strings.g.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
 import '../providers/tickets_provider.dart';
 import '../widgets/resident_application_card.dart';
@@ -76,6 +77,19 @@ class _ResidentTicketsTabState extends ConsumerState<ResidentTicketsTab> {
                     return const Padding(
                       padding: EdgeInsets.only(top: AppSizes.spacingXL),
                       child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  return const SizedBox.shrink();
+                }
+
+                // An API error must not render as the empty state. [UX-01]
+                if (ticketsState.error != null && tickets.isEmpty) {
+                  if (index == 0) {
+                    return AsyncErrorWidget(
+                      message: ticketsState.error!,
+                      onRetry: () => ref
+                          .read(ticketsNotifierProvider.notifier)
+                          .loadMyTickets(),
                     );
                   }
                   return const SizedBox.shrink();
