@@ -139,9 +139,14 @@ export const deleteApartmentService = async (id, buildingId, managerId) => {
     throw new HttpError(403, "Bu daireyi silme yetkiniz yok.");
   }
 
-  return await prisma.apartment.delete({
-    where: { id },
+  // Scope by buildingId too, so a manager cannot delete another building's apartment. [SEC-03]
+  const { count } = await prisma.apartment.deleteMany({
+    where: { id, buildingId },
   });
+  if (count === 0) {
+    throw new HttpError(404, "Daire bulunamadı.");
+  }
+  return { id };
 };
 
 // UPDATE apartment
