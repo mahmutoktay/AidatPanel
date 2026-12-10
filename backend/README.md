@@ -123,7 +123,7 @@ Tam liste: `.env.example`
 
 | Dosya | İçerik |
 |-------|--------|
-| [`../resources/AIDATPANEL.md`](../resources/AIDATPANEL.md) | Master referans (API + bildirim mimarisi) |
-| [`../resources/yol-haritası/FAZ_DURUMU.md`](../resources/yol-haritası/FAZ_DURUMU.md) | Faz durumu |
-| [`../resources/api/DEKONT_FILE_404_TROUBLESHOOTING.md`](../resources/api/DEKONT_FILE_404_TROUBLESHOOTING.md) | Dekont 404/502 |
-| [`../resources/api/AUTH_LOGOUT_ALL_DEVICES.md`](../resources/api/AUTH_LOGOUT_ALL_DEVICES.md) | logout-all-devices sözleşmesi |
+| [`../docs/API.md`](../docs/API.md) | Master referans (API + bildirim mimarisi) |
+| [`../docs/yol-haritasi/FAZ_DURUMU.md`](../docs/yol-haritasi/FAZ_DURUMU.md) | Faz durumu |
+| [`../docs/api-notlari/DEKONT_FILE_404_TROUBLESHOOTING.md`](../docs/api-notlari/DEKONT_FILE_404_TROUBLESHOOTING.md) | Dekont 404/502 |
+| [`../docs/api-notlari/AUTH_LOGOUT_ALL_DEVICES.md`](../docs/api-notlari/AUTH_LOGOUT_ALL_DEVICES.md) | logout-all-devices sözleşmesi |

@@ -3,7 +3,7 @@
 **Amaç:** iOS TestFlight → App Store Review için teknik + insan adımları (tek kaynak).  
 **Sürüm (TestFlight varsayılan):** `0.6.14+2000000026` — `1.0.0` bump yalnızca açık onay ile.  
 **Bundle ID:** `com.aidatpanel.mobile` · **Team:** Fahrettin KARAGUZEL (`77462Y5U57`)  
-**İlgili:** `FAZ_DURUMU.md` FAZ 7 · `AGENTS.md` §6.6.1 · `mobile/README.md` (iOS)
+**İlgili:** `FAZ_DURUMU.md` FAZ 7 · `mobile/CLAUDE.md` (iOS) · `mobile/README.md` (iOS)
 
 ```
 Kod / AASA hazır → PLA + Banking → APNs → App Store Connect meta

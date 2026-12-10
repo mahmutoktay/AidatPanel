@@ -5,7 +5,7 @@
 
 **AI asistanlar** her oturumda bu dosyayı okur; yalnızca **AKTİF** fazda kod yazar (`CLAUDE.md` faz kapısı).
 
-**Referanslar:** API + bildirim → `resources/AIDATPANEL.md` · Backend → `backend/README.md` · Dev → `flutter run -t lib/main_dev.dart`
+**Referanslar:** API + bildirim → `docs/API.md` · Backend → `backend/README.md` · Dev → `flutter run -t lib/main_dev.dart`
 
 ---
 
@@ -312,7 +312,7 @@ Play Console «Optimizasyon ekleme / kod karartma» için `prodRelease` R8 açı
 - [ ] Artefakt: lansman AAB + `mapping.txt` *(şimdiki sürüm `0.6.14+2000000026`; 1.0.0 AAB kullanıcı onayı ile)*
 - [x] Emülatör smoke: soğuk açılış, yeniden başlatma, deep link, share intent; Firebase/FCM init; `ClassNotFound` / FATAL yok
 - [x] Fiziksel cihaz OTP (Play Store): Turkcell / Türk Telekom / Vodafone — sakin Firebase Phone Auth SMS E2E (2026-08-05)
-- [ ] Fiziksel cihaz + hesaplı regresyon (dekont/PDF, RevenueCat Temel/Business) — Play submit öncesi *(script aşağıda + `resources/yol-haritası/checklist.md`)*
+- [ ] Fiziksel cihaz + hesaplı regresyon (dekont/PDF, RevenueCat Temel/Business) — Play submit öncesi *(script aşağıda + `docs/yol-haritasi/checklist.md`)*
 - [ ] Play Console’a AAB yükle → App bundle explorer’da «Deobfuscation file» / R8 skorunu doğrula
 
 ### İnsan — Play + RevenueCat (kod tamam; Console sizde)
@@ -437,7 +437,7 @@ Site → bina hiyerarşisi; tekil binalar korunur. Site silinince alt binalar ca
 ### E2E & dokümantasyon
 
 - [ ] Canlı E2E: site oluştur → blok ekle → ortak gider → aidat breakdown → site PDF
-- [x] `resources/AIDATPANEL.md` API + şema güncellemesi (2026-07-14: User/Dekont/Admin/env/subscription/IBAN label senkron)
+- [x] `docs/API.md` API + şema güncellemesi (2026-07-14: User/Dekont/Admin/env/subscription/IBAN label senkron)
 - [ ] Furkan onayı → `ONAY: Furkan ✅`
 
 ---
@@ -489,4 +489,4 @@ Site → bina hiyerarşisi; tekil binalar korunur. Site silinince alt binalar ca
 1. **Faz özeti** tablosuna ve **FAZ 5 sıradaki işler**e bak.
 2. Yalnızca **aktif** fazda kod yaz; kilitli fazlara dokunma (`CLAUDE.md`).
 3. Görev bitince ilgili `[ ]` → `[x]`; onay: `ONAY: Furkan ✅` (tarih ile).
-4. API sözleşmesi: `resources/AIDATPANEL.md` + `backend/README.md`.
+4. API sözleşmesi: `docs/API.md` + `backend/README.md`.

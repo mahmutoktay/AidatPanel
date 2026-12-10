@@ -1,0 +1,387 @@
+# Denetim Raporu
+
+**Tarih:** 2026-12-11 · **Kapsam:** backend/, mobile/, adminpanel/, web/ · **Dal:** `claude/denetim-20261211`
+
+## Özet
+
+| Önem | Toplam | Çözüldü | Onay bekliyor | Açık |
+|---|---|---|---|---|
+| P0 | 3 | 0 | 0 | 3 |
+| P1 | 24 | 0 | 8 | 16 |
+| P2 | 57 | 0 | 17 | 40 |
+| P3 | 14 | 0 | 3 | 11 |
+
+> Sayılar denetim anındadır; güncel durum her bulgunun **Durum** alanında.
+
+**Genel değerlendirme:** Çekirdek yetkilendirme büyük ölçüde sağlam. Yönetici→bina/site/gider sahipliği `utils/access.js` ile kontrol ediliyor, dekont dosyaları kimlik doğrulamalı, para alanları DB'de `Decimal`. En büyük riskler dört alanda toplanıyor:
+- **Para hesap kuralları:** %5 tolerans eksik ödemeyi "ödendi" sayıyor; mobilde "1.250" 1,25 TL okunuyor; onaylarda yarış koşulu var; gider paylaşımında kuruş artığı kayboluyor.
+- **Admin paneli:** XSS ve şifre özeti sızıntısı.
+- **Mağaza/UGC politikası:** Kısıtlama ve şikayet arayüzü mobilde yok.
+- **Android araç zinciri:** Yerel Flutter 3.50 ile uyumsuz.
+
+Önerilen sıra: önce P0 ve köklü olmayan P1'ler (bu dalda), ardından onay bekleyen şema/sözleşme değişiklikleri.
+
+**Başlangıç durumu:**
+- Backend `npm test` 137 testin 134'ünü geçti; 3 hata test altyapısından kaynaklanıyor (TST-01).
+- `npx prisma validate` OK.
+- Mobil `flutter analyze` 0 hata / 0 uyarı, 257 info verdi ve info'lar yüzünden exit 1 döndü (TST-02).
+- Mobil `flutter test` 22/22 geçti.
+- Android build denenmedi: sistemde Java yok ve Flutter 3.50 sürüm kontrolü var (OPS-01).
+
+## Önem ölçeği
+
+- **P0**: Veri kaybı/sızıntısı, para hatası veya güvenlik açığı riski. Hemen.
+- **P1**: Normal kullanımda hata/kesinti yaratır veya yayını engeller.
+- **P2**: Bakımı zorlaştıran, hataları gizleyen borç.
+- **P3**: İyileştirme.
+
+**Köklü: evet** olan bulgular kullanıcı onayı olmadan uygulanmaz.
+
+## Hızlı kazanımlar
+
+SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, DEP-01, DEP-07, UX-01, UX-04, SEC-14, SEC-17, SEC-19, SEC-20, SEC-22, SEC-23, ARC-11, ARC-15, ARC-16, ARC-18, DOC-03, DEP-15
+
+## Bulgular — P0 ve P1 (ayrıntılı)
+
+### SEC-01 — Admin panelde kayıtlı ve yansıtılan XSS (`<%- JSON.stringify %>` script içinde)
+- **Önem:** P0
+- **Alan:** Güvenlik
+- **Konum:** `adminpanel/src/views/partials/explorer-body.ejs:144-146`, `adminpanel/src/routes/explorerRoutes.js:18`; aynı kalıp `dashboard-body.ejs`, `analytics-body.ejs`, `dekonts-body.ejs`, `ops-dekonts-body.ejs`
+- **Sorun:** `?focus=` sorgu değeri ve yönetici adları `<script>` içine `JSON.stringify` ile kaçışsız basılıyor. `JSON.stringify`, `</script>` dizisini kaçırmıyor. Herkese açık `/auth/register` 50 karakterlik serbest ad kabul ediyor, bu yüzden kayıtlı XSS de mümkün. CSP `unsafe-inline` izin veriyor.
+- **Neden önemli:** Kimliği doğrulanmamış bir saldırgan admin oturumunu ele geçirebilir. SUPER_ADMIN ise yedek indirme ile tüm KVKK verisine ulaşır.
+- **Öneri:** Script içi JSON'da `<`, `>`, `&`, U+2028/2029 karakterlerini `\uXXXX` ile kaçıran bir yardımcı kullanmak; `focus` değerini doğrulamak; ileride CSP nonce.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### ARC-01 — %5 göreli tolerans eksik ödenmiş aidatı "ÖDENDİ" yapıyor
+- **Önem:** P0
+- **Alan:** Mimari (para)
+- **Konum:** `backend/src/utils/duePaymentTotals.js:3,27-31`, `backend/src/services/dekontPaymentService.js:140-145,179-185`, `backend/src/utils/dueStatus.js:73-81`
+- **Sorun:** `isDueFullyPaid`, eşleştirme için kullanılan `withinAmountTolerance` fonksiyonunu (%5) ödeme tamamlanma kararında da kullanıyor. 1000 TL aidata 950 TL onaylanınca aidat PAID oluyor. `serializeDueForApi` ise PAID kayıtta `paidAmount`'u aidat tutarına eşitleyip eksiği gizliyor.
+- **Neden önemli:** 50 TL borç sessizce siliniyor; rapor ve listeler eksiği göstermiyor.
+- **Öneri:** `isDueFullyPaid` yalnızca kalan ≤ 0,01 kontrolü yapsın; tolerans yalnızca eşleşme önerisinde kalsın. Maskelemenin kaldırılması ve eski kayıtların düzeltilmesi ayrı iş (ARC-21).
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### ARC-02 — Mobilde tutar ayrıştırma: "1.250" 1,25 TL olarak kaydediliyor
+- **Önem:** P0
+- **Alan:** Mimari (para)
+- **Konum:** `mobile/lib/features/dues/presentation/utils/dues_amount_update_flow.dart:59-67`, `mobile/lib/features/dues/presentation/widgets/dues_quick_amount_card.dart:127`, `mobile/lib/core/utils/input_validators.dart:150-169`, `mobile/lib/features/dekont/presentation/screens/dekont_detail_screen.dart:420-483`, `mobile/lib/features/subscription/presentation/screens/subscription_screen.dart:1175-1192`
+- **Sorun:** Alan nokta ve virgüle izin veriyor, değer ise `replaceAll(',', '.')` + `double.tryParse` ile okunuyor. Türkçe binlik yazımı "1.250" 1,25 olarak okunuyor; "1.250,50" ise null dönüyor. Aynı mantık 4 yerde kopya ve testsiz.
+- **Neden önemli:** Yönetici aidatı 1000 kat düşük kaydedebilir (50+ yaş kullanıcılar binlik ayraç yazar).
+- **Öneri:** Testleri olan tek bir `AppMoneyParser.tryParse` yazıp tüm girişlerde kullanmak.
+- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+
+### SEC-02 — Admin `GET /admin/users/:id` tüm User satırını döndürüyor (passwordHash dahil)
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/src/services/admin/adminUserService.js:76-111`
+- **Sorun:** `include` var ama `select` yok. Yanıtta `passwordHash`, `fcmToken`, `firebaseUid` ve `refreshTokenVersion` dönüyor.
+- **Neden önemli:** Her admin rolü bcrypt özetlerini görüyor; SEC-01 ile birleşince sızıntı mümkün.
+- **Öneri:** Hassas alanları yanıttan çıkarmak.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### SEC-03 — Daire silmede IDOR
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/src/services/apartmentService.js:133-144`
+- **Sorun:** Bina sahipliği doğrulanıyor ama silinen dairenin o binaya ait olduğu doğrulanmıyor. `DELETE /buildings/:kendi/apartments/:baskasi` çağrısı başkasının dairesini siler.
+- **Neden önemli:** Başka bir yöneticinin verisi silinebilir (UUID tahmini ve FK kısıtı riski azaltıyor).
+- **Öneri:** Silmeyi `deleteMany({ where: { id, buildingId } })` ile yapmak; sayı 0 ise 404 dönmek.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### SEC-04 — `/auth/check-identifier` hesap varlığını ve adı sızdırıyor, limit fiilen yok
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/src/services/authService.js:124-215`, `backend/src/middlewares/rateLimitMiddleware.js:56-69`, `backend/src/services/otpService.js:172,581`
+- **Sorun:**
+  - Herkese açık uç `{exists, name}` döndürüyor.
+  - `authLimiter` başarılı istekleri saymıyor ve anahtarı numara bazlı.
+  - OTP 404 mesajları da hesap varlığını ayırt ettiriyor.
+- **Neden önemli:** Telefon numarası taranarak kayıtlı kişilerin adları öğrenilebilir (KVKK).
+- **Öneri:** `name` alanını kaldırmak, IP bazlı ve başarılıları da sayan bir limit koymak. Mobil sözleşme değişir.
+- **Efor:** M · **Köklü:** evet · **Durum:** onay bekliyor
+
+### SEC-05 — Davet kodu kaba kuvvete açık, `/auth/join` telefon doğrulamasını atlıyor
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/src/services/authService.js:470`, `backend/src/utils/authRateLimitKey.js:67-71`, `backend/src/controllers/inviteCodeController.js:11-12`
+- **Sorun:**
+  - Kod yaklaşık 28 bit ve 7 gün geçerli.
+  - `/auth/join` yalnızca e-posta + şifre ile sakin hesabı açıyor.
+  - Limit anahtarı saldırganın seçtiği e-postaya bağlı olduğu için her denemede kolayca aşılıyor.
+- **Neden önemli:** Davet kodu tahmin edilerek bir dairenin sakin hesabı ele geçirilebilir.
+- **Öneri:** `/auth/join`'i kaldırmak ya da Firebase telefon doğrulamasını zorunlu kılmak; kod entropisini artırmak; IP bazlı limit eklemek.
+- **Efor:** M · **Köklü:** evet · **Durum:** onay bekliyor
+
+### SEC-06 — Avatar ve talep ekleri kimlik doğrulamasız statik dosya
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/index.js:99-100`, `backend/src/services/ticketService.js:106,415`, `backend/src/services/me/profilePictureService.js:55`
+- **Sorun:** `/uploads/avatars` ve `/uploads/tickets` dizinleri `express.static` ile sunuluyor; dosya adı tahmin edilebilir (`ticket-<id>-<ms>.jpg`).
+- **Neden önemli:** Ev içi fotoğraflar ve profil fotoğrafları URL'yi bilen herkese açık.
+- **Öneri:** Statik yolları kaldırıp sahiplik kontrollü uçlar açmak; mobilin dosyaları Authorization başlığıyla indirmesi.
+- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** onay bekliyor
+
+### SEC-07 — Hesap silme, `hesap-silme.html` ve KVKK beyanını karşılamıyor
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/src/services/me/accountService.js:26-45`, `backend/src/services/admin/adminUserService.js:156-175`, `backend/src/services/buildingService.js:275-388`, `web/hesap-silme.html:64-74`
+- **Sorun:** Silmede yalnızca ad, e-posta, telefon ve FCM maskeleniyor. Şunlar kalıyor:
+  - Avatar dosyası.
+  - `firebaseUid` ve Firebase kullanıcısı.
+  - Oturum satırları.
+  - Dekont `rawText`/`parsedJson`.
+  - `residentNameSnapshot`.
+  - Talep ekleri.
+
+  Bina silindiğinde diskteki dosyalar da kalıyor.
+- **Neden önemli:** Yayınlanmış silme beyanı koddan farklı (Play Data Safety ve KVKK riski).
+- **Öneri:** Tam anonimleştirme + dosya temizliği + Firebase `deleteUser`; ya da beyanı gerçeğe uydurmak.
+- **Efor:** L · **Köklü:** evet · **Durum:** onay bekliyor
+
+### SEC-08 — `/auth/otp/send` ve şifre sıfırlama SMS'inde IP başına sınır yok (SMS pompalama)
+- **Önem:** P1 · **Alan:** Güvenlik
+- **Konum:** `backend/src/routes/authRoutes.js:45-58`, `backend/src/utils/authRateLimitKey.js`, `backend/src/middlewares/rateLimitMiddleware.js:93-114`
+- **Sorun:** `otpLimiter` yalnızca telefon/e-posta anahtarlı. Farklı numaralarla sınırsız SMS tetiklenebilir; tek genel sınır `apiLimiter` (600/15 dk/IP).
+- **Neden önemli:** SMS maliyeti ve toll fraud (Twilio/NetGsm faturası).
+- **Öneri:** SMS gönderen uçlara ek olarak IP anahtarlı bir limiter eklemek.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### ARC-03 — Dekont onayı ve manuel "ödendi" işaretlemede çift ödeme yarışı
+- **Önem:** P1 · **Alan:** Mimari (para)
+- **Konum:** `backend/src/services/dekontPaymentService.js:32-59,147-212`, `backend/src/services/dekontService.js:488-543`, `backend/src/services/dueService.js:167-249`
+- **Sorun:** "Zaten işlendi mi" kontrolü transaction dışında yapılıyor. İki eşzamanlı onay iki `DuePayment` yazar. REJECT dalı da koşulsuz güncelliyor.
+- **Neden önemli:** Tahsilat kayıtları şişer; geri alma ucu yok.
+- **Öneri:** Transaction içinde koşullu `updateMany` (compare-and-set) yapmak; count 0 ise 409 dönmek. DB unique kısıtı ARC-04'te.
+- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+
+### ARC-04 — DB benzersizlik kısıtları eksik: `Due(apartmentId, year, month)`, `DuePayment(dekontId, dueId)`
+- **Önem:** P1 · **Alan:** Mimari (para)
+- **Konum:** `backend/prisma/schema.prisma:286-288,695-709`, `backend/src/services/dueBulkService.js:92-158`, `backend/src/services/dueExpenseRecalcService.js:168-174`
+- **Sorun:** Aynı ay için iki aidat ya da aynı dekont için iki ödeme yarışta oluşabilir. `createMany` `skipDuplicates` olmadan çağrılıyor; `ensureDuesForMonth` kendisine verilen `db` parametresini yok sayıyor.
+- **Neden önemli:** Daire çift borçlandırılabilir.
+- **Öneri:**
+  1. Mevcut mükerrerleri bulan bir rapor sorgusu (insan çalıştırır).
+  2. Migration ile unique indeksler.
+  3. `skipDuplicates`.
+- **Efor:** M · **Köklü:** evet (migration) · **Durum:** onay bekliyor
+
+### ARC-05 — Gider paylaşımında kuruş artığı dağıtılmıyor; bölen boş daireleri de sayıyor
+- **Önem:** P1 · **Alan:** Mimari (para)
+- **Konum:** `backend/src/services/dueExpenseRecalcService.js:46-51,531-533`, `backend/src/services/expenseService.js:108,330,415`, `backend/src/services/siteExpenseService.js:127,181-182`, `backend/src/services/dueBulkService.js:13-18`
+- **Sorun:**
+  - Payı `roundMoney(total/N)` hesaplıyor ve artığı dağıtmıyor (100/6 → 6 × 16,67 = 100,02).
+  - N tüm daireleri sayıyor, ama aidat yalnızca sakinli dairelere açılıyor (`docs/TASARIM_KURALLARI.md` §4).
+- **Neden önemli:** Gider toplamı ile tahsil edilen paylar tutmuyor; boş dairelerin payı hiç tahsil edilmiyor.
+- **Öneri:** Kuruş bazlı `splitEvenly` (artık deterministik sırayla); bölenin ürün kuralına göre netleştirilmesi.
+- **Efor:** L · **Köklü:** evet (iş kuralı) · **Durum:** onay bekliyor
+
+### ARC-06 — "Toplanan" tutar `Due.status`'tan hesaplanıyor; kısmi ödemeler raporlara girmiyor
+- **Önem:** P1 · **Alan:** Mimari (para)
+- **Konum:** `backend/src/utils/reportAggregation.js:18-52`, `backend/src/controllers/dashboardController.js:47-57`, `backend/src/jobs/dueAutoGenerateJob.js:51-53`
+- **Sorun:** PAID aidatın tamamı "toplanan" sayılıyor; PENDING/OVERDUE aidatlardaki kısmi ödemeler sayılmıyor. Saklanan OVERDUE yalnızca `DUE_AUTO_GENERATE_ENABLED=true` olduğunda güncelleniyor.
+- **Neden önemli:** PDF rapor, dashboard ve liste farklı sayılar gösterebilir.
+- **Öneri:** Tahsilatı `DuePayment` toplamından türetmek; durum türetmesini tek fonksiyonda toplamak.
+- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+
+### ARC-07 — Play UGC: mobilde içerik bildirme (şikayet) ve sakin kısıtlama arayüzü yok
+- **Önem:** P1 · **Alan:** Mimari / Mağaza politikası
+- **Konum:** `mobile/lib/core/constants/api_constants.dart:161-169`, `mobile/lib/features/tickets/domain/entities/ticket_entity.dart:29-30`; backend: `backend/src/routes/ticketRoutes.js:68-72`, `backend/src/routes/apartmentTicketRestrictionRoutes.js:16-32`, `backend/src/routes/meRoutes.js:71-72`
+- **Sorun:** Backend uçları mevcut (`127fcf0`), ama mobil karşılıkları `d2ceebe` commit'inde silinmiş. Uygulamada içerik bildirme, yöneticinin sakini kısıtlaması ve sakinin kısıtlama gerekçesini görmesi yok.
+- **Neden önemli:** Kullanıcı içeriği (talep metni, notlar) olan uygulamalarda uygulama içi bildirme ve engelleme Play UGC politikasının beklentisi. Kısıtlanan sakin neden talep açamadığını göremiyor.
+- **Öneri:** `features/tickets` altına "Bildir" aksiyonu, yönetici kısıtlama sheet'i (gerekçe zorunlu) ve sakin kısıtlama banner'ı eklemek (`git show d2ceebe` ile silinen dosyalar referans alınabilir).
+- **Efor:** L · **Köklü:** evet (kullanıcıya görünen özellik geri ekleniyor) · **Durum:** onay bekliyor
+
+### OPS-01 — Yerel Flutter 3.50 projenin Gradle 8.14 / AGP 8.13.2 / Kotlin 2.2.20 sürümlerini reddediyor
+- **Önem:** P1 · **Alan:** Operasyon (yayın)
+- **Konum:** `mobile/android/gradle/wrapper/gradle-wrapper.properties:5`, `mobile/android/settings.gradle.kts:22,28`, `mobile/android/gradle.properties:17-19`; kanıt: Flutter SDK `DependencyVersionChecker.kt:93-111` (Gradle < 9.3.1, AGP < 9.1.1, KGP < 2.4.10 = hata)
+- **Sorun:** Bu makinede `flutter build appbundle` doğrulama hatasıyla durur. Flutter sürümü hiçbir yerde sabitlenmemiş (CI'da da `stable`).
+- **Neden önemli:** İç test AAB'si alınamaz.
+- **Öneri:** Kısa vadede ya önceki stable Flutter'a sabitlemek (FVM + `.fvmrc`) ya da `--android-skip-build-dependency-validation` ile derlemek. Kalıcı çözüm Gradle 9.5 / AGP ≥ 9.1.1 / KGP ≥ 2.4.10 yükseltmesi ve `compileSdk 37` uyumu (DEP-11).
+- **Efor:** L · **Köklü:** evet · **Durum:** onay bekliyor
+
+### OPS-02 — `assetlinks.json` Play App Signing anahtarının SHA-256'sını içermeli
+- **Önem:** P1 · **Alan:** Operasyon
+- **Konum:** `web/.well-known/assetlinks.json:8`, `web/join/README.md:23-26`, `mobile/android/app/src/main/AndroidManifest.xml:82-90`
+- **Sorun:** Dosyada tek parmak izi var. Doküman, parmak izinin upload keystore'dan alınmasını söylüyor. Play App Signing'de kullanıcıya inen APK'yı Google'ın anahtarı imzalar.
+- **Neden önemli:** Upload anahtarı yazılıysa `https://aidatpanel.com/join` uygulamayı açmaz; davet akışı tarayıcıya düşer.
+- **Öneri:** Play Console → App signing'deki SHA-256'yı eklemek (upload SHA'sı da kalsın) ve `deploy.sh --include-well-known` ile yayınlamak. İnsan adımı.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık (insan)
+
+### OPS-03 — Firebase Phone Auth için SHA-1/SHA-256 kaydı ve Play Integrity API
+- **Önem:** P1 · **Alan:** Operasyon
+- **Konum:** `mobile/android/app/google-services.json` (prod istemcide tek SHA-1 kaydı)
+- **Sorun:** Firebase, Android'de uygulama doğrulamasını Play Integrity ile yapıyor; app-signing anahtarının SHA'ları kayıtlı olmalı. Kayıtlı değilse her girişte reCAPTCHA WebView adımı çıkar.
+- **Neden önemli:** 50+ yaş sakinler için girişi zorlaştırır.
+- **Öneri:** Upload ve app-signing anahtarlarının SHA-1/256 değerlerini Firebase'e eklemek, Play Integrity API'yi etkinleştirmek, güncel `google-services.json`'u almak, iç test sürümüyle cihazda denemek. İnsan adımı.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık (insan)
+
+### DEP-03 — `PluginRegistrant.kt` reCAPTCHA Enterprise eklentisini kaydetmiyor
+- **Önem:** P1 · **Alan:** Bağımlılık (yayın)
+- **Konum:** `mobile/android/app/src/main/kotlin/com/aidatpanel/app/PluginRegistrant.kt`, `mobile/android/app/proguard-rules.pro:41`, `mobile/scripts/check_plugin_registrant.ps1:37-41`, `mobile/lib/core/security/recaptcha_enterprise_service.dart:53`
+- **Sorun:** Elle yazılmış registrant `com.google.flutter.recaptcha.RecaptchaEnterprisePlugin` sınıfını kaydetmiyor (R8 keep kuralı var). `Recaptcha.fetchClient` release'te `MissingPluginException` atıyor ve hata sessizce yutuluyor.
+- **Neden önemli:** SMS toll-fraud savunması Android'de istemci sinyali göndermiyor; `ENFORCE` moduna geçilirse sakin girişi kırılır.
+- **Öneri:** Registrant'a ve kontrol scriptine eklemek.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### DEP-01 — Backend üretim bağımlılıklarında 34 açık (3 critical, 14 high)
+- **Önem:** P1 · **Alan:** Bağımlılık
+- **Konum:** `backend/package.json`, `backend/package-lock.json`
+- **Sorun:** `ws` (bellek tüketimi), `multer` (DoS / `fileSize` bypass), `body-parser`, `proxy-addr` ve firebase-admin'in transitif bağımlılıklarında açık var.
+- **Neden önemli:** Tek süreçli API DoS ile düşürülebilir.
+- **Öneri:** `npm audit fix` (kırıcı olmayan); ardından `npm test`.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### DEP-02 — `sharp` 0.33.5 ve `file-type` 19 açıklı sürümler
+- **Önem:** P1 · **Alan:** Bağımlılık
+- **Konum:** `backend/package.json` (sharp, file-type); kullanım: `ocrService.js`, `profilePictureService.js`, `ticketService.js`, `fileValidationService.js`
+- **Sorun:** libvips/libheif/librsvg ve `file-type` ASF sonsuz döngü advisory'leri var.
+- **Neden önemli:** Hazırlanmış bir yükleme API'yi kilitleyebilir.
+- **Öneri:** `sharp` → ^0.35.6, `file-type` → ^22. Önce DEP-04 (npm 12 install script onayı) yapılmalı, sonra yükleme uçları smoke test edilmeli.
+- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+
+### TST-01 — Backend CI kırmızı: auth entegrasyon mock'u ve `node:test` dosyaları
+- **Önem:** P1 · **Alan:** Test
+- **Konum:** `backend/__tests__/integration/auth.test.js:24-27`, `backend/__tests__/bankReceiptProfiles.test.js`, `backend/__tests__/trIbanBank.test.js`, `backend/tools/ibanRecipientMatch.test.mjs`, `backend/package.json` (`test:dekont-regex` olmayan bir dosyayı gösteriyor)
+- **Sorun:** Mock'ta `otpLimiter` yok. İki `node:test` dosyası jest'te "test bulunamadı" ile düşüyor. `tools/ibanRecipientMatch.test.mjs` hiç çalışmıyor.
+- **Neden önemli:** CI her zaman kırmızı, gerçek regresyonlar görünmüyor; dekont regex testleri koşmuyor.
+- **Öneri:** Mock'u düzeltmek, `node:test` dosyalarını jest'e çevirmek, ölü script'i kaldırmak.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### TST-02 — Mobil CI `flutter analyze` 257 info yüzünden kırmızı
+- **Önem:** P1 · **Alan:** Test
+- **Konum:** `.github/workflows/mobile-ci.yml:35`
+- **Sorun:** Info'ların 252'si Flutter 3.50'deki `material_ui` deprecation uyarısı; analyze non-zero dönüyor.
+- **Neden önemli:** CI her PR'da kırmızı.
+- **Öneri:** `flutter analyze --no-fatal-infos`; ayrıca 5 gerçek info'yu (3 `unawaited_return_in_try_block` vb.) düzeltmek.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### TST-03 — Para ve yetki çekirdeği testsiz: `dekontPaymentService`, `dekontService` erişim/review, `utils/access.js`, `updateDueStatusService`
+- **Önem:** P1 · **Alan:** Test
+- **Konum:** `backend/src/services/dekontPaymentService.js:24-248`, `backend/src/services/dekontService.js:40-62,483-549`, `backend/src/utils/access.js:8-120`, `backend/src/services/dueService.js:161-186`
+- **Sorun:** Para yazan ve bina kapsamını kontrol eden fonksiyonların gerçek implementasyonu hiçbir testte çalışmıyor (yalnızca mock'lanıyor).
+- **Neden önemli:** Tek satırlık bir `where` kaldırılırsa IDOR açılır ve hiçbir test kırılmaz.
+- **Öneri:** Mock prisma ile senaryo testleri: başka yönetici → 404/403; çift onay → 409; FIFO; kırpma.
+- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+
+### TST-04 — Banka dekont profillerinde 8 bankanın örnek metin testi yok; `parseTrAmount` testsiz
+- **Önem:** P1 · **Alan:** Test
+- **Konum:** `backend/src/constants/bankReceiptProfiles.js:128-317`, `backend/__tests__/bankReceiptProfiles.test.js` (yalnızca Kuveyt Türk), `backend/src/utils/parseTrAmount.js`
+- **Sorun:** Ziraat, İş Bankası, Garanti, Halkbank, Vakıfbank, YKB, Akbank ve QNB için fixture yok.
+- **Neden önemli:** Banka şablon değiştirince regex sessizce bozulur; tutar yanlış okunabilir.
+- **Öneri:** `__tests__/fixtures/dekont/<banka>.txt` (anonimleştirilmiş pdfjs çıktısı) + tablo güdümlü testler. Gerçek dekont örneklerini kullanıcı sağlamalı.
+- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+
+### UX-01 — Ana listelerde hata durumu yok; API hatası "kayıt yok" gibi görünüyor
+- **Önem:** P1 · **Alan:** UX
+- **Konum:** `mobile/lib/features/dues/presentation/screens/resident_dues_tab.dart:125`, `.../manager_dues_tab.dart:206`, `mobile/lib/features/tickets/presentation/screens/resident_tickets_tab.dart:84`, `mobile/lib/features/sites/presentation/screens/site_expenses_screen.dart:150`
+- **Sorun:** Hata durumunda boş durum dalı çalışıyor ve "Henüz aidat kaydı yok" yazıyor.
+- **Neden önemli:** Bağlantısı kopan sakin borcu olmadığını sanabilir.
+- **Öneri:** Hata varken `AsyncErrorWidget` ile "Tekrar dene" göstermek.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+### UX-02 — Alt gezinme, araç çubuğu ve durum rozetlerinde 10-12sp metin
+- **Önem:** P1 · **Alan:** UX
+- **Konum:** `mobile/lib/shared/widgets/dashboard/dashboard_bottom_nav_bar.dart:170`, `mobile/lib/shared/widgets/detail_bottom_toolbar.dart:103`, `mobile/lib/features/dues/presentation/widgets/due_transaction_status_chip.dart:75`, `.../dues_status_filter_bar.dart:64`, `mobile/lib/features/tickets/presentation/widgets/ticket_detail_content_card.dart:101`
+- **Sorun:** Tasarım sisteminin 14sp alt sınırının altında metin var.
+- **Neden önemli:** 50+ kullanıcı ana gezinme etiketlerini okuyamaz.
+- **Öneri:** `AppTypography.label` (14sp) kullanmak; taşmalara karşı `maxLines`/`FittedBox` eklemek. Her ekran cihazda kontrol edilmeli.
+- **Efor:** S · **Köklü:** hayır · **Durum:** açık
+
+## Bulgular — P2 ve P3 (özet tablo)
+
+Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı okuyarak doğrula.
+
+### Güvenlik
+
+| ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
+|---|---|---|---|---|---|---|---|
+| SEC-09 | P2 | `complete-resident-join` doğrulama adımına bağlı değil (telefon squatting) | `backend/src/services/otpService.js:620-720` | Tek kullanımlık continuation token | M | evet | onay bekliyor |
+| SEC-10 | P2 | Admin giriş limiti panelin tek IP'sini görüyor; refresh limitsiz; admin API herkese açık | `backend/src/middlewares/adminRateLimitMiddleware.js`, `adminpanel/src/services/apiClient.js:82-100`, `backend/src/routes/adminRoutes.js:50` | XFF iletimi + e-posta+IP anahtarı; nginx'te admin yolunu panel IP'sine kısıtlama | M | evet (sunucu) | onay bekliyor |
+| SEC-11 | P2 | Admin panel: CSRF token yok, çerezde `secure` yok, CSP gevşek, CDN'de SRI yok | `adminpanel/src/routes/authRoutes.js:21-31`, `adminpanel/src/app.js:30-43` | `secure` + CSRF double-submit + nonce/SRI | M | hayır | açık |
+| SEC-12 | P2 | `trust proxy: 1`; `apiLimiter` auth'tan önce çalıştığı için hep IP anahtarlı | `backend/index.js:39,63`, `rateLimitMiddleware.js:21-46` | nginx `real_ip` (Cloudflare), Node'u loopback'e bağlamak, kullanıcı limiti auth sonrası | M | evet (sunucu) | onay bekliyor |
+| SEC-13 | P2 | WebSocket: iptal edilmiş oturum kontrolü yok, `maxPayload` varsayılan 100 MiB, token sorguda | `backend/src/realtime/wsGateway.js:18-62` | Oturum kontrolü, `maxPayload: 4096`, ping/pong | M | hayır | açık |
+| SEC-14 | P2 | FCM token'ı başka kullanıcılarda tekilleştirilmiyor; ortak cihazda bildirim sızıntısı | `backend/src/services/fcmTokenService.js:10-26` | Kayıtta aynı token'ı diğer kullanıcılardan silmek | S | hayır | açık |
+| SEC-15 | P2 | Şifre sıfırlama kodu 6 karakter ve kullanıcıya bağlı değil; `deliveredVia` hesap varlığını sızdırıyor | `backend/src/services/passwordResetService.js:23,310-335` | Kimlik + kod birlikte, deneme sayacı, 8+ karakter | M | evet (sözleşme) | onay bekliyor |
+| SEC-16 | P2 | Açılışta env doğrulaması yok; admin JWT `JWT_SECRET`'a geri düşüyor | `backend/index.js:110-137`, `backend/src/utils/adminTokens.js:10` | zod env şeması; üretimde fallback'i kaldırmak | S | evet (prod açılışı) | onay bekliyor |
+| SEC-17 | P2 | Tesseract/pdftoppm `execFile` zaman aşımsız; regex girdisine üst sınır yok | `backend/src/utils/runTesseract.js:30-37`, `backend/src/services/ocrService.js:46` | `timeout` + `maxBuffer` + metin uzunluk sınırı | S | hayır | açık |
+| SEC-18 | P2 | Admin yedeği: `pg_dump` parolası argv'de, dump şifresiz, saklama süresi yok | `backend/src/services/admin/adminBackupService.js:19-100` | `PGPASSWORD` env, 0600, şifreleme, rotasyon | M | hayır | açık |
+| SEC-19 | P2 | Avatar/talep eki MIME'a güveniyor; GIF ham yazılıyor | `backend/src/services/me/profilePictureService.js:21-62`, `backend/src/routes/ticketRoutes.js:6-16` | Magic-byte kontrolü; GIF'i de sharp ile yeniden kodlamak | S | hayır | açık |
+| SEC-20 | P2 | Seed admin betiğinde sabit varsayılan SUPER_ADMIN parolası | `backend/scripts/seed-admin.js:12-13` | Parola verilmezse hata ile çıkmak | S | hayır | açık |
+| SEC-21 | P2 | Limitler `NODE_ENV!=='production'` ise gevşiyor; `AIDATPANEL_E2E=1` limiti kapatıyor | `backend/src/middlewares/rateLimitMiddleware.js:14-26` | Prod'da E2E bayrağı açıksa açılışta uyarı/ret | S | hayır | açık |
+| SEC-22 | P2 | Log hijyeni: SMS gövdesi (sıfırlama kodu), e-posta alıcısı, `DEKONT_DEBUG` varsayılan açık | `backend/src/services/sms/sendSms.js:38`, `backend/src/services/email/resendEmail.js:37`, `backend/src/utils/dekontDebug.js:7` | Gövdeyi loglamamak, redact yolları, debug varsayılanını kapatmak | S | hayır | açık |
+| SEC-23 | P2 | Mükerrer dekont 409 yanıtı başka sakinin dekontunu döndürüyor; dosya GET'i kayıt siliyor | `backend/src/services/dekontService.js:182-203,551-583` | Ayrıntıyı yalnızca kendi kaydına dönmek | S | hayır | açık |
+| SEC-24 | P3 | Sertifika sabitleme varsayılan kapalı, yedek pin yer tutucu; eski dokümanlar "tamam" diyordu | `mobile/lib/core/network/certificate_pinning.dart:10-25` | Bilinçli kapalı olduğunu belgelemek ya da SPKI pin + gerçek yedekle açmak | S | hayır | açık |
+| SEC-25 | P3 | Admin hata yanıtları Prisma meta bilgisini sızdırıyor; P2002 → 400 | `backend/src/middlewares/errorHandler.js:48-81` | `error` alanını yalnızca geliştirmede döndürmek | S | hayır | açık |
+
+### Mimari ve para
+
+| ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
+|---|---|---|---|---|---|---|---|
+| ARC-08 | P2 | Kısıtlama spec boşlukları: gerekçe opsiyonel, sakine bildirim yok, EXPIRED audit kaydı job'a bağlı, jenerik 403 | `backend/src/services/ticketModerationService.js`, `backend/src/validators/moderationSchemas.js:17-21`, `backend/src/jobs/ticketRestrictionExpiryJob.js:9-13` | `note` zorunlu, bildirim, 403 + `{reason, expiresAt}` | M | evet | onay bekliyor |
+| ARC-09 | P2 | Şikayet akışının çözümleme adımı yok; NULL `ticketUpdateId` unique'i işlemiyor | `ticketModerationService.js:76-142`, `schema.prisma:426-438` | Rapor durumu + admin aksiyonları | L | evet | onay bekliyor |
+| ARC-10 | P2 | Dekont `@@unique([buildingId, referenceNumber])` P2002 → EXTRACT_FAILED + ham Prisma mesajı | `backend/src/services/dekontVerificationService.js:117-197`, `schema.prisma:567` | Kısmi unique indeks; P2002'yi `duplicate_reference`'a çevirmek | M | evet | onay bekliyor |
+| ARC-11 | P2 | Parser güvenilirliği: `parseTrAmount("1.000")=1`, `rawtext_scan` IBAN'ı her yerde arıyor, ilk eşleşen profil kazanıyor, sabit güven skoru | `backend/src/utils/parseTrAmount.js:25-30`, `backend/src/utils/iban.js:84-89`, `bankReceiptProfiles.js:344-369`, `ocrService.js:93-117` | Binlik desen tanıma; alıcı etiketi yakınında eşleşme | M | hayır | açık |
+| ARC-12 | P2 | Banka regex'leri 378 satırlık tek `constants/` dosyasında; profil başına modül yok | `backend/src/constants/bankReceiptProfiles.js` | `src/services/dekontParsing/profiles/<banka>.js` + golden fixture'lar | M | hayır | açık |
+| ARC-13 | P2 | Yeniden hesaplama N+1 ve transaction'sız; çok aylı gider yarıda kalabilir | `backend/src/services/dueExpenseRecalcService.js:179-300`, `expenseService.js:345-379` | Batch fonksiyonu + tek transaction | M | hayır | açık |
+| ARC-14 | P2 | Para hesapları JS `Number` ile; tek para yardımcısı yok | `dueExpenseRecalcService.js:11-44`, `duePaymentTotals.js`, `reportAggregation.js` | `utils/money.js` (kuruş integer) | L | evet | onay bekliyor |
+| ARC-15 | P2 | Dekont kuyruğu bellekte; restart'ta RECEIVED/EXTRACTING durumundaki işler takılıyor | `backend/src/services/dekontPipelineQueue.js`, `backend/index.js:110-137` | Açılışta takılı kayıtları yeniden kuyruğa almak | S | hayır | açık |
+| ARC-16 | P2 | Graceful shutdown: yalnızca SIGTERM dinleniyor (PM2 SIGINT gönderir); job'lar ve WS kapatılmıyor | `backend/index.js:160-171` | SIGINT+SIGTERM, job stop, zaman aşımı | S | hayır | açık |
+| ARC-17 | P2 | `getDueTransactionsService` tüm kayıtları çekiyor; cursor kullanılmıyor | `backend/src/services/dueService.js:305-386` | `occurredAt` cursor ile sayfalama | M | hayır | açık |
+| ARC-18 | P2 | Dashboard controller'da Prisma kullanımı; ay `new Date()` ile sunucu saatinden | `backend/src/controllers/dashboardController.js:25-27,147-149` | `getIstanbulYearMonth()` + servise taşımak | S | hayır | açık |
+| ARC-19 | P2 | 500+ satırlık dosyalar; `dueExpenseRecalcService` ↔ `siteExpenseAllocationService` döngüsel import | `otpService.js` (919), `auth_onboarding_screen.dart` (1837) vb. | Modüllere bölmek | L | hayır | açık |
+| ARC-20 | P2 | Bina ve site gideri mantığı kopya; breakdown başlıkları API'de Türkçe sabit metin | `dueExpenseRecalcService.js:318-479`, `:143,150,331,419,634` | Tek fonksiyon; `kind` + slang | M | evet (sözleşme) | onay bekliyor |
+| ARC-21 | P2 | Para JSON sözleşmesi string/number karışık; mobil `toStringAsFixed(0)` kuruşu atıyor; `serializeDueForApi` maskelemesi | `backend/src/utils/duePaymentTotals.js:20-25`, `mobile/lib/features/dues/presentation/utils/dues_ui_helpers.dart:190,204`, `dueStatus.js:73-81` | Tek biçim; mobilde ortak formatter | M | evet (sözleşme) | onay bekliyor |
+| ARC-22 | P2 | Bina silinince dekont/makbuz/ek dosyaları diskte kalıyor (KVKK) | `backend/src/services/buildingService.js:275-393` | Commit sonrası dosya temizliği; soft-delete | M | evet | onay bekliyor |
+| ARC-23 | P3 | Para zod şemalarında üst sınır ve 2 ondalık kuralı yok | `backend/src/validators/*Schemas.js` | Ortak `moneySchema` | S | hayır | açık |
+| ARC-24 | P3 | Hata yanıt zarfı tutarsız (`errors`/`error`/`data`), makine okunur `code` yok | `backend/src/middlewares/errorHandler.js` | Tek zarf + `code` | M | evet | onay bekliyor |
+| ARC-25 | P3 | Şemada `targetYear @default(2026)` | `backend/prisma/schema.prisma:209,310` | Varsayılanı kaldırmak | S | evet | onay bekliyor |
+
+### Bağımlılıklar ve yayın
+
+| ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
+|---|---|---|---|---|---|---|---|
+| DEP-04 | P2 | npm 12 install script'lerini engelliyor (prisma, @prisma/engines, sharp…); `allowScripts` yok | `backend/package.json` | VPS npm sürümünü kontrol etmek; `npm approve-scripts` | S | hayır | açık |
+| DEP-05 | P2 | Node 20 EOL (2026-04); CI Node 20'de; `engines` alanı yok | `.github/workflows/backend-ci.yml:48` | Node 24 LTS (VPS + CI) | M | evet | onay bekliyor |
+| DEP-06 | P2 | `deploy.sh`: `npm ci ... 2>/dev/null \|\| npm install` hatayı yutuyor; `prisma` devDependency | `backend/scripts/deploy.sh:176-178` | Fallback'i kaldırmak; `prisma`'yı dependencies'e almak | S | evet (deploy) | onay bekliyor |
+| DEP-07 | P2 | adminpanel'de 4 açık (express transitif) | `adminpanel/package-lock.json` | `npm audit fix` | S | hayır | açık |
+| DEP-08 | P2 | `file_picker` beta sürümde (`^12.0.0-beta.7`); stabil 12.3.0 var | `mobile/pubspec.yaml:50` | Yükseltip cihazda dekont yüklemeyi denemek | S | hayır | açık |
+| DEP-09 | P2 | Flutter SDK sabitlenmemiş; lock drift SDK kaynaklı | `mobile/pubspec.yaml`, `.github/workflows/mobile-ci.yml` | `.fvmrc` + CI `flutter-version` | S | hayır | açık |
+| DEP-10 | P2 | `require(key.properties)` debug build'i de kırıyor; CI Android build almıyor | `mobile/android/app/build.gradle.kts:71-85` | İmzalamayı koşullu yapmak; CI'a debug APK eklemek | M | evet (imzalama) | onay bekliyor |
+| DEP-11 | P2 | `compileSdk 37`, AGP 8.13'ün desteklediği üst sınırın (36.1) üstünde; mapping.txt stub riski | `mobile/android/app/build.gradle.kts:21` | OPS-01 ile birlikte çözmek; ilk AAB'de mapping boyutunu kontrol etmek | S | evet | onay bekliyor |
+| DEP-12 | P3 | Kullanılmayan bağımlılıklar (`url_launcher`, `cupertino_icons`, `mocktail`); `dependency_overrides` | `mobile/pubspec.yaml:17,62,75,82-84` | Kaldırmak (registrant ve proguard ile birlikte) | S | hayır | açık |
+| DEP-13 | P3 | Aralık içi güvenli minor/patch güncellemeler (Prisma 7.10, Firebase, RevenueCat…) | `backend/package.json`, `mobile/pubspec.yaml` | İlk iç test AAB'sinden sonra | S | hayır | açık |
+| DEP-14 | P3 | Major yükseltmeler (Firebase 5/7, purchases 11, zod 4, firebase-admin 14…) | aynı | Yayın sonrası, sırayla | L | evet | onay bekliyor |
+| DEP-15 | P3 | Kalıntılar: eski `com/aidatpanel/aidatpanel/MainActivity.kt`, repoda izlenen `*.tar.gz` / `Arşiv.zip`, Jetifier | `mobile/android/app/src/main/kotlin/com/aidatpanel/aidatpanel/`, `backend/*.tar.gz`, `adminpanel/Arşiv.zip`, `web/Arşiv.zip` | Silmek; Jetifier OPS-01 ile | S | hayır | açık |
+
+### Test
+
+| ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
+|---|---|---|---|---|---|---|---|
+| TST-05 | P2 | Talep kısıtlaması ve süre dolum job'u testsiz | `ticketModerationService.js`, `ticketRestrictionExpiryJob.js` | Fake timers ile testler | M | hayır | açık |
+| TST-06 | P2 | Rate limit'in route'lara bağlandığını doğrulayan test yok | `authRoutes.js`, `rateLimitMiddleware.js` | 429 testleri | M | hayır | açık |
+| TST-07 | P2 | `fileValidationService` testsiz; yol sürümünde ilk chunk 5 bayttan kısaysa PDF imza kontrolü atlanıyor | `backend/src/services/fileValidationService.js:71-146` | Parametrik testler + imza kontrolünü düzeltmek | S | hayır | açık |
+| TST-08 | P2 | Gider bölme/yuvarlama sınır durumları ve `siteExpenseAllocationService` testsiz | `__tests__/dueExpenseRecalcService.test.js` | Toplamı koruma testleri (ARC-05 ile) | S | hayır | açık |
+| TST-09 | P2 | `dekontBusinessRules`/`Verification` testsiz (tolerans, IBAN, mükerrer referans) | `dekontBusinessRulesService.js`, `dekontVerificationService.js` | Senaryo testleri | M | hayır | açık |
+| TST-10 | P2 | Mobil auth (AuthNotifier, token yenileme, JwtUtils, PhoneUtils) testsiz | `mobile/lib/features/auth/`, `mobile/lib/core/network/` | Saf birim testleri | M | hayır | açık |
+| TST-11 | P3 | Coverage eşiği yok; CI'daki Postgres servisi hiçbir testte kullanılmıyor | `backend/jest.config.js`, `backend-ci.yml` | `coverageThreshold` (kritik dizinler) | M | hayır | açık |
+
+### UX / Arayüz
+
+| ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
+|---|---|---|---|---|---|---|---|
+| UX-03 | P2 | Tipografi token'ları < 14sp (`AppTypography.caption` 13sp, `ProfileSettingsUi` 11-13sp) + 38 dosyada 50 literal | `mobile/lib/core/theme/app_typography.dart:75`, `profile_settings_ui.dart:74-103` | Token'ları 14sp tabanına çekmek; literal'leri kaldırmak | M | hayır | açık |
+| UX-04 | P2 | Dekont onay/red geri alınamaz, ama onay diyaloğu yok | `mobile/lib/features/dekont/presentation/screens/dekont_detail_screen.dart:633-649` | AlertDialog (tutar + "geri alınamaz") | S | hayır | açık |
+| UX-05 | P2 | Para biçimi tutarsız (`₺1250`, `1250.00 ₺`, `₺1.250,00`); `formatWithCode` binlik ayraç kullanmıyor | `dues_ui_helpers.dart:190,204`, `expense_list_item_card.dart:119,129`, `app_currency_format.dart:46` | Hepsini `AppCurrencyFormat.format` üzerinden geçirmek | M | hayır | açık |
+| UX-06 | P2 | Tarih biçimi tutarsız; 3 yerde `padLeft` ile elle yazılmış, `toLocal()` yok | `mobile/lib/core/utils/app_date_format.dart`, `apartment_ui_utils.dart:103`, `invite_code_helpers.dart:24`, `app_date_field.dart:30` | `AppDateFormat.dateNumeric` | S | hayır | açık |
+| UX-07 | P2 | IconButton'larda tooltip/Semantics eksik (296 ikon butonuna karşı 27 etiket) | `login_screen.dart:225`, `reset_password_screen.dart:332,356` vb. | `tooltip: context.t...` | M | hayır | açık |
+| UX-08 | P2 | 48dp altı dokunma alanları (40×40, 24×24); nav/segment `GestureDetector` ile, semantik bilgi yok | `building_residents_screen.dart:581`, `site_detail_screen.dart:289`, `profile_details_screen.dart:1058` | `minimumSize 48`, `Semantics(button, selected)` | S | hayır | açık |
+| UX-09 | P2 | Hata durumunda "Tekrar dene" yok | `manager_dekonts_screen.dart:231-247`, `my_dekonts_screen.dart:168`, `due_transactions_screen.dart:162-178`, `manager_overdue_apartments_screen.dart:74-85` | `AsyncErrorWidget(onRetry)` | S | hayır | açık |
+| UX-10 | P2 | 200ms üstü animasyonlar (segment 280ms, onboarding 400ms); ölü `TintDashboardTile`/rolling widget'lar | `sliding_segmented_control.dart:31`, `onboarding_step_transition.dart:4` | 200ms + `easeInOut`; ölü kodu silmek | S | hayır | açık |
+| UX-11 | P2 | Hata ve segment bileşenleri kopya; `AsyncErrorWidget` `features.buildings.tekrarDene` anahtarını kullanıyor | `async_error_widget.dart:55`, `dues_segment_toggle.dart`, `sign_up_role_toggle.dart` | Tek bileşen; `common.tryAgain` | M | hayır | açık |
+| UX-12 | P3 | Metin: "Email"/"E-posta" karışık; davet kodu örneği yanlış (`APF-45532`); kişiye özel hint'ler | `mobile/lib/l10n/strings_tr.i18n.json:564-566,641,793,808-809,934` | Terim birliği ve gerçek format | S | hayır | açık |
+| UX-13 | P3 | Aidat/site gideri alanları yalnızca tam sayı kabul ediyor (kuruş girilemiyor) | `add_building_screen.dart:395`, `add_site_screen.dart:311`, `site_expense_form_screen.dart:108` | Ondalık klavye + ortak parser (ARC-02) | M | hayır | açık |
+
+### Dokümantasyon ve Operasyon
+
+| ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
+|---|---|---|---|---|---|---|---|
+| OPS-04 | P2 | Play Data Safety dışa aktarımı "kullanıcı veri silme talep edebilir: Hayır" diyor; uygulamada silme var | `resources/play-console/data_safety_export.csv:11-13` | Play Console'da "Evet" yapmak (insan) | S | hayır | açık (insan) |
+| OPS-05 | P2 | Üretimde `DUE_AUTO_GENERATE_ENABLED` ve `TICKET_RESTRICTION_JOB_ENABLED` açık mı bilinmiyor (`.env.example`'da yorum satırı) | `backend/.env.example:121`, `backend/src/jobs/*` | VPS `.env`'de doğrulamak (insan) | S | hayır | açık (insan) |
+| OPS-06 | P2 | adminpanel `ecosystem.config.cjs` PM2 adı `aidatpanel-admin`, deploy script'i `aidat-admin` kullanıyor | `adminpanel/ecosystem.config.cjs` | Tek ada indirmek (sunucuda hangisi çalışıyor, insan doğrular) | S | evet (deploy) | onay bekliyor |
+| DOC-01 | P2 | Bağlam notu "Firebase e-posta/şifre girişine geçildi" diyor; kod Firebase Phone Auth kullanıyor (hiçbir dalda e-posta/şifreli Firebase yok) | `mobile/lib/features/auth/data/datasources/firebase_phone_auth_datasource.dart:136` | Gerçek durum CONTEXT.md'ye yazıldı; Spark plan SMS kotası kullanıcıyla netleşmeli | S | hayır | açık |
+| DOC-02 | P3 | Yasal sayfa tarihleri eski (Ağustos/Eylül 2026); `sitemap.xml`'de `hesap-silme.html` yok | `web/gizlilik.html:38`, `web/kvkk.html:38`, `web/hesap-silme.html:40`, `web/sitemap.xml` | İçerik SEC-07 ile birlikte güncellenmeli | S | hayır | açık |
+| DOC-03 | P3 | `.env.example` drift: `LOG_LEVEL`, `PRISMA_DATABASE_ADAPTER`, `TESSERACT_CMD/LANG`, `DEKONT_DEBUG` eksik; kullanılmayan `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `DEKONT_UPLOAD_RATE_MAX`, `REVENUECAT_API_KEY`, `DEKONT_AI_AUTO_THRESHOLD` | `backend/.env.example` | Senkronize etmek | S | hayır | açık |

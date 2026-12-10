@@ -71,7 +71,7 @@ PostgreSQL (AdminUser, AdminAuditLog, PromoGrant, UserActivityDaily, DbBackup, �
   - Config: `adminpanel/scripts/deploy.config.example.json` → `deploy.local.json`
   - `.env` üzerine yazılmaz; log: `bash adminpanel/scripts/deploy.sh --logs`
 - **Env:** `ADMIN_JWT_SECRET`, `ADMIN_API_BASE`, `ADMIN_BACKUP_DIR`, `ADMIN_PORT`
-- AI kuralı: `AGENTS.md` §6.2 — `adminpanel/` değişince deploy zorunlu
+- AI kuralı: kök `CLAUDE.md` (Deploy) — deploy yalnızca insan çalıştırır — `adminpanel/` değişince deploy zorunlu
 
 ## 9. Kapsam Dışı (v1)
 

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Açık ve koyu tema renk paleti — logo-öncelikli.
 ///
 /// Sabit marka: lacivert `#082860`, turuncu `#F86000`
-/// ([resources/AIDATPANEL.md], `assets/brand/app_logo.png`).
+/// ([docs/API.md], `assets/brand/app_logo.png`).
 ///
 /// Semantik kurallar:
 /// - [ink] / [textPrimary] — gövde metni (dolgu değildir)

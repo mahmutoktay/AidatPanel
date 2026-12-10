@@ -72,7 +72,7 @@ flutter build ipa --release -t lib/main.dart \
 
 Çıktı: `build/ios/ipa/*.ipa`. `REVENUECAT_IOS_KEY` yoksa abonelik satın alma kapalı kalır. Archive sonrası Xcode Organizer veya Transporter ile TestFlight’a yükleyin.
 
-İnsan checklist (PLA, APNs, Connect, RevenueCat): [`resources/yol-haritası/APPSTORE_CIKIS.md`](../resources/yol-haritası/APPSTORE_CIKIS.md).
+İnsan checklist (PLA, APNs, Connect, RevenueCat): [`docs/yol-haritasi/APPSTORE_CIKIS.md`](../docs/yol-haritasi/APPSTORE_CIKIS.md).
 
 **Not:** iOS’ta Android `prod`/`dev` flavor şeması yok; düz Runner (Debug/Release/Profile) kullanılır.
 
@@ -100,7 +100,7 @@ flutter run --flavor prod -t lib/main.dart --dart-define=REVENUECAT_ANDROID_KEY=
 
 **iOS:** Fiziksel iPhone tercih edilir (simülatör push desteği sınırlı). APNs `.p8` Firebase’e yüklü olmalı, bildirim izni verilmeli, log’da `[FCM] Cihaz token alındı` ardından `[FCM] PUT /me/fcm-token başarılı` görünmeli.
 
-Mimari: [`resources/AIDATPANEL.md`](../resources/AIDATPANEL.md) (Bildirim Sistemi).
+Mimari: [`docs/API.md`](../docs/API.md) (Bildirim Sistemi).
 
 ## Android notları
 
@@ -108,7 +108,7 @@ Mimari: [`resources/AIDATPANEL.md`](../resources/AIDATPANEL.md) (Bildirim Sistem
 
 ## Proje belgeleri
 
-API ve mimari: [`resources/AIDATPANEL.md`](../resources/AIDATPANEL.md), faz durumu: [`resources/yol-haritası/FAZ_DURUMU.md`](../resources/yol-haritası/FAZ_DURUMU.md), backend: [`backend/README.md`](../backend/README.md).
+API ve mimari: [`docs/API.md`](../docs/API.md), faz durumu: [`docs/yol-haritasi/FAZ_DURUMU.md`](../docs/yol-haritasi/FAZ_DURUMU.md), backend: [`backend/README.md`](../backend/README.md).
 
 ---
 
