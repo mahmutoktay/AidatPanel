@@ -287,10 +287,8 @@ export const updateDueStatusService = async (dueId, managerId, { status, paidAt,
     });
   }
 
-  return serializeDueForApi(
-    { ...updated, payments: [...(due.payments ?? []), { amount: remainingAmount }] },
-    updated.apartment
-  );
+  // `updated` was re-read inside the transaction, payments included.
+  return serializeDueForApi(updated, updated.apartment);
 };
 
 const PENDING_DEKONT_STATUSES = [

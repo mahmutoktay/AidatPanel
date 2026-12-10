@@ -126,35 +126,24 @@ export async function applyDekontPayment({
     throw new HttpError(409, "Seçilen aidatların kalan borcu yok.");
   }
 
-  const { allocations } = allocateAmountFifo(openDues, applyAmount);
-  if (allocations.length === 0) {
+  if (allocateAmountFifo(openDues, applyAmount).allocations.length === 0) {
     throw new HttpError(400, "Dağıtılacak açık borç bulunamadı.");
   }
 
   const paidAt = new Date();
-  const primaryDueId = sortDuesOldestFirst(allocations.map((a) => a.due))[0].id;
-
-  const allocationByDueId = new Map(
-    allocations.map((a) => [a.due.id, a.amount])
-  );
-  const allFullyPaid = openDues.every((due) => {
-    const slice = allocationByDueId.get(due.id);
-    const nextPayments = [...(due.payments ?? [])];
-    if (slice != null) nextPayments.push({ amount: slice });
-    return isDueFullyPaid({ ...due, payments: nextPayments });
-  });
-
-  const dekontStatus = allFullyPaid ? "PAYMENT_APPLIED" : "PAYMENT_PARTIAL";
+  const staleMessage =
+    "Seçilen aidat başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin.";
 
   const tx = await prisma.$transaction(async (p) => {
     const payments = [];
     const updatedDues = [];
 
     // Compare-and-set: only the first of two concurrent approvals moves the
-    // dekont out of the status we read; the other gets 409 and writes nothing. [ARC-03]
+    // dekont out of the status we read; the other gets 409 and writes nothing.
+    // The final status is set at the end of the transaction. [ARC-03]
     const claimed = await p.dekont.updateMany({
       where: { id: dekont.id, status: dekont.status },
-      data: { status: dekontStatus, reviewedById: managerId, reviewedAt: paidAt },
+      data: { status: "PAYMENT_PARTIAL", reviewedById: managerId, reviewedAt: paidAt },
     });
     if (claimed.count === 0) {
       throw new HttpError(
@@ -162,6 +151,50 @@ export async function applyDekontPayment({
         "Bu dekont başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
       );
     }
+
+    // Lock the open dues (fixed order avoids deadlocks) and fail if one was
+    // paid or waived meanwhile. Other payment paths take the same row lock.
+    const openIds = openDues.map((d) => d.id).sort();
+    for (const id of openIds) {
+      const locked = await p.due.updateMany({
+        where: { id, status: { notIn: ["PAID", "WAIVED"] } },
+        data: { updatedAt: paidAt },
+      });
+      if (locked.count === 0) throw new HttpError(409, staleMessage);
+    }
+
+    // Recompute from payments read after the locks: another dekont may have
+    // paid part of these dues since we read them (no over-allocation).
+    const freshDues = await p.due.findMany({
+      where: { id: { in: openIds } },
+      include: {
+        apartment: { select: { id: true, buildingId: true } },
+        ...duePaymentsAmountInclude,
+      },
+    });
+    const freshOpen = freshDues.filter(
+      (d) => computeDuePaymentTotals(d).remainingAmount > 0.01
+    );
+    const freshRemaining = freshOpen.reduce(
+      (s, d) => s + computeDuePaymentTotals(d).remainingAmount,
+      0
+    );
+    const amountToApply = Math.min(applyAmount, freshRemaining);
+    if (freshOpen.length === 0 || amountToApply <= 0.01) {
+      throw new HttpError(409, "Seçilen aidatların kalan borcu yok.");
+    }
+    const { allocations } = allocateAmountFifo(freshOpen, amountToApply);
+    const allocationByDueId = new Map(
+      allocations.map((a) => [a.due.id, a.amount])
+    );
+    const allFullyPaid = freshDues.every((due) => {
+      const slice = allocationByDueId.get(due.id);
+      const nextPayments = [...(due.payments ?? [])];
+      if (slice != null) nextPayments.push({ amount: slice });
+      return isDueFullyPaid({ ...due, payments: nextPayments });
+    });
+    const dekontStatus = allFullyPaid ? "PAYMENT_APPLIED" : "PAYMENT_PARTIAL";
+    const primaryDueId = sortDuesOldestFirst(allocations.map((a) => a.due))[0].id;
 
     for (const due of dues) {
       await p.dekontDueAllocation.upsert({
@@ -193,20 +226,13 @@ export async function applyDekontPayment({
       const nextPayments = [...(due.payments ?? []), { amount }];
       const fullyPaid = isDueFullyPaid({ ...due, payments: nextPayments });
 
-      // Guarded update: locks the due row and fails if it was paid/waived meanwhile.
-      const dueUpdate = await p.due.updateMany({
-        where: { id: due.id, status: { notIn: ["PAID", "WAIVED"] } },
-        data: fullyPaid
-          ? { status: "PAID", paidAt, overdueDays: 0 }
-          : { updatedAt: paidAt },
-      });
-      if (dueUpdate.count === 0) {
-        throw new HttpError(
-          409,
-          "Seçilen aidat başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
-        );
-      }
-      updatedDues.push(await p.due.findUnique({ where: { id: due.id } }));
+      const updatedDue = fullyPaid
+        ? await p.due.update({
+            where: { id: due.id },
+            data: { status: "PAID", paidAt, overdueDays: 0 },
+          })
+        : await p.due.findUnique({ where: { id: due.id } });
+      updatedDues.push(updatedDue);
 
       await p.dekontDueAllocation.update({
         where: {
@@ -228,10 +254,10 @@ export async function applyDekontPayment({
       select: dekontListSelect,
     });
 
-    return { payments, updatedDues, updatedDekont, allFullyPaid };
+    return { payments, updatedDues, updatedDekont, allFullyPaid, allocations };
   });
 
-  const notifyDue = allocations[allocations.length - 1]?.due ?? openDues[0];
+  const notifyDue = tx.allocations[tx.allocations.length - 1]?.due ?? openDues[0];
   const resident = await prisma.user.findFirst({
     where: {
       apartmentId: notifyDue.apartmentId,

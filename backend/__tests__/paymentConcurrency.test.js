@@ -82,6 +82,29 @@ describe("dekont approval is applied once [ARC-03]", () => {
   });
 });
 
+describe("dekont allocation uses payments read after locking the due [ARC-03]", () => {
+  test("another dekont paid 600 meanwhile: only the remaining 400 is applied", async () => {
+    db.dekont.updateMany.mockResolvedValue({ count: 1 });
+    db.due.findMany
+      .mockResolvedValueOnce([due]) // read before the transaction
+      .mockResolvedValueOnce([{ ...due, payments: [{ amount: 600 }] }]); // after lock
+    db.due.update.mockResolvedValue({ ...due, status: "PAID" });
+    await applyDekontPayment({ dekontId: "dk-1", managerId: "m1" });
+    expect(db.duePayment.create).toHaveBeenCalledTimes(1);
+    expect(db.duePayment.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ amount: 400 }) })
+    );
+    expect(db.due.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "PAID" }) })
+    );
+    expect(db.dekont.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: "PAYMENT_APPLIED" }),
+      })
+    );
+  });
+});
+
 describe("manual 'paid' is applied once [ARC-03]", () => {
   test("a concurrent status change gets 409 and writes no payment", async () => {
     db.due.updateMany.mockResolvedValue({ count: 0 });
