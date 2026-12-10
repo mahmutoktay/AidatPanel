@@ -7,9 +7,9 @@
 | Önem | Toplam | Çözüldü | Onay bekliyor | Açık |
 |---|---|---|---|---|
 | P0 | 3 | 3 | 0 | 0 |
-| P1 | 25 | 10 | 8 | 7 |
+| P1 | 25 | 12 | 8 | 5 |
 | P2 | 57 | 8 | 17 | 32 |
-| P3 | 15 | 0 | 3 | 12 |
+| P3 | 15 | 2 | 3 | 10 |
 
 > Güncelleme: 2026-12-11, `claude/denetim-20261211` dalındaki düzeltmelerden sonra. "Çözüldü" kısmen düzeltilenleri de içerir (DEP-01). Doğrulama sırasında 2 yeni bulgu eklendi (ARC-26, DEP-16).
 
@@ -386,4 +386,4 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | OPS-06 | P2 | adminpanel `ecosystem.config.cjs` PM2 adı `aidatpanel-admin`, deploy script'i `aidat-admin` kullanıyor | `adminpanel/ecosystem.config.cjs` | Tek ada indirmek (sunucuda hangisi çalışıyor, insan doğrular) | S | evet (deploy) | onay bekliyor |
 | DOC-01 | P2 | Bağlam notu "Firebase e-posta/şifre girişine geçildi" diyor; kod Firebase Phone Auth kullanıyor (hiçbir dalda e-posta/şifreli Firebase yok) | `mobile/lib/features/auth/data/datasources/firebase_phone_auth_datasource.dart:136` | Gerçek durum CONTEXT.md'ye yazıldı; Spark plan SMS kotası kullanıcıyla netleşmeli | S | hayır | açık |
 | DOC-02 | P3 | Yasal sayfa tarihleri eski (Ağustos/Eylül 2026); `sitemap.xml`'de `hesap-silme.html` yok | `web/gizlilik.html:38`, `web/kvkk.html:38`, `web/hesap-silme.html:40`, `web/sitemap.xml` | İçerik SEC-07 ile birlikte güncellenmeli | S | hayır | açık |
-| DOC-03 | P3 | `.env.example` drift: `LOG_LEVEL`, `PRISMA_DATABASE_ADAPTER`, `TESSERACT_CMD/LANG`, `DEKONT_DEBUG` eksik; kullanılmayan `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `DEKONT_UPLOAD_RATE_MAX`, `REVENUECAT_API_KEY`, `DEKONT_AI_AUTO_THRESHOLD` | `backend/.env.example` | Senkronize etmek | S | hayır | düzeltildi (bu commit) |
+| DOC-03 | P3 | `.env.example` drift: `LOG_LEVEL`, `PRISMA_DATABASE_ADAPTER`, `TESSERACT_CMD/LANG`, `DEKONT_DEBUG` eksik; kullanılmayan `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `DEKONT_UPLOAD_RATE_MAX`, `REVENUECAT_API_KEY`, `DEKONT_AI_AUTO_THRESHOLD` | `backend/.env.example` | Senkronize etmek | S | hayır | düzeltildi (710168c) |
