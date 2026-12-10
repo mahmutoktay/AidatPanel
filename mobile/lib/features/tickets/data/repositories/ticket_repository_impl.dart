@@ -121,7 +121,7 @@ class TicketRepositoryImpl implements TicketRepository {
   }) async {
     try {
       await _remoteDataSource.addTicketUpdate(ticketId, message.trim());
-      return getTicketById(ticketId);
+      return await getTicketById(ticketId);
     } on ApiException {
       rethrow;
     } catch (_) {

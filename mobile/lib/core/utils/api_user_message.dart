@@ -476,7 +476,7 @@ String? _mapTicket(
     return api.notFound as String;
   }
   if (_has(raw, 'uygunsuz ifadeler')) {
-    return t.features.tickets.inappropriateContentBlocked as String;
+    return t.features.tickets.inappropriateContentBlocked;
   }
   return null;
 }
