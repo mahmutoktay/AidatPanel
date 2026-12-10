@@ -95,16 +95,19 @@ class _ToolbarActionButton extends StatelessWidget {
           children: [
             Icon(action.icon, size: 22, color: actionColor),
             const SizedBox(height: 4),
-            Text(
-              action.label,
-              style: AppTypography.caption.copyWith(
-                color: actionColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
+            // ≥14sp; scale down only instead of cutting the label. [UX-02]
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                action.label,
+                style: AppTypography.caption.copyWith(
+                  color: actionColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+                maxLines: 1,
+                textAlign: TextAlign.center,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
             ),
           ],
         ),

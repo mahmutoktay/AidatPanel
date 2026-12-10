@@ -98,7 +98,7 @@ class TicketDetailContentCard extends StatelessWidget {
                       color: statusColor,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.5,
-                      fontSize: 10,
+                      fontSize: 14, // [UX-02]
                     ),
                   ),
                 ),

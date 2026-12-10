@@ -72,7 +72,7 @@ class DueTransactionStatusChip extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: color,
           fontWeight: FontWeight.w700,
-          fontSize: 12,
+          fontSize: 14, // [UX-02]
         ),
       ),
     );
