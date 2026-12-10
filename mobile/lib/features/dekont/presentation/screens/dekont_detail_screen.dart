@@ -493,6 +493,36 @@ class _ManagerReviewSheetState extends ConsumerState<_ManagerReviewSheet> {
       }
     }
 
+    // Approve/reject cannot be undone: confirm first. [UX-04]
+    final isApprove = decision == DekontReviewDecision.approve;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          isApprove ? t.reviewConfirmApproveTitle : t.reviewConfirmRejectTitle,
+        ),
+        content: Text(
+          isApprove
+              ? t.reviewConfirmApproveBody.replaceAll(
+                  '{amount}',
+                  AppCurrencyFormat.format(_applyAmountPreview ?? amount ?? 0),
+                )
+              : t.reviewConfirmRejectBody,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.t.common.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(isApprove ? t.approve : t.reject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
     setState(() => _pendingDecision = decision);
     var ok = false;
     String? reviewError;

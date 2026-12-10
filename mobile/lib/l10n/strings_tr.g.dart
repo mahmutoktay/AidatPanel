@@ -1136,6 +1136,10 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get shareFile => 'Dosyayı paylaş';
 	@override String get approve => 'Onayla';
 	@override String get reject => 'Reddet';
+	@override String get reviewConfirmApproveTitle => 'Dekont onaylansın mı?';
+	@override String get reviewConfirmApproveBody => '{amount} ödeme olarak aidata işlenecek. Bu işlem geri alınamaz.';
+	@override String get reviewConfirmRejectTitle => 'Dekont reddedilsin mi?';
+	@override String get reviewConfirmRejectBody => 'Sakin, dekontunun reddedildiğini görecek. Bu işlem geri alınamaz.';
 	@override String get reviewNote => 'Not (opsiyonel)';
 	@override String get reviewSuccess => 'İnceleme kaydedildi';
 	@override String get reviewFailed => 'İnceleme kaydedilemedi';
@@ -3207,6 +3211,10 @@ extension on TranslationsTr {
 			'features.dekont.shareFile' => 'Dosyayı paylaş',
 			'features.dekont.approve' => 'Onayla',
 			'features.dekont.reject' => 'Reddet',
+			'features.dekont.reviewConfirmApproveTitle' => 'Dekont onaylansın mı?',
+			'features.dekont.reviewConfirmApproveBody' => '{amount} ödeme olarak aidata işlenecek. Bu işlem geri alınamaz.',
+			'features.dekont.reviewConfirmRejectTitle' => 'Dekont reddedilsin mi?',
+			'features.dekont.reviewConfirmRejectBody' => 'Sakin, dekontunun reddedildiğini görecek. Bu işlem geri alınamaz.',
 			'features.dekont.reviewNote' => 'Not (opsiyonel)',
 			'features.dekont.reviewSuccess' => 'İnceleme kaydedildi',
 			'features.dekont.reviewFailed' => 'İnceleme kaydedilemedi',
@@ -3625,12 +3633,12 @@ extension on TranslationsTr {
 			'features.dashboard.overduePaymentsBadge' => '{count} gecikmiş ödeme',
 			'features.dashboard.residentOverduePaymentsBadge' => '{count} aidatınız gecikmiş',
 			'features.dashboard.featuredDuePeriod' => '{month} {year} aidatı',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.residentFeaturedDuePeriod' => '{month} {year} aidatınız',
 			'features.dashboard.noBuildingTitle' => 'Şu an bir binada değilsiniz',
 			'features.dashboard.noBuildingBody' => 'Yöneticinizin davet kodunu veya paylaşım linkini kullanarak yeni binanıza katılabilirsiniz.',
 			'features.dashboard.joinBuildingCta' => 'Binaya Katıl',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.rejoinSheetTitle' => 'Yeni Binaya Katıl',
 			'features.dashboard.rejoinSheetSubtitle' => 'Yöneticinizin verdiği davet kodunu girin',
 			'features.dashboard.rejoinBuildingLabel' => 'Katılacağınız yer',

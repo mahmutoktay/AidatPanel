@@ -2995,6 +2995,18 @@ class Translations$features$dekont$en {
 	/// en: 'Reject'
 	String get reject => 'Reject';
 
+	/// en: 'Approve this receipt?'
+	String get reviewConfirmApproveTitle => 'Approve this receipt?';
+
+	/// en: '{amount} will be recorded as a payment on the dues. This cannot be undone.'
+	String get reviewConfirmApproveBody => '{amount} will be recorded as a payment on the dues. This cannot be undone.';
+
+	/// en: 'Reject this receipt?'
+	String get reviewConfirmRejectTitle => 'Reject this receipt?';
+
+	/// en: 'The resident will see that the receipt was rejected. This cannot be undone.'
+	String get reviewConfirmRejectBody => 'The resident will see that the receipt was rejected. This cannot be undone.';
+
 	/// en: 'Note (optional)'
 	String get reviewNote => 'Note (optional)';
 
@@ -6585,6 +6597,10 @@ extension on Translations {
 			'features.dekont.shareFile' => 'Share file',
 			'features.dekont.approve' => 'Approve',
 			'features.dekont.reject' => 'Reject',
+			'features.dekont.reviewConfirmApproveTitle' => 'Approve this receipt?',
+			'features.dekont.reviewConfirmApproveBody' => '{amount} will be recorded as a payment on the dues. This cannot be undone.',
+			'features.dekont.reviewConfirmRejectTitle' => 'Reject this receipt?',
+			'features.dekont.reviewConfirmRejectBody' => 'The resident will see that the receipt was rejected. This cannot be undone.',
 			'features.dekont.reviewNote' => 'Note (optional)',
 			'features.dekont.reviewSuccess' => 'Review saved',
 			'features.dekont.reviewFailed' => 'Review failed',
@@ -7003,12 +7019,12 @@ extension on Translations {
 			'features.dashboard.overduePaymentsBadge' => '{count} overdue payment(s)',
 			'features.dashboard.residentOverduePaymentsBadge' => '{count} of your dues are overdue',
 			'features.dashboard.featuredDuePeriod' => '{month} {year} dues',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.residentFeaturedDuePeriod' => 'Your {month} {year} dues',
 			'features.dashboard.noBuildingTitle' => 'You are not in a building right now',
 			'features.dashboard.noBuildingBody' => 'Use your manager\'s invite code or share link to join your new building.',
 			'features.dashboard.joinBuildingCta' => 'Join Building',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.rejoinSheetTitle' => 'Join a New Building',
 			'features.dashboard.rejoinSheetSubtitle' => 'Enter the invite code from your manager',
 			'features.dashboard.rejoinBuildingLabel' => 'You will join',
