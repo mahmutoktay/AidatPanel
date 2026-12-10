@@ -34,6 +34,7 @@ void main() {
       expect(AppMoneyParser.tryParse('₺ 1 250,00'), 1250);
       expect(AppMoneyParser.tryParse('1.250,00 TL'), 1250);
       expect(AppMoneyParser.tryParse('  750  '), 750);
+      expect(AppMoneyParser.tryParse('1250TL'), 1250);
     });
 
     test('invalid input returns null', () {
@@ -45,6 +46,7 @@ void main() {
       expect(AppMoneyParser.tryParse('12,345'), isNull);
       expect(AppMoneyParser.tryParse('1.2345'), isNull);
       expect(AppMoneyParser.tryParse('1..2'), isNull);
+      expect(AppMoneyParser.tryParse('0.250'), isNull);
     });
   });
 }

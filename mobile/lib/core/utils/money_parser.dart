@@ -16,8 +16,9 @@
 class AppMoneyParser {
   AppMoneyParser._();
 
-  static final RegExp _thousandsDots = RegExp(r'^\d{1,3}(\.\d{3})+$');
-  static final RegExp _thousandsCommas = RegExp(r'^\d{1,3}(,\d{3})+$');
+  // First group has no leading zero: "0.250" is not two hundred fifty.
+  static final RegExp _thousandsDots = RegExp(r'^[1-9]\d{0,2}(\.\d{3})+$');
+  static final RegExp _thousandsCommas = RegExp(r'^[1-9]\d{0,2}(,\d{3})+$');
   static final RegExp _digits = RegExp(r'^\d+$');
   static final RegExp _decimal = RegExp(r'^\d+(\.\d{1,2})?$');
 
@@ -25,7 +26,7 @@ class AppMoneyParser {
     if (input == null) return null;
     var s = input
         .replaceAll('₺', '')
-        .replaceAll(RegExp(r'\bTL\b', caseSensitive: false), '')
+        .replaceAll(RegExp(r'TL', caseSensitive: false), '')
         .replaceAll(RegExp(r'\s'), '');
     if (s.isEmpty) return null;
 
