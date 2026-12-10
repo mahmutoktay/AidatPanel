@@ -10,7 +10,12 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../src/config/db.js";
 
 const email = process.env.ADMIN_SEED_EMAIL || "admin@aidatpanel.com";
-const password = process.env.ADMIN_SEED_PASSWORD || "Admin123!ChangeMe";
+const password = process.env.ADMIN_SEED_PASSWORD;
+if (!password || password.length < 12) {
+  // No well-known default SUPER_ADMIN password. [SEC-20]
+  console.error("ADMIN_SEED_PASSWORD gerekli (en az 12 karakter).");
+  process.exit(1);
+}
 const name = process.env.ADMIN_SEED_NAME || "Super Admin";
 
 async function main() {
