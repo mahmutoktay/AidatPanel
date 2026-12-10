@@ -68,6 +68,25 @@ async function isDekontFileBroken(row) {
   return !(await dekontFileExists(row.storedPath));
 }
 
+/**
+ * 409 for an already uploaded file. The existing record is returned only to
+ * someone who may see it: the building's manager or a resident of the same
+ * apartment. Otherwise another resident's receipt would leak. [SEC-23]
+ */
+function duplicateDekontError(duplicate, context) {
+  const canSeeDuplicate =
+    context.source === "MANAGER_UPLOAD" ||
+    (Boolean(duplicate.apartmentId) &&
+      duplicate.apartmentId === context.apartmentId);
+  return new HttpError(
+    409,
+    "Bu dekont dosyası daha önce yüklenmiş.",
+    canSeeDuplicate
+      ? { dekontId: duplicate.id, dekont: formatDekont(duplicate) }
+      : null
+  );
+}
+
 async function removeBrokenDekontRecord(row) {
   if (!row?.id) return;
   if (row.storedPath && row.storedPath !== "pending") {
@@ -196,10 +215,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
         );
         await removeBrokenDekontRecord(duplicate);
       } else {
-        throw new HttpError(409, "Bu dekont dosyası daha önce yüklenmiş.", {
-          dekontId: duplicate.id,
-          dekont: formatDekont(duplicate),
-        });
+        throw duplicateDekontError(duplicate, context);
       }
     }
 
@@ -318,10 +334,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
           select: { ...dekontListSelect, storedPath: true },
         });
         if (duplicate) {
-          throw new HttpError(409, "Bu dekont dosyası daha önce yüklenmiş.", {
-            dekontId: duplicate.id,
-            dekont: formatDekont(duplicate),
-          });
+          throw duplicateDekontError(duplicate, context);
         }
       }
     }
@@ -579,7 +592,8 @@ export async function getDekontFileForUser(dekontId, user) {
     });
 
     if (stale) {
-      await removeBrokenDekontRecord(dekont);
+      // A GET must not delete data; the broken record is cleaned up when the
+      // same file is uploaded again (see createDekontFromUpload). [SEC-23]
       throw new HttpError(
         404,
         "Dekont dosyası kaydedilememiş. Lütfen dekontu yeniden yükleyin."
