@@ -368,8 +368,13 @@ function parseGenericTr(text) {
   });
 }
 
+/** A bank receipt is ~1–3 KB of text; cap input so regexes stay bounded. [SEC-17] */
+export const MAX_RECEIPT_TEXT_LENGTH = 50_000;
+
 export function parseReceiptText(rawText) {
-  const text = preprocessReceiptText(rawText);
+  const text = preprocessReceiptText(
+    String(rawText ?? "").slice(0, MAX_RECEIPT_TEXT_LENGTH)
+  );
   const profile = BANK_PROFILES.find((p) => profileMatches(p, text));
   if (profile) {
     return profile.parse(text);

@@ -92,3 +92,10 @@ kuveytturk.com.tr
   assert.equal(parsed.transactionDate, "2026-08-05T12:00:00.000Z");
   assert.equal(parsed.receiverName, "Abdullah Aslan");
 });
+
+test("very long OCR text is capped before parsing [SEC-17]", () => {
+  const huge = "IBAN TR00 ".repeat(200_000);
+  const started = Date.now();
+  parseReceiptText(huge);
+  expect(Date.now() - started).toBeLessThan(2000);
+});

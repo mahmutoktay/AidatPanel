@@ -34,7 +34,7 @@ export async function runTesseractOnImageBuffer(imageBuffer) {
         TESSERACT_LANG,
         "--dpi",
         "300",
-      ]);
+      ], { timeout: 60_000, maxBuffer: 10 * 1024 * 1024 }); // a stuck OCR must not hang the queue [SEC-17]
     } catch (err) {
       const msg = err?.stderr?.toString?.() || err?.message || "tesseract failed";
       return { ok: false, text: "", error: msg };
