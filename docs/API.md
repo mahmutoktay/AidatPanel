@@ -95,6 +95,7 @@ SMS_IP_RATE_LIMIT_MAX=10               # opsiyonel; /auth/otp/send için IP baş
 
 # Dekont / OCR / listeler
 DEKONT_MAX_BYTES=10485760
+DEKONT_DEBUG=false                     # opsiyonel; ayrıntılı dekont adım logları (production varsayılanı kapalı)
 DEKONT_UPLOAD_DIR=./uploads/dekonts
 DEKONT_AMOUNT_TOLERANCE=0.05
 DEKONT_AUTO_APPLY_PAYMENT=false

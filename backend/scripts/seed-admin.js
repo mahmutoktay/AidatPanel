@@ -36,9 +36,6 @@ async function main() {
   });
 
   console.log("SUPER_ADMIN oluşturuldu:", admin.email, admin.id);
-  if (!process.env.ADMIN_SEED_PASSWORD) {
-    console.warn("Varsayılan şifre kullanıldı — production'da ADMIN_SEED_PASSWORD ile değiştirin.");
-  }
 }
 
 main()
