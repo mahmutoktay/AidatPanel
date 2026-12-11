@@ -6,14 +6,14 @@
 
 ## Şu an
 
-/proje-denetim bitti, köklü değişiklikler onay bekliyor.
+/proje-denetim bitti. Köklü işler için kararlar alındı (DECISIONS #5), uygulanmaları bekliyor.
 - Rapor: `docs/AUDIT.md`, 100 bulgu. P0'ların 3'ü de düzeltildi; P1'de 25 bulgunun 12'si düzeltildi, 8'i onay bekliyor.
 - Bu dalda 25 bulgu düzeltildi ve test edildi: backend 36 suite / 178 test, mobil 29 test, analyze temiz.
 - İki ajan doğrulaması yapıldı. Bulduğu eksikler (ARC-03 devamı, ARC-26, SEC-22/23 ve ARC-16 ekleri, TST-03 dekont erişimi) kapatıldı.
 
 ## Sıradaki işler
 
-1. Onaylanan köklü işler (aşağıdaki tablo). Play iç test için önce OPS-01 ve ARC-07 lazım.
+1. Onaylanan köklü işler, sırası: OPS-01 → ARC-07 → SEC-06/SEC-07 → ARC-04 → ARC-21/14 → SEC-04/05 → SEC-10/12/16 → ARC-22 → DEP-05/01. ARC-05 bölen kuralı kullanıcıdan bekleniyor.
 2. Köklü olmayan açık P1'ler: ARC-06 (raporlarda tahsilat `DuePayment`'tan), DEP-02 (sharp/file-type; DEP-04'ten sonra, yükleme smoke testi şart), TST-04 (banka örnekleri gelince).
 3. UX-02 kalanı: cihazda görsel kontrol + diğer ekranlardaki 45 adet <14sp `fontSize`.
 4. Köklü olmayan P2'ler için `/iyilestir` (ARC-11 parser, ARC-15 kuyruk kurtarma, ARC-18, SEC-11 admin CSRF, SEC-19 avatar magic-byte, UX-03..11, TST-05..10).
@@ -21,17 +21,23 @@
 
 ## Onay bekleyenler (köklü değişiklikler)
 
-| ID | Ne | Neden | Risk / Efor | Karar |
-|---|---|---|---|---|
-| OPS-01 | Android araç zinciri: Flutter sürümünü sabitlemek veya Gradle 9.x / AGP 9.1+ / KGP 2.4+ | Yerel Flutter 3.50 mevcut sürümleri reddediyor; AAB alınamıyor | yüksek / L | bekliyor |
-| ARC-07 | Mobilde şikayet + kısıtlama arayüzünü geri eklemek (+ ARC-08) | Play UGC politikası; sakin gerekçeyi görmeli | orta / L | bekliyor |
-| ARC-04 | Unique indeksler `Due(apartmentId, year, month)`, `DuePayment(dekontId, dueId)` (migration) | Çift aidat / çift ödeme için DB güvencesi | orta / M | bekliyor |
-| ARC-05 | Gider bölmede kuruş artığı + bölen kuralı (tüm daireler mi, sakinli mi?) | Toplamlar tutmuyor | orta / L | bekliyor |
-| SEC-06 | Statik `/uploads/avatars` ve `/uploads/tickets` yerine yetkili uçlar | Ev içi fotoğraflar herkese açık | orta / M | bekliyor |
-| SEC-07 | Hesap silmede tam anonimleştirme + dosya temizliği | KVKK / Play veri silme beyanı | orta / L | bekliyor |
-| SEC-04, SEC-05 | check-identifier ad sızıntısı; `/auth/join` + davet kodu kaba kuvveti | Hesap tarama / ele geçirme | orta / M | bekliyor |
-| DEP-01 kalanı, DEP-05 | zod 4, uuid, file-type kırıcı yükseltmeleri; Node 24 | 19 açık (7 high) kaldı | orta / M | bekliyor |
-| Diğer | SEC-09/10/12/15/16, ARC-09/10/14/20–22/24/25, DEP-06/10/11/14, OPS-06 | bkz. AUDIT.md | — | bekliyor |
+Kararlar 2026-12-11 (DECISIONS #5). Onaylananlar uygulanacak, henüz başlanmadı.
+
+| ID | Ne | Risk / Efor | Karar |
+|---|---|---|---|
+| OPS-01 | Android araç zinciri. Varsayılan: Flutter sürümünü sabitlemek (AGP 9 yükseltmesi yerine) | yüksek / L | onaylandı |
+| ARC-07 (+ARC-08) | Mobilde şikayet + kısıtlama arayüzü; gerekçe zorunlu, sakine bildirim | orta / L | onaylandı |
+| SEC-07 | Hesap silmede tam anonimleştirme + dosya temizliği | orta / L | onaylandı |
+| SEC-06 | Statik uploads yerine yetkili uçlar (API + mobil) | orta / M | onaylandı |
+| ARC-04 | Unique indeksler (migration; önce mükerrer kayıt raporu) | orta / M | onaylandı |
+| ARC-05 | Gider bölmede kuruş artığı + bölen kuralı. **Açık soru:** bölen tüm daireler mi, sakinli daireler mi? | orta / L | onaylandı, kural bekleniyor |
+| ARC-21, ARC-14 | Para JSON sözleşmesi tek biçim + ortak para yardımcısı | orta / M | onaylandı |
+| ARC-22 | Bina silinince dosyaları diskten silmek | düşük-orta / M | onaylandı |
+| SEC-04, SEC-05 | check-identifier ad sızıntısı; join/davet kodu kaba kuvvet | orta / M | onaylandı |
+| SEC-10, SEC-12, SEC-16 | Admin API/limitler, gerçek istemci IP'si, env doğrulaması + ayrı admin JWT secret | orta / M | onaylandı |
+| DEP-05, DEP-01 kalanı | Node 24 (CI dahil); zod 4 / uuid / file-type | orta / M | onaylandı |
+| SEC-09, SEC-15 | complete-resident-join doğrulamaya bağlama; sıfırlama kodu | orta / M | onaylanmadı (şimdilik yok) |
+| Diğer | ARC-09/10/20/24/25, DEP-06/10/11/14, OPS-06 | — | sorulmadı, bekliyor |
 
 ## Senin yapman gerekenler
 

@@ -2,6 +2,19 @@
 
 > Kısa karar kayıtları (ADR). En yeni en üstte. Bir karar değişirse eskisini silme, "Yerini aldı: #N" ekle.
 
+## #5: Denetimdeki köklü değişiklikler için onaylar
+
+- **Tarih:** 2026-12-11
+- **Durum:** kabul edildi
+- **Bağlam:** `/proje-denetim` 100 bulgu çıkardı. Köklü olmayan 25 bulgu `claude/denetim-20261211` dalında düzeltildi. Şema, API sözleşmesi, araç zinciri ve iş kuralı değiştirenler kullanıcı onayına sunuldu.
+- **Karar:** Onaylananlar: OPS-01, ARC-07 (+ARC-08), SEC-07, SEC-06, ARC-04, ARC-05, ARC-21/ARC-14, ARC-22, SEC-04/SEC-05, SEC-10/SEC-12/SEC-16, DEP-05 ve DEP-01'in kırıcı kalanı. Onaylanmayan: SEC-09/SEC-15. Sorulmayanlar beklemede: ARC-09/10/20/24/25, DEP-06/10/11/14, OPS-06.
+- **Sonuçlar:**
+  - OPS-01'de varsayılan yol Flutter sürümünü sabitlemek; AGP 9 yükseltmesi ayrıca konuşulur.
+  - ARC-05'te bölen kuralı (tüm daireler mi, sakinli daireler mi) uygulamadan önce kullanıcıya sorulacak.
+  - ARC-04 migration'ı yazılmadan önce mevcut mükerrer kayıtlar raporlanacak. Migration'ı sunucuda bir insan uygulayacak.
+  - API sözleşmesi değişikliklerinde (ARC-21, SEC-04, SEC-06) mobil ve backend aynı sürümde çıkmalı.
+- **İlgili:** docs/AUDIT.md, PROGRESS.md
+
 ## #4: Sakin kimlik doğrulaması kodda Firebase Phone Auth olarak kalıyor (bağlam notu düzeltildi)
 
 - **Tarih:** 2026-12-11
