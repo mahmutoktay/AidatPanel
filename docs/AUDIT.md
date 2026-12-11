@@ -255,7 +255,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Para yazan ve bina kapsamını kontrol eden fonksiyonların gerçek implementasyonu hiçbir testte çalışmıyor (yalnızca mock'lanıyor).
 - **Neden önemli:** Tek satırlık bir `where` kaldırılırsa IDOR açılır ve hiçbir test kırılmaz.
 - **Öneri:** Mock prisma ile senaryo testleri: başka yönetici → 404/403; çift onay → 409; FIFO; kırpma.
-- **Efor:** M · **Köklü:** hayır · **Durum:** düzeltildi (paymentConcurrency, ownershipAndSensitiveFields, access testleri; bf83acd)
+- **Efor:** M · **Köklü:** hayır · **Durum:** düzeltildi (paymentConcurrency, ownershipAndSensitiveFields, access ve dekont erişim testleri; bf83acd ve sonrası)
 
 ### TST-04 — Banka dekont profillerinde 8 bankanın örnek metin testi yok; `parseTrAmount` testsiz
 - **Önem:** P1 · **Alan:** Test
@@ -302,8 +302,8 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | SEC-19 | P2 | Avatar/talep eki MIME'a güveniyor; GIF ham yazılıyor | `backend/src/services/me/profilePictureService.js:21-62`, `backend/src/routes/ticketRoutes.js:6-16` | Magic-byte kontrolü; GIF'i de sharp ile yeniden kodlamak | S | hayır | açık |
 | SEC-20 | P2 | Seed admin betiğinde sabit varsayılan SUPER_ADMIN parolası | `backend/scripts/seed-admin.js:12-13` | Parola verilmezse hata ile çıkmak | S | hayır | düzeltildi (647d3a7) |
 | SEC-21 | P2 | Limitler `NODE_ENV!=='production'` ise gevşiyor; `AIDATPANEL_E2E=1` limiti kapatıyor | `backend/src/middlewares/rateLimitMiddleware.js:14-26` | Prod'da E2E bayrağı açıksa açılışta uyarı/ret | S | hayır | açık |
-| SEC-22 | P2 | Log hijyeni: SMS gövdesi (sıfırlama kodu), e-posta alıcısı, `DEKONT_DEBUG` varsayılan açık | `backend/src/services/sms/sendSms.js:38`, `backend/src/services/email/resendEmail.js:37`, `backend/src/utils/dekontDebug.js:7` | Gövdeyi loglamamak, redact yolları, debug varsayılanını kapatmak | S | hayır | düzeltildi (e1a2b02) |
-| SEC-23 | P2 | Mükerrer dekont 409 yanıtı başka sakinin dekontunu döndürüyor; dosya GET'i kayıt siliyor | `backend/src/services/dekontService.js:182-203,551-583` | Ayrıntıyı yalnızca kendi kaydına dönmek | S | hayır | düzeltildi (8063ea9) |
+| SEC-22 | P2 | Log hijyeni: SMS gövdesi (sıfırlama kodu), e-posta alıcısı, `DEKONT_DEBUG` varsayılan açık | `backend/src/services/sms/sendSms.js:38`, `backend/src/services/email/resendEmail.js:37`, `backend/src/utils/dekontDebug.js:7` | Gövdeyi loglamamak, redact yolları, debug varsayılanını kapatmak | S | hayır | düzeltildi (e1a2b02, 068758e) |
+| SEC-23 | P2 | Mükerrer dekont 409 yanıtı başka sakinin dekontunu döndürüyor; dosya GET'i kayıt siliyor | `backend/src/services/dekontService.js:182-203,551-583` | Ayrıntıyı yalnızca kendi kaydına dönmek | S | hayır | düzeltildi (8063ea9, ekleme: yeniden yüklemede yalnız yönetilebilir ve ödemesiz kayıt temizlenir) |
 | SEC-24 | P3 | Sertifika sabitleme varsayılan kapalı, yedek pin yer tutucu; eski dokümanlar "tamam" diyordu | `mobile/lib/core/network/certificate_pinning.dart:10-25` | Bilinçli kapalı olduğunu belgelemek ya da SPKI pin + gerçek yedekle açmak | S | hayır | açık |
 | SEC-25 | P3 | Admin hata yanıtları Prisma meta bilgisini sızdırıyor; P2002 → 400 | `backend/src/middlewares/errorHandler.js:48-81` | `error` alanını yalnızca geliştirmede döndürmek | S | hayır | açık |
 
@@ -319,7 +319,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | ARC-13 | P2 | Yeniden hesaplama N+1 ve transaction'sız; çok aylı gider yarıda kalabilir | `backend/src/services/dueExpenseRecalcService.js:179-300`, `expenseService.js:345-379` | Batch fonksiyonu + tek transaction | M | hayır | açık |
 | ARC-14 | P2 | Para hesapları JS `Number` ile; tek para yardımcısı yok | `dueExpenseRecalcService.js:11-44`, `duePaymentTotals.js`, `reportAggregation.js` | `utils/money.js` (kuruş integer) | L | evet | onay bekliyor |
 | ARC-15 | P2 | Dekont kuyruğu bellekte; restart'ta RECEIVED/EXTRACTING durumundaki işler takılıyor | `backend/src/services/dekontPipelineQueue.js`, `backend/index.js:110-137` | Açılışta takılı kayıtları yeniden kuyruğa almak | S | hayır | açık |
-| ARC-16 | P2 | Graceful shutdown: yalnızca SIGTERM dinleniyor (PM2 SIGINT gönderir); job'lar ve WS kapatılmıyor | `backend/index.js:160-171` | SIGINT+SIGTERM, job stop, zaman aşımı | S | hayır | düzeltildi (eace7df) |
+| ARC-16 | P2 | Graceful shutdown: yalnızca SIGTERM dinleniyor (PM2 SIGINT gönderir); job'lar ve WS kapatılmıyor | `backend/index.js:160-171` | SIGINT+SIGTERM, job stop, zaman aşımı | S | hayır | düzeltildi (eace7df, 21b7465; PM2 varsayılan kill_timeout 1,6 sn, `--kill-timeout 10000` önerilir) |
 | ARC-17 | P2 | `getDueTransactionsService` tüm kayıtları çekiyor; cursor kullanılmıyor | `backend/src/services/dueService.js:305-386` | `occurredAt` cursor ile sayfalama | M | hayır | açık |
 | ARC-18 | P2 | Dashboard controller'da Prisma kullanımı; ay `new Date()` ile sunucu saatinden | `backend/src/controllers/dashboardController.js:25-27,147-149` | `getIstanbulYearMonth()` + servise taşımak | S | hayır | açık |
 | ARC-19 | P2 | 500+ satırlık dosyalar; `dueExpenseRecalcService` ↔ `siteExpenseAllocationService` döngüsel import | `otpService.js` (919), `auth_onboarding_screen.dart` (1837) vb. | Modüllere bölmek | L | hayır | açık |

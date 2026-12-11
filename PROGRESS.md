@@ -8,8 +8,8 @@
 
 /proje-denetim bitti, köklü değişiklikler onay bekliyor.
 - Rapor: `docs/AUDIT.md`, 100 bulgu. P0'ların 3'ü de düzeltildi; P1'de 25 bulgunun 12'si düzeltildi, 8'i onay bekliyor.
-- Bu dalda 25 bulgu düzeltildi ve test edildi: backend 36 suite / 175 test, mobil 29 test, analyze temiz.
-- İki ajan doğrulaması yapıldı. Doğrulama sırasında ARC-26 bulundu ve düzeltildi.
+- Bu dalda 25 bulgu düzeltildi ve test edildi: backend 36 suite / 178 test, mobil 29 test, analyze temiz.
+- İki ajan doğrulaması yapıldı. Bulduğu eksikler (ARC-03 devamı, ARC-26, SEC-22/23 ve ARC-16 ekleri, TST-03 dekont erişimi) kapatıldı.
 
 ## Sıradaki işler
 
@@ -43,7 +43,8 @@
 - [ ] **OPS-04:** Play Console → Veri güvenliği → "Kullanıcılar veri silme talep edebilir" = Evet.
 - [ ] **OPS-05:** VPS `.env`: `DUE_AUTO_GENERATE_ENABLED=true`, `TICKET_RESTRICTION_JOB_ENABLED=true`; `AIDATPANEL_E2E` tanımsız olmalı. İstersen `SMS_IP_RATE_LIMIT_MAX` (varsayılan 10/saat/IP).
 - [ ] **DEP-04:** VPS'te `node -v && npm -v`; npm 12 ise install script onayı (prisma, @prisma/engines, sharp).
-- [ ] **seed-admin:** Artık `ADMIN_SEED_PASSWORD` (≥12 karakter) zorunlu; varsayılan parola yok.
+- [ ] **seed-admin:** Artık `ADMIN_SEED_PASSWORD` (≥12 karakter) zorunlu. Canlı SUPER_ADMIN eski varsayılan parolayla oluşturulduysa parolayı değiştir.
+- [ ] **PM2 (ARC-16):** Düzgün kapanma için bir kez `pm2 restart aidapanel-api --kill-timeout 10000 && pm2 save` (varsayılan 1,6 sn sonra SIGKILL).
 - [ ] **Cihaz testi:** DEP-03 (reCAPTCHA eklentisi) ve UX-02 (14sp etiketler) release derlemede doğrulanmalı. Derleme OPS-01'e bağlı.
 - [ ] **TST-04:** Her banka için 1–2 anonimleştirilmiş dekont metni.
 - [ ] **DOC-01:** Sakin girişi kodda hâlâ Firebase Phone Auth. "E-posta/şifreye geçildi" bilgisi plan mı? Teyit et.
