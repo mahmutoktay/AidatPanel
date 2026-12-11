@@ -171,4 +171,4 @@ export const updateApartmentService = async (id, buildingId, managerId, data) =>
     where: { id },
     data,
   });
-};
+};

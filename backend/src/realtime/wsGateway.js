@@ -65,6 +65,11 @@ export function attachWebSocketServer(httpServer) {
 
   return {
     close: () => {
+      // wss.close() does not close open client sockets; they would keep
+      // server.close() waiting during shutdown. [ARC-16]
+      for (const client of wss.clients) {
+        client.terminate();
+      }
       wss.close();
     },
   };
