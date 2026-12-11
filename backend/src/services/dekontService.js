@@ -207,7 +207,14 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
     });
 
     if (duplicate) {
-      if (await isDekontFileBroken(duplicate)) {
+      // Self-heal only a record the uploader may manage and that has no
+      // payment attached; never delete another apartment's or an applied one. [SEC-23]
+      const mayReplaceBroken =
+        !["PAYMENT_APPLIED", "PAYMENT_PARTIAL"].includes(duplicate.status) &&
+        (context.source === "MANAGER_UPLOAD" ||
+          (Boolean(duplicate.apartmentId) &&
+            duplicate.apartmentId === context.apartmentId));
+      if (mayReplaceBroken && (await isDekontFileBroken(duplicate))) {
         dekontLogError(
           "duplicate dekont broken — removing and re-uploading",
           new Error("BROKEN_STORED_PATH"),

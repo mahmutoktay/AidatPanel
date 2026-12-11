@@ -22,7 +22,9 @@ jest.unstable_mockModule("../src/services/dekontStorageService.js", () => ({
   safeDekontFilename: jest.fn(),
 }));
 
-const { createDekontFromUpload } = await import("../src/services/dekontService.js");
+const { createDekontFromUpload, assertCanAccessDekont, reviewDekont } = await import(
+  "../src/services/dekontService.js"
+);
 const upload = await import("../src/utils/dekontUploadFile.js");
 const storage = await import("../src/services/dekontStorageService.js");
 
@@ -53,9 +55,51 @@ test("duplicate of another apartment's receipt reveals nothing [SEC-23]", async 
   expect(err.data ?? null).toBeNull();
 });
 
+test("a broken record of another apartment is not deleted on re-upload [SEC-23]", async () => {
+  db.dekont.findFirst.mockResolvedValue(duplicateIn("apt-other"));
+  db.dekont.delete = async () => {
+    throw new Error("must not delete");
+  };
+  storage.dekontFileExists.mockResolvedValue(false);
+  const err = await createDekontFromUpload(resident, file).catch((e) => e);
+  expect(err.statusCode).toBe(409);
+  expect(err.data ?? null).toBeNull();
+  delete db.dekont.delete;
+});
+
 test("duplicate of the resident's own receipt still returns it", async () => {
   db.dekont.findFirst.mockResolvedValue(duplicateIn("apt-mine"));
   const err = await createDekontFromUpload(resident, file).catch((e) => e);
   expect(err.statusCode).toBe(409);
   expect(err.data.dekontId).toBe("dk-old");
+});
+
+describe("dekont access and review scope [TST-03]", () => {
+  const row = {
+    id: "dk-1",
+    uploadedById: "r1",
+    status: "NEEDS_MANAGER_REVIEW",
+    building: { managerId: "m1" },
+  };
+  beforeEach(() => {
+    db.dekont.findUnique = async ({ where }) => (where.id === "dk-1" ? row : null);
+  });
+
+  test("uploader and building manager can access; others get 404", async () => {
+    await expect(assertCanAccessDekont("dk-1", { id: "r1", role: "RESIDENT" })).resolves.toBeTruthy();
+    await expect(assertCanAccessDekont("dk-1", { id: "m1", role: "MANAGER" })).resolves.toBeTruthy();
+    for (const user of [
+      { id: "r2", role: "RESIDENT" },
+      { id: "m2", role: "MANAGER" },
+      { id: "m1", role: "RESIDENT" },
+    ]) {
+      await expect(assertCanAccessDekont("dk-1", user)).rejects.toMatchObject({ statusCode: 404 });
+    }
+  });
+
+  test("another manager cannot review the dekont", async () => {
+    await expect(
+      reviewDekont("dk-1", "m2", { decision: "REJECT", note: "x" })
+    ).rejects.toMatchObject({ statusCode: 404 });
+  });
 });
