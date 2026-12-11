@@ -95,7 +95,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   - OTP 404 mesajları da hesap varlığını ayırt ettiriyor.
 - **Neden önemli:** Telefon numarası taranarak kayıtlı kişilerin adları öğrenilebilir (KVKK).
 - **Öneri:** `name` alanını kaldırmak, IP bazlı ve başarılıları da sayan bir limit koymak. Mobil sözleşme değişir.
-- **Efor:** M · **Köklü:** evet · **Durum:** onay bekliyor
+- **Efor:** M · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### SEC-05 — Davet kodu kaba kuvvete açık, `/auth/join` telefon doğrulamasını atlıyor
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -106,7 +106,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   - Limit anahtarı saldırganın seçtiği e-postaya bağlı olduğu için her denemede kolayca aşılıyor.
 - **Neden önemli:** Davet kodu tahmin edilerek bir dairenin sakin hesabı ele geçirilebilir.
 - **Öneri:** `/auth/join`'i kaldırmak ya da Firebase telefon doğrulamasını zorunlu kılmak; kod entropisini artırmak; IP bazlı limit eklemek.
-- **Efor:** M · **Köklü:** evet · **Durum:** onay bekliyor
+- **Efor:** M · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### SEC-06 — Avatar ve talep ekleri kimlik doğrulamasız statik dosya
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -114,7 +114,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `/uploads/avatars` ve `/uploads/tickets` dizinleri `express.static` ile sunuluyor; dosya adı tahmin edilebilir (`ticket-<id>-<ms>.jpg`).
 - **Neden önemli:** Ev içi fotoğraflar ve profil fotoğrafları URL'yi bilen herkese açık.
 - **Öneri:** Statik yolları kaldırıp sahiplik kontrollü uçlar açmak; mobilin dosyaları Authorization başlığıyla indirmesi.
-- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** onay bekliyor
+- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### SEC-07 — Hesap silme, `hesap-silme.html` ve KVKK beyanını karşılamıyor
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -130,7 +130,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   Bina silindiğinde diskteki dosyalar da kalıyor.
 - **Neden önemli:** Yayınlanmış silme beyanı koddan farklı (Play Data Safety ve KVKK riski).
 - **Öneri:** Tam anonimleştirme + dosya temizliği + Firebase `deleteUser`; ya da beyanı gerçeğe uydurmak.
-- **Efor:** L · **Köklü:** evet · **Durum:** onay bekliyor
+- **Efor:** L · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### SEC-08 — `/auth/otp/send` ve şifre sıfırlama SMS'inde IP başına sınır yok (SMS pompalama)
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -157,7 +157,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   1. Mevcut mükerrerleri bulan bir rapor sorgusu (insan çalıştırır).
   2. Migration ile unique indeksler.
   3. `skipDuplicates`.
-- **Efor:** M · **Köklü:** evet (migration) · **Durum:** onay bekliyor
+- **Efor:** M · **Köklü:** evet (migration) · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### ARC-05 — Gider paylaşımında kuruş artığı dağıtılmıyor; bölen boş daireleri de sayıyor
 - **Önem:** P1 · **Alan:** Mimari (para)
@@ -167,7 +167,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   - N tüm daireleri sayıyor, ama aidat yalnızca sakinli dairelere açılıyor (`docs/TASARIM_KURALLARI.md` §4).
 - **Neden önemli:** Gider toplamı ile tahsil edilen paylar tutmuyor; boş dairelerin payı hiç tahsil edilmiyor.
 - **Öneri:** Kuruş bazlı `splitEvenly` (artık deterministik sırayla); bölenin ürün kuralına göre netleştirilmesi.
-- **Efor:** L · **Köklü:** evet (iş kuralı) · **Durum:** onay bekliyor
+- **Efor:** L · **Köklü:** evet (iş kuralı) · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### ARC-06 — "Toplanan" tutar `Due.status`'tan hesaplanıyor; kısmi ödemeler raporlara girmiyor
 - **Önem:** P1 · **Alan:** Mimari (para)
@@ -183,7 +183,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Backend uçları mevcut (`127fcf0`), ama mobil karşılıkları `d2ceebe` commit'inde silinmiş. Uygulamada içerik bildirme, yöneticinin sakini kısıtlaması ve sakinin kısıtlama gerekçesini görmesi yok.
 - **Neden önemli:** Kullanıcı içeriği (talep metni, notlar) olan uygulamalarda uygulama içi bildirme ve engelleme Play UGC politikasının beklentisi. Kısıtlanan sakin neden talep açamadığını göremiyor.
 - **Öneri:** `features/tickets` altına "Bildir" aksiyonu, yönetici kısıtlama sheet'i (gerekçe zorunlu) ve sakin kısıtlama banner'ı eklemek (`git show d2ceebe` ile silinen dosyalar referans alınabilir).
-- **Efor:** L · **Köklü:** evet (kullanıcıya görünen özellik geri ekleniyor) · **Durum:** onay bekliyor
+- **Efor:** L · **Köklü:** evet (kullanıcıya görünen özellik geri ekleniyor) · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### OPS-01 — Yerel Flutter 3.50 projenin Gradle 8.14 / AGP 8.13.2 / Kotlin 2.2.20 sürümlerini reddediyor
 - **Önem:** P1 · **Alan:** Operasyon (yayın)
@@ -191,7 +191,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Bu makinede `flutter build appbundle` doğrulama hatasıyla durur. Flutter sürümü hiçbir yerde sabitlenmemiş (CI'da da `stable`).
 - **Neden önemli:** İç test AAB'si alınamaz.
 - **Öneri:** Kısa vadede ya önceki stable Flutter'a sabitlemek (FVM + `.fvmrc`) ya da `--android-skip-build-dependency-validation` ile derlemek. Kalıcı çözüm Gradle 9.5 / AGP ≥ 9.1.1 / KGP ≥ 2.4.10 yükseltmesi ve `compileSdk 37` uyumu (DEP-11).
-- **Efor:** L · **Köklü:** evet · **Durum:** onay bekliyor
+- **Efor:** L · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
 
 ### OPS-02 — `assetlinks.json` Play App Signing anahtarının SHA-256'sını içermeli
 - **Önem:** P1 · **Alan:** Operasyon
@@ -289,14 +289,14 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 
 | ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
 |---|---|---|---|---|---|---|---|
-| SEC-09 | P2 | `complete-resident-join` doğrulama adımına bağlı değil (telefon squatting) | `backend/src/services/otpService.js:620-720` | Tek kullanımlık continuation token | M | evet | onay bekliyor |
-| SEC-10 | P2 | Admin giriş limiti panelin tek IP'sini görüyor; refresh limitsiz; admin API herkese açık | `backend/src/middlewares/adminRateLimitMiddleware.js`, `adminpanel/src/services/apiClient.js:82-100`, `backend/src/routes/adminRoutes.js:50` | XFF iletimi + e-posta+IP anahtarı; nginx'te admin yolunu panel IP'sine kısıtlama | M | evet (sunucu) | onay bekliyor |
+| SEC-09 | P2 | `complete-resident-join` doğrulama adımına bağlı değil (telefon squatting) | `backend/src/services/otpService.js:620-720` | Tek kullanımlık continuation token | M | evet | onaylanmadı (2026-12-11) |
+| SEC-10 | P2 | Admin giriş limiti panelin tek IP'sini görüyor; refresh limitsiz; admin API herkese açık | `backend/src/middlewares/adminRateLimitMiddleware.js`, `adminpanel/src/services/apiClient.js:82-100`, `backend/src/routes/adminRoutes.js:50` | XFF iletimi + e-posta+IP anahtarı; nginx'te admin yolunu panel IP'sine kısıtlama | M | evet (sunucu) | onaylandı (2026-12-11), uygulanmadı |
 | SEC-11 | P2 | Admin panel: CSRF token yok, çerezde `secure` yok, CSP gevşek, CDN'de SRI yok | `adminpanel/src/routes/authRoutes.js:21-31`, `adminpanel/src/app.js:30-43` | `secure` + CSRF double-submit + nonce/SRI | M | hayır | açık |
-| SEC-12 | P2 | `trust proxy: 1`; `apiLimiter` auth'tan önce çalıştığı için hep IP anahtarlı | `backend/index.js:39,63`, `rateLimitMiddleware.js:21-46` | nginx `real_ip` (Cloudflare), Node'u loopback'e bağlamak, kullanıcı limiti auth sonrası | M | evet (sunucu) | onay bekliyor |
+| SEC-12 | P2 | `trust proxy: 1`; `apiLimiter` auth'tan önce çalıştığı için hep IP anahtarlı | `backend/index.js:39,63`, `rateLimitMiddleware.js:21-46` | nginx `real_ip` (Cloudflare), Node'u loopback'e bağlamak, kullanıcı limiti auth sonrası | M | evet (sunucu) | onaylandı (2026-12-11), uygulanmadı |
 | SEC-13 | P2 | WebSocket: iptal edilmiş oturum kontrolü yok, `maxPayload` varsayılan 100 MiB, token sorguda | `backend/src/realtime/wsGateway.js:18-62` | Oturum kontrolü, `maxPayload: 4096`, ping/pong | M | hayır | açık |
 | SEC-14 | P2 | FCM token'ı başka kullanıcılarda tekilleştirilmiyor; ortak cihazda bildirim sızıntısı | `backend/src/services/fcmTokenService.js:10-26` | Kayıtta aynı token'ı diğer kullanıcılardan silmek | S | hayır | düzeltildi (a072718) |
-| SEC-15 | P2 | Şifre sıfırlama kodu 6 karakter ve kullanıcıya bağlı değil; `deliveredVia` hesap varlığını sızdırıyor | `backend/src/services/passwordResetService.js:23,310-335` | Kimlik + kod birlikte, deneme sayacı, 8+ karakter | M | evet (sözleşme) | onay bekliyor |
-| SEC-16 | P2 | Açılışta env doğrulaması yok; admin JWT `JWT_SECRET`'a geri düşüyor | `backend/index.js:110-137`, `backend/src/utils/adminTokens.js:10` | zod env şeması; üretimde fallback'i kaldırmak | S | evet (prod açılışı) | onay bekliyor |
+| SEC-15 | P2 | Şifre sıfırlama kodu 6 karakter ve kullanıcıya bağlı değil; `deliveredVia` hesap varlığını sızdırıyor | `backend/src/services/passwordResetService.js:23,310-335` | Kimlik + kod birlikte, deneme sayacı, 8+ karakter | M | evet (sözleşme) | onaylanmadı (2026-12-11) |
+| SEC-16 | P2 | Açılışta env doğrulaması yok; admin JWT `JWT_SECRET`'a geri düşüyor | `backend/index.js:110-137`, `backend/src/utils/adminTokens.js:10` | zod env şeması; üretimde fallback'i kaldırmak | S | evet (prod açılışı) | onaylandı (2026-12-11), uygulanmadı |
 | SEC-17 | P2 | Tesseract/pdftoppm `execFile` zaman aşımsız; regex girdisine üst sınır yok | `backend/src/utils/runTesseract.js:30-37`, `backend/src/services/ocrService.js:46` | `timeout` + `maxBuffer` + metin uzunluk sınırı | S | hayır | düzeltildi (b55ec02) |
 | SEC-18 | P2 | Admin yedeği: `pg_dump` parolası argv'de, dump şifresiz, saklama süresi yok | `backend/src/services/admin/adminBackupService.js:19-100` | `PGPASSWORD` env, 0600, şifreleme, rotasyon | M | hayır | açık |
 | SEC-19 | P2 | Avatar/talep eki MIME'a güveniyor; GIF ham yazılıyor | `backend/src/services/me/profilePictureService.js:21-62`, `backend/src/routes/ticketRoutes.js:6-16` | Magic-byte kontrolü; GIF'i de sharp ile yeniden kodlamak | S | hayır | açık |
@@ -311,21 +311,21 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 
 | ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
 |---|---|---|---|---|---|---|---|
-| ARC-08 | P2 | Kısıtlama spec boşlukları: gerekçe opsiyonel, sakine bildirim yok, EXPIRED audit kaydı job'a bağlı, jenerik 403 | `backend/src/services/ticketModerationService.js`, `backend/src/validators/moderationSchemas.js:17-21`, `backend/src/jobs/ticketRestrictionExpiryJob.js:9-13` | `note` zorunlu, bildirim, 403 + `{reason, expiresAt}` | M | evet | onay bekliyor |
+| ARC-08 | P2 | Kısıtlama spec boşlukları: gerekçe opsiyonel, sakine bildirim yok, EXPIRED audit kaydı job'a bağlı, jenerik 403 | `backend/src/services/ticketModerationService.js`, `backend/src/validators/moderationSchemas.js:17-21`, `backend/src/jobs/ticketRestrictionExpiryJob.js:9-13` | `note` zorunlu, bildirim, 403 + `{reason, expiresAt}` | M | evet | onaylandı (2026-12-11), uygulanmadı |
 | ARC-09 | P2 | Şikayet akışının çözümleme adımı yok; NULL `ticketUpdateId` unique'i işlemiyor | `ticketModerationService.js:76-142`, `schema.prisma:426-438` | Rapor durumu + admin aksiyonları | L | evet | onay bekliyor |
 | ARC-10 | P2 | Dekont `@@unique([buildingId, referenceNumber])` P2002 → EXTRACT_FAILED + ham Prisma mesajı | `backend/src/services/dekontVerificationService.js:117-197`, `schema.prisma:567` | Kısmi unique indeks; P2002'yi `duplicate_reference`'a çevirmek | M | evet | onay bekliyor |
 | ARC-11 | P2 | Parser güvenilirliği: `parseTrAmount("1.000")=1`, `rawtext_scan` IBAN'ı her yerde arıyor, ilk eşleşen profil kazanıyor, sabit güven skoru | `backend/src/utils/parseTrAmount.js:25-30`, `backend/src/utils/iban.js:84-89`, `bankReceiptProfiles.js:344-369`, `ocrService.js:93-117` | Binlik desen tanıma; alıcı etiketi yakınında eşleşme | M | hayır | açık |
 | ARC-12 | P2 | Banka regex'leri 378 satırlık tek `constants/` dosyasında; profil başına modül yok | `backend/src/constants/bankReceiptProfiles.js` | `src/services/dekontParsing/profiles/<banka>.js` + golden fixture'lar | M | hayır | açık |
 | ARC-13 | P2 | Yeniden hesaplama N+1 ve transaction'sız; çok aylı gider yarıda kalabilir | `backend/src/services/dueExpenseRecalcService.js:179-300`, `expenseService.js:345-379` | Batch fonksiyonu + tek transaction | M | hayır | açık |
-| ARC-14 | P2 | Para hesapları JS `Number` ile; tek para yardımcısı yok | `dueExpenseRecalcService.js:11-44`, `duePaymentTotals.js`, `reportAggregation.js` | `utils/money.js` (kuruş integer) | L | evet | onay bekliyor |
+| ARC-14 | P2 | Para hesapları JS `Number` ile; tek para yardımcısı yok | `dueExpenseRecalcService.js:11-44`, `duePaymentTotals.js`, `reportAggregation.js` | `utils/money.js` (kuruş integer) | L | evet | onaylandı (2026-12-11), uygulanmadı |
 | ARC-15 | P2 | Dekont kuyruğu bellekte; restart'ta RECEIVED/EXTRACTING durumundaki işler takılıyor | `backend/src/services/dekontPipelineQueue.js`, `backend/index.js:110-137` | Açılışta takılı kayıtları yeniden kuyruğa almak | S | hayır | açık |
 | ARC-16 | P2 | Graceful shutdown: yalnızca SIGTERM dinleniyor (PM2 SIGINT gönderir); job'lar ve WS kapatılmıyor | `backend/index.js:160-171` | SIGINT+SIGTERM, job stop, zaman aşımı | S | hayır | düzeltildi (eace7df, 21b7465; PM2 varsayılan kill_timeout 1,6 sn, `--kill-timeout 10000` önerilir) |
 | ARC-17 | P2 | `getDueTransactionsService` tüm kayıtları çekiyor; cursor kullanılmıyor | `backend/src/services/dueService.js:305-386` | `occurredAt` cursor ile sayfalama | M | hayır | açık |
 | ARC-18 | P2 | Dashboard controller'da Prisma kullanımı; ay `new Date()` ile sunucu saatinden | `backend/src/controllers/dashboardController.js:25-27,147-149` | `getIstanbulYearMonth()` + servise taşımak | S | hayır | açık |
 | ARC-19 | P2 | 500+ satırlık dosyalar; `dueExpenseRecalcService` ↔ `siteExpenseAllocationService` döngüsel import | `otpService.js` (919), `auth_onboarding_screen.dart` (1837) vb. | Modüllere bölmek | L | hayır | açık |
 | ARC-20 | P2 | Bina ve site gideri mantığı kopya; breakdown başlıkları API'de Türkçe sabit metin | `dueExpenseRecalcService.js:318-479`, `:143,150,331,419,634` | Tek fonksiyon; `kind` + slang | M | evet (sözleşme) | onay bekliyor |
-| ARC-21 | P2 | Para JSON sözleşmesi string/number karışık; mobil `toStringAsFixed(0)` kuruşu atıyor; `serializeDueForApi` maskelemesi | `backend/src/utils/duePaymentTotals.js:20-25`, `mobile/lib/features/dues/presentation/utils/dues_ui_helpers.dart:190,204`, `dueStatus.js:73-81` | Tek biçim; mobilde ortak formatter | M | evet (sözleşme) | onay bekliyor |
-| ARC-22 | P2 | Bina silinince dekont/makbuz/ek dosyaları diskte kalıyor (KVKK) | `backend/src/services/buildingService.js:275-393` | Commit sonrası dosya temizliği; soft-delete | M | evet | onay bekliyor |
+| ARC-21 | P2 | Para JSON sözleşmesi string/number karışık; mobil `toStringAsFixed(0)` kuruşu atıyor; `serializeDueForApi` maskelemesi | `backend/src/utils/duePaymentTotals.js:20-25`, `mobile/lib/features/dues/presentation/utils/dues_ui_helpers.dart:190,204`, `dueStatus.js:73-81` | Tek biçim; mobilde ortak formatter | M | evet (sözleşme) | onaylandı (2026-12-11), uygulanmadı |
+| ARC-22 | P2 | Bina silinince dekont/makbuz/ek dosyaları diskte kalıyor (KVKK) | `backend/src/services/buildingService.js:275-393` | Commit sonrası dosya temizliği; soft-delete | M | evet | onaylandı (2026-12-11), uygulanmadı |
 | ARC-23 | P3 | Para zod şemalarında üst sınır ve 2 ondalık kuralı yok | `backend/src/validators/*Schemas.js` | Ortak `moneySchema` | S | hayır | açık |
 | ARC-24 | P3 | Hata yanıt zarfı tutarsız (`errors`/`error`/`data`), makine okunur `code` yok | `backend/src/middlewares/errorHandler.js` | Tek zarf + `code` | M | evet | onay bekliyor |
 | ARC-25 | P3 | Şemada `targetYear @default(2026)` | `backend/prisma/schema.prisma:209,310` | Varsayılanı kaldırmak | S | evet | onay bekliyor |
@@ -336,7 +336,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
 |---|---|---|---|---|---|---|---|
 | DEP-04 | P2 | npm 12 install script'lerini engelliyor (prisma, @prisma/engines, sharp…); `allowScripts` yok | `backend/package.json` | VPS npm sürümünü kontrol etmek; `npm approve-scripts` | S | hayır | açık |
-| DEP-05 | P2 | Node 20 EOL (2026-04); CI Node 20'de; `engines` alanı yok | `.github/workflows/backend-ci.yml:48` | Node 24 LTS (VPS + CI) | M | evet | onay bekliyor |
+| DEP-05 | P2 | Node 20 EOL (2026-04); CI Node 20'de; `engines` alanı yok | `.github/workflows/backend-ci.yml:48` | Node 24 LTS (VPS + CI) | M | evet | onaylandı (2026-12-11), uygulanmadı |
 | DEP-06 | P2 | `deploy.sh`: `npm ci ... 2>/dev/null \|\| npm install` hatayı yutuyor; `prisma` devDependency | `backend/scripts/deploy.sh:176-178` | Fallback'i kaldırmak; `prisma`'yı dependencies'e almak | S | evet (deploy) | onay bekliyor |
 | DEP-07 | P2 | adminpanel'de 4 açık (express transitif) | `adminpanel/package-lock.json` | `npm audit fix` | S | hayır | düzeltildi (ed4214d) |
 | DEP-08 | P2 | `file_picker` beta sürümde (`^12.0.0-beta.7`); stabil 12.3.0 var | `mobile/pubspec.yaml:50` | Yükseltip cihazda dekont yüklemeyi denemek | S | hayır | açık |
