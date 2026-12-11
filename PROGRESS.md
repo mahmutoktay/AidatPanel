@@ -6,18 +6,16 @@
 
 ## Şu an
 
-/proje-denetim bitti. Köklü işler için kararlar alındı (DECISIONS #5), uygulanmaları bekliyor.
-- Rapor: `docs/AUDIT.md`, 100 bulgu. P0'ların 3'ü de düzeltildi; P1'de 25 bulgunun 12'si düzeltildi, 8'i onay bekliyor.
-- Bu dalda 25 bulgu düzeltildi ve test edildi: backend 36 suite / 178 test, mobil 29 test, analyze temiz.
-- İki ajan doğrulaması yapıldı. Bulduğu eksikler (ARC-03 devamı, ARC-26, SEC-22/23 ve ARC-16 ekleri, TST-03 dekont erişimi) kapatıldı.
+/proje-denetim tamamlandı. `docs/AUDIT.md`'deki 100 bulgudan 25'i düzeltildi: P0'ların hepsi ve P1'lerden 12'si. Hepsi testli, iki bağımsız doğrulamadan geçti. Backend 178/178, mobil 29/29 test geçiyor, analyze temiz. Dal merge ve deploy bekliyor. Köklü işler için kararlar alındı (DECISIONS #5). Onaylanan 11 grubun uygulamasına başlanmadı; ARC-05 için kullanıcıdan bölen kuralı bekleniyor.
 
 ## Sıradaki işler
 
-1. Onaylanan köklü işler, sırası: OPS-01 → ARC-07 → SEC-06/SEC-07 → ARC-04 → ARC-21/14 → SEC-04/05 → SEC-10/12/16 → ARC-22 → DEP-05/01. ARC-05 bölen kuralı kullanıcıdan bekleniyor.
-2. Köklü olmayan açık P1'ler: ARC-06 (raporlarda tahsilat `DuePayment`'tan), DEP-02 (sharp/file-type; DEP-04'ten sonra, yükleme smoke testi şart), TST-04 (banka örnekleri gelince).
-3. UX-02 kalanı: cihazda görsel kontrol + diğer ekranlardaki 45 adet <14sp `fontSize`.
-4. Köklü olmayan P2'ler için `/iyilestir` (ARC-11 parser, ARC-15 kuyruk kurtarma, ARC-18, SEC-11 admin CSRF, SEC-19 avatar magic-byte, UX-03..11, TST-05..10).
-5. DEP-16: `.gitattributes` ile satır sonu politikası (toplu normalizasyon, ayrı commit).
+1. **OPS-01 (onaylı):** Mevcut Gradle 8.14 / AGP 8.13.2 / KGP 2.2.20'yi kabul eden en yeni Flutter stable sürümünü bul. Eşikler Flutter SDK'nın `DependencyVersionChecker.kt` dosyasında. Bu sürümü `mobile/.fvmrc` (veya `.flutter-version`) ve `.github/workflows/mobile-ci.yml` içinde `flutter-version` olarak sabitle; `mobile/CLAUDE.md` komutlarına ekle. AAB derlemesini kullanıcı çalıştırır (imzalama gizli bilgi gerektirir).
+2. Onaylanan diğer köklü işler, sırasıyla: ARC-07 → SEC-06/SEC-07 → ARC-04 (önce mükerrer kayıt raporu) → ARC-21/14 → SEC-04/05 → SEC-10/12/16 → ARC-22 → DEP-05/01. ARC-05 için kullanıcıdan bölen kuralı bekleniyor.
+3. Köklü olmayan açık P1'ler: ARC-06 (raporlarda tahsilat `DuePayment`'tan), DEP-02 (sharp/file-type; DEP-04'ten sonra, yükleme smoke testi şart), TST-04 (banka örnekleri gelince).
+4. UX-02 kalanı: cihazda görsel kontrol + diğer ekranlardaki 45 adet <14sp `fontSize`.
+5. Köklü olmayan P2'ler için `/iyilestir` (ARC-11 parser, ARC-15 kuyruk kurtarma, ARC-18, SEC-11 admin CSRF, SEC-19 avatar magic-byte, UX-03..11, TST-05..10).
+6. DEP-16: `.gitattributes` ile satır sonu politikası (toplu normalizasyon, ayrı commit).
 
 ## Onay bekleyenler (köklü değişiklikler)
 
@@ -74,3 +72,5 @@ Kararlar 2026-12-11 (DECISIONS #5). Onaylananlar uygulanacak, henüz başlanmad�
 - CLAUDE.md (kök/backend/mobile), CONTEXT.md, DECISIONS.md, README; Cursor dosyaları `docs/arsiv/cursor/` (f8d233a).
 - Düzeltmeler (68ccddb..710168c): SEC-01/02/03/08/14/17/20/22/23, ARC-01/02/03/16/26, TST-01/02/03, DEP-01/03/07/15, UX-01/02/04, DOC-03.
 - Python yamaları 8 CRLF dosyayı LF'e çevirmişti; 3793fb6 ile geri alındı (DEP-16).
+- Doğrulama sonrası ekler: ARC-03 devamı (3894f51), ARC-26 (4b60ab4), SEC-22 (068758e), ARC-16 (21b7465), SEC-23 + TST-03 dekont erişimi (bkz. log), ARC-02 uç durumları (e436a54).
+- Kullanıcı köklü işleri onayladı (SEC-09/15 hariç) → DECISIONS #5 (cd50ea0, 6a3b66e).

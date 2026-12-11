@@ -81,3 +81,4 @@ Definition of done: the unit's checks above pass, and the docs are updated if be
 - `flutter analyze` exits non-zero on infos; ~250 are Flutter 3.50 `material_ui` deprecations. Use `--no-fatal-infos`.
 - Resident phone verification is Firebase Phone Auth (`POST /auth/firebase-phone`); Twilio/NetGsm SMS is used for password reset and the legacy OTP path in `otpService.js`.
 - Rate limits are strict only when `NODE_ENV=production`; `AIDATPANEL_E2E=1` disables them.
+- Line endings are mixed (many `backend/src` files are CRLF, no `.gitattributes`, see DEP-16). Preserve a file's existing line endings when editing; scripted edits must not convert CRLF to LF.
