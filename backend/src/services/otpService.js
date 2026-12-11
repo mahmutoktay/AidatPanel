@@ -16,6 +16,7 @@ import { ensureApartmentDuesService } from "./dueBulkService.js";
 import { createSession } from "./sessionService.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/generateTokens.js";
 import { logger } from "../config/logger.js";
+import { maskEmail, maskPhone } from "../utils/piiMasking.js";
 import { assertPhoneGloballyAvailable } from "../utils/phoneAvailability.js";
 
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -244,7 +245,7 @@ export async function sendOtpService({ phone, email, purpose, payload }) {
 
     logger.info({
       type: "otp_email_channel",
-      email: contact.email,
+      email: maskEmail(contact.email),
       purpose,
       channel: "email",
     });
@@ -280,7 +281,7 @@ export async function sendOtpService({ phone, email, purpose, payload }) {
 
     logger.info({
       type: "otp_verify_channel",
-      phone: contact.phone,
+      phone: maskPhone(contact.phone),
       purpose,
       channel: "twilio_verify",
     });
@@ -310,7 +311,7 @@ export async function sendOtpService({ phone, email, purpose, payload }) {
     if (process.env.NODE_ENV === "production") {
       logger.error({
         type: "sms_dev_skip_in_production",
-        phone: contact.phone,
+        phone: maskPhone(contact.phone),
         purpose,
       });
       throw new HttpError(

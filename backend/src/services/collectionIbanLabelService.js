@@ -47,7 +47,7 @@ export async function maybeAutoFillCollectionIbanLabel({
     logger.info({
       type: "collection_iban_label_auto_fill",
       managerId,
-      iban,
+      ibanLast4: String(iban ?? "").slice(-4), // never log full IBAN [SEC-22]
       label,
       updatedBuildings: buildingsResult.count,
       updatedSites: sitesResult.count,
