@@ -25,6 +25,10 @@ describe("parseTrAmount [ARC-11 / TST-04]", () => {
     expect(parseTrAmount(input)).toBe(expected);
   });
 
+  test("başta sıfır olan nokta binlik sayılmaz", () => {
+    expect(parseTrAmount("0.500")).toBe(0.5);
+  });
+
   test.each([null, undefined, "", "   ", "abc", "₺"])("geçersiz: %p → null", (input) => {
     expect(parseTrAmount(input)).toBeNull();
   });

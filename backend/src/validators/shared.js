@@ -25,7 +25,7 @@ export function moneySchema(positiveMessage = "Tutar pozitif olmalıdır") {
     .number()
     .positive(positiveMessage)
     .max(MONEY_MAX, "Tutar çok büyük")
-    .refine((v) => Math.abs(Math.round(v * 100) - v * 100) < 1e-6, {
+    .refine((v) => Number(v.toFixed(2)) === v, {
       message: "Tutar en fazla 2 ondalık basamak içerebilir",
     });
 }

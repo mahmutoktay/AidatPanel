@@ -56,6 +56,7 @@ router.post(
 );
 router.post(
   "/otp/complete-resident-join",
+  inviteAttemptLimiter,
   otpLimiter,
   validate(authSchemas.completeResidentJoin),
   completeResidentJoin

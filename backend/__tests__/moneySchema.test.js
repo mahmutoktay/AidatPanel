@@ -3,7 +3,7 @@ import { moneySchema, MONEY_MAX } from "../src/validators/shared.js";
 describe("moneySchema [ARC-23]", () => {
   const schema = moneySchema("Tutar pozitif olmalıdır");
 
-  test.each([0.01, 1, 1250, 1250.5, 1250.55, 19.99, MONEY_MAX])("kabul: %p", (v) => {
+  test.each([0.01, 1, 1250, 1250.5, 1250.55, 19.99, 568328978.33, 622720787.33, MONEY_MAX])("kabul: %p", (v) => {
     expect(schema.safeParse(v).success).toBe(true);
   });
 

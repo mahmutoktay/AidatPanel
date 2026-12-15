@@ -24,7 +24,7 @@ export function parseTrAmount(input) {
     }
   } else if (hasComma) {
     s = s.replace(",", ".");
-  } else if (hasDot && /^\d{1,3}(\.\d{3})+$/.test(s)) {
+  } else if (hasDot && /^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
     // Yalnızca nokta ve her noktadan sonra tam 3 hane: TR binlik ayracı ("1.000" → 1000) [ARC-11]
     s = s.replace(/\./g, "");
   }
