@@ -3,8 +3,10 @@ import { HttpError } from "../../utils/httpError.js";
 import { maskEmail, maskPhone, adminDisplayEmail, adminDisplayPhone, adminDisplayName } from "../../utils/piiMasking.js";
 import { writeAdminAuditLog } from "./adminAuditService.js";
 import { requestPasswordResetService } from "../passwordResetService.js";
-import { revokeAllUserSessions } from "../sessionService.js";
-import bcrypt from "bcryptjs";
+import {
+  anonymizeUserInTx,
+  finalizeAnonymization,
+} from "../me/accountAnonymizationService.js";
 
 function buildUserSearchWhere({ q, role, deleted, hasSubscription }) {
   const where = {};
@@ -164,32 +166,15 @@ export async function adminCloseAccountService(adminId, userId, { reason, forceM
     );
   }
 
-  const ghostEmail = `deleted.${user.id}@closed.aidatpanel.invalid`;
-  const random = await bcrypt.hash(`${user.id}:${Date.now()}`, 4);
-
-  await prisma.$transaction(async (tx) => {
-    await tx.passwordResetToken.deleteMany({ where: { userId } });
-    await tx.user.update({
-      where: { id: userId },
-      data: {
-        deletedAt: new Date(),
-        email: ghostEmail,
-        phone: null,
-        name: "Silinmiş kullanıcı",
-        passwordHash: random,
-        apartmentId: null,
-        fcmToken: null,
-        profilePicture: null,
-        refreshTokenVersion: { increment: 1 },
-      },
-    });
+  const cleanup = await prisma.$transaction(async (tx) => {
+    const result = await anonymizeUserInTx(tx, user);
     await tx.subscription.updateMany({
       where: { userId },
       data: { status: "CANCELLED" },
     });
+    return result;
   });
-
-  await revokeAllUserSessions(userId);
+  await finalizeAnonymization(cleanup);
 
   await writeAdminAuditLog({
     adminId,
