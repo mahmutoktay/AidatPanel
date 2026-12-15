@@ -1079,7 +1079,11 @@
       "restrictionManagerNote": "Manager note",
       "restrictionEndsAt": "Ends: {expiresAt}",
       "restrictionBannerIntro": "Your ability to submit new requests is temporarily restricted.",
-      "restrictionBannerBody": "Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}."
+      "restrictionBannerBody": "Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.",
+      "reportConfirmTitle": "Report content",
+      "reportConfirmBody": "This content will be reported as inappropriate and reviewed. Continue?",
+      "reportConfirmAction": "Report",
+      "reportLongPressHint": "Long-press a message to report it as inappropriate."
     },
     "dekont": {
       "makePaymentTitle": "Make Payment",
@@ -1419,7 +1423,9 @@
       },
       "titleTooLong": "Title must be at most 120 characters",
       "bodyTooLong": "Message must be at most 2000 characters",
-      "noBuilding": "Add a building first"
+      "noBuilding": "Add a building first",
+      "sendAllConfirmTitle": "Send to all buildings",
+      "sendAllConfirmBody": "The announcement will be sent to all residents of {count} buildings. Are you sure?"
     },
     "profile": {
       "title": "Profile Details",

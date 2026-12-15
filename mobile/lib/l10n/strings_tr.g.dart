@@ -1074,6 +1074,10 @@ class _Translations$features$tickets$tr implements Translations$features$tickets
 	@override String get restrictionEndsAt => 'Bitiş: {expiresAt}';
 	@override String get restrictionBannerIntro => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.';
 	@override String get restrictionBannerBody => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.';
+	@override String get reportConfirmTitle => 'İçeriği bildir';
+	@override String get reportConfirmBody => 'Bu içerik uygunsuz olarak bildirilecek ve incelemeye alınacak. Devam edilsin mi?';
+	@override String get reportConfirmAction => 'Bildir';
+	@override String get reportLongPressHint => 'Uygunsuz bir mesajı bildirmek için mesaja uzun basın.';
 }
 
 // Path: features.dekont
@@ -1379,6 +1383,8 @@ class _Translations$features$notifications$tr implements Translations$features$n
 	@override String get titleTooLong => 'Başlık en fazla 120 karakter olabilir';
 	@override String get bodyTooLong => 'Mesaj en fazla 2000 karakter olabilir';
 	@override String get noBuilding => 'Önce bir bina ekleyin';
+	@override String get sendAllConfirmTitle => 'Tüm binalara gönder';
+	@override String get sendAllConfirmBody => 'Duyuru {count} binanın tüm sakinlerine gönderilecek. Emin misiniz?';
 }
 
 // Path: features.profile
@@ -3219,6 +3225,10 @@ extension on TranslationsTr {
 			'features.tickets.restrictionEndsAt' => 'Bitiş: {expiresAt}',
 			'features.tickets.restrictionBannerIntro' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.',
 			'features.tickets.restrictionBannerBody' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.',
+			'features.tickets.reportConfirmTitle' => 'İçeriği bildir',
+			'features.tickets.reportConfirmBody' => 'Bu içerik uygunsuz olarak bildirilecek ve incelemeye alınacak. Devam edilsin mi?',
+			'features.tickets.reportConfirmAction' => 'Bildir',
+			'features.tickets.reportLongPressHint' => 'Uygunsuz bir mesajı bildirmek için mesaja uzun basın.',
 			'features.dekont.makePaymentTitle' => 'Ödeme Yap',
 			'features.dekont.payDebtTitle' => 'Borcu Öde',
 			'features.dekont.paymentMethodTitle' => 'Ödeme Yöntemi',
@@ -3545,6 +3555,8 @@ extension on TranslationsTr {
 			'features.notifications.titleTooLong' => 'Başlık en fazla 120 karakter olabilir',
 			'features.notifications.bodyTooLong' => 'Mesaj en fazla 2000 karakter olabilir',
 			'features.notifications.noBuilding' => 'Önce bir bina ekleyin',
+			'features.notifications.sendAllConfirmTitle' => 'Tüm binalara gönder',
+			'features.notifications.sendAllConfirmBody' => 'Duyuru {count} binanın tüm sakinlerine gönderilecek. Emin misiniz?',
 			'features.profile.title' => 'Profil Bilgileri',
 			'features.profile.fullName' => 'Ad Soyad',
 			'features.profile.email' => 'E-posta',
@@ -3703,14 +3715,14 @@ extension on TranslationsTr {
 			'features.reports.periodHintAnnual' => '{year} yılı için yıllık rapor',
 			'features.reports.fieldMonth' => 'Ay',
 			'features.reports.fieldYear' => 'Yıl',
+			_ => null,
+		} ?? switch (path) {
 			'features.reports.selectMonthTitle' => 'Ay seçin',
 			'features.reports.selectYearTitle' => 'Yıl seçin',
 			'features.reports.download' => 'Raporu göster',
 			'features.reports.downloading' => 'Rapor hazırlanıyor…',
 			'features.reports.previewTitle' => 'Rapor önizleme',
 			'features.reports.pdfPreviewHint' => 'İki parmakla yakınlaştırıp kaydırabilirsiniz.',
-			_ => null,
-		} ?? switch (path) {
 			'features.reports.pdfPreviewUnavailable' => 'PDF bu cihazda açılamadı. Alttaki «Raporu paylaş» ile başka bir uygulamada açabilirsiniz.',
 			'features.reports.shareReport' => 'Raporu paylaş',
 			'features.reports.shareFailed' => 'Rapor paylaşılamadı. Tekrar deneyin.',

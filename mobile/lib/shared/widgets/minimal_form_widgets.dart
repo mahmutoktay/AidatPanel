@@ -115,14 +115,16 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
       ? '${widget.label.toUpperCaseUi()} *'
       : widget.label.toUpperCaseUi();
 
-  double get _fieldLabelSlotHeight {
+  /// Sistem yazı ölçeği hesaba katılır; büyük yazıda etiket kesilmesin. [UX-35]
+  double _fieldLabelSlotHeight(BuildContext context) {
     final style = ProfileSettingsUi.fieldLabelUppercase;
     final fontSize = style.fontSize ?? 11;
     final lineHeight = style.height ?? 1.2;
-    return fontSize * lineHeight * widget.labelMinLines;
+    final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
+    return scaled * lineHeight * widget.labelMinLines;
   }
 
-  Widget _buildLabel() {
+  Widget _buildLabel(BuildContext context) {
     final label = Text(
       _displayLabel,
       style: ProfileSettingsUi.fieldLabelUppercase,
@@ -133,7 +135,7 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
     if (widget.labelMinLines <= 1) return label;
 
     return SizedBox(
-      height: _fieldLabelSlotHeight,
+      height: _fieldLabelSlotHeight(context),
       child: Align(alignment: Alignment.centerLeft, child: label),
     );
   }
@@ -175,7 +177,7 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildLabel(),
+                _buildLabel(context),
                 const SizedBox(height: 2),
                 TextFormField(
                   controller: widget.controller,

@@ -21,6 +21,8 @@ import '../widgets/ticket_detail_resident_info_card.dart';
 import '../widgets/ticket_detail_timeline.dart';
 import '../widgets/ticket_status_stepper.dart';
 import '../../../../shared/widgets/async_error_widget.dart';
+import '../../../../shared/widgets/premium_bottom_sheet.dart';
+import '../../../../core/theme/app_typography.dart';
 
 class TicketDetailScreen extends ConsumerStatefulWidget {
   final String ticketId;
@@ -38,6 +40,16 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
 
   Future<void> _reportTicket({String? ticketUpdateId}) async {
     if (_reporting) return;
+    final t = context.t.features.tickets;
+    // Bildirim onaysız gidiyordu. [UX-35]
+    final confirmed = await showPremiumConfirmSheet(
+      context,
+      title: t.reportConfirmTitle,
+      message: t.reportConfirmBody,
+      confirmLabel: t.reportConfirmAction,
+      danger: true,
+    );
+    if (!confirmed || !mounted) return;
     setState(() => _reporting = true);
     try {
       await ref.read(ticketRepositoryProvider).reportTicket(
@@ -192,6 +204,16 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
               ),
               if (ticket.updates.isNotEmpty) ...[
                 const SizedBox(height: AppSizes.spacingL),
+                // Uzun basma ile bildirim gizliydi; ipucu gösterilir. [UX-35]
+                if (!ticket.isReported && !_reportSubmitted) ...[
+                  Text(
+                    t.reportLongPressHint,
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSizes.spacingS),
+                ],
                 TicketDetailUpdatesTimeline(
                   updates: ticket.updates,
                   viewerIsResident: !isManager,

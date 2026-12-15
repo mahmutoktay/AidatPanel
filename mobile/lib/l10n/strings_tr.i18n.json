@@ -1079,7 +1079,11 @@
       "restrictionManagerNote": "Yönetici notu",
       "restrictionEndsAt": "Bitiş: {expiresAt}",
       "restrictionBannerIntro": "Yeni talep gönderiminiz geçici olarak kısıtlandı.",
-      "restrictionBannerBody": "Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}."
+      "restrictionBannerBody": "Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.",
+      "reportConfirmTitle": "İçeriği bildir",
+      "reportConfirmBody": "Bu içerik uygunsuz olarak bildirilecek ve incelemeye alınacak. Devam edilsin mi?",
+      "reportConfirmAction": "Bildir",
+      "reportLongPressHint": "Uygunsuz bir mesajı bildirmek için mesaja uzun basın."
     },
     "dekont": {
       "makePaymentTitle": "Ödeme Yap",
@@ -1419,7 +1423,9 @@
       },
       "titleTooLong": "Başlık en fazla 120 karakter olabilir",
       "bodyTooLong": "Mesaj en fazla 2000 karakter olabilir",
-      "noBuilding": "Önce bir bina ekleyin"
+      "noBuilding": "Önce bir bina ekleyin",
+      "sendAllConfirmTitle": "Tüm binalara gönder",
+      "sendAllConfirmBody": "Duyuru {count} binanın tüm sakinlerine gönderilecek. Emin misiniz?"
     },
     "profile": {
       "title": "Profil Bilgileri",

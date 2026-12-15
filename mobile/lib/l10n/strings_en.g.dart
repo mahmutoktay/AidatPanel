@@ -2825,6 +2825,18 @@ class Translations$features$tickets$en {
 
 	/// en: 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.'
 	String get restrictionBannerBody => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.';
+
+	/// en: 'Report content'
+	String get reportConfirmTitle => 'Report content';
+
+	/// en: 'This content will be reported as inappropriate and reviewed. Continue?'
+	String get reportConfirmBody => 'This content will be reported as inappropriate and reviewed. Continue?';
+
+	/// en: 'Report'
+	String get reportConfirmAction => 'Report';
+
+	/// en: 'Long-press a message to report it as inappropriate.'
+	String get reportLongPressHint => 'Long-press a message to report it as inappropriate.';
 }
 
 // Path: features.dekont
@@ -3681,6 +3693,12 @@ class Translations$features$notifications$en {
 
 	/// en: 'Add a building first'
 	String get noBuilding => 'Add a building first';
+
+	/// en: 'Send to all buildings'
+	String get sendAllConfirmTitle => 'Send to all buildings';
+
+	/// en: 'The announcement will be sent to all residents of {count} buildings. Are you sure?'
+	String get sendAllConfirmBody => 'The announcement will be sent to all residents of {count} buildings. Are you sure?';
 }
 
 // Path: features.profile
@@ -6717,6 +6735,10 @@ extension on Translations {
 			'features.tickets.restrictionEndsAt' => 'Ends: {expiresAt}',
 			'features.tickets.restrictionBannerIntro' => 'Your ability to submit new requests is temporarily restricted.',
 			'features.tickets.restrictionBannerBody' => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.',
+			'features.tickets.reportConfirmTitle' => 'Report content',
+			'features.tickets.reportConfirmBody' => 'This content will be reported as inappropriate and reviewed. Continue?',
+			'features.tickets.reportConfirmAction' => 'Report',
+			'features.tickets.reportLongPressHint' => 'Long-press a message to report it as inappropriate.',
 			'features.dekont.makePaymentTitle' => 'Make Payment',
 			'features.dekont.payDebtTitle' => 'Pay debt',
 			'features.dekont.paymentMethodTitle' => 'Payment method',
@@ -7043,6 +7065,8 @@ extension on Translations {
 			'features.notifications.titleTooLong' => 'Title must be at most 120 characters',
 			'features.notifications.bodyTooLong' => 'Message must be at most 2000 characters',
 			'features.notifications.noBuilding' => 'Add a building first',
+			'features.notifications.sendAllConfirmTitle' => 'Send to all buildings',
+			'features.notifications.sendAllConfirmBody' => 'The announcement will be sent to all residents of {count} buildings. Are you sure?',
 			'features.profile.title' => 'Profile Details',
 			'features.profile.fullName' => 'Full name',
 			'features.profile.email' => 'Email',
@@ -7201,14 +7225,14 @@ extension on Translations {
 			'features.reports.periodHintAnnual' => 'Annual report for {year}',
 			'features.reports.fieldMonth' => 'Month',
 			'features.reports.fieldYear' => 'Year',
+			_ => null,
+		} ?? switch (path) {
 			'features.reports.selectMonthTitle' => 'Select month',
 			'features.reports.selectYearTitle' => 'Select year',
 			'features.reports.download' => 'Show report',
 			'features.reports.downloading' => 'Preparing report…',
 			'features.reports.previewTitle' => 'Report preview',
 			'features.reports.pdfPreviewHint' => 'Pinch to zoom and scroll to view pages.',
-			_ => null,
-		} ?? switch (path) {
 			'features.reports.pdfPreviewUnavailable' => 'PDF could not be opened on this device. Use «Share report» below to open it in another app.',
 			'features.reports.shareReport' => 'Share report',
 			'features.reports.shareFailed' => 'Could not share the report. Try again.',
