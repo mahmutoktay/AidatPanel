@@ -55,7 +55,7 @@ PostgreSQL (AdminUser, AdminAuditLog, PromoGrant, UserActivityDaily, DbBackup, �
 - Ayrı `ADMIN_JWT_SECRET`, rate limit (5 deneme/15dk), opsiyonel IP allowlist
 - Listelerde PII maskeleme; detay görüntüleme audit'e yazılır
 - Admin-initiated soft delete (`forceManager` override ile)
-- CSRF: double-submit token (`admin_csrf` çerezi + formlarda gizli `_csrf` alanı, fetch'te `X-CSRF-Token`); eşleşmeyen POST 403. Yeni her `method="post"` form `<input type="hidden" name="_csrf" value="<%= csrfToken %>">` içermeli [SEC-11]
+- CSRF: double-submit token (`admin_csrf` çerezi + formlarda gizli `_csrf` alanı, fetch'te `X-CSRF-Token`); eşleşmeyen POST 403. Yeni her `method="post"` form `<input type="hidden" name="_csrf" value="<%= csrfToken %>">` içermeli [SEC-11]. Kontrol: `cd adminpanel && node --test tests/csrf-forms.test.js`
 - Çerezler üretimde `Secure` (HTTP üzerinden erişiliyorsa `ADMIN_COOKIE_SECURE=false`); CDN betikleri sabit sürüm + SRI (`integrity`) ile yüklenir. CSP hâlâ `unsafe-inline`/`unsafe-eval` içerir (Alpine, satır içi betikler)
 - Web panelinden DB **geri yükleme yok** — SSH: `backend/scripts/restore-db.sh`
 
