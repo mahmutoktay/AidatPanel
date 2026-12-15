@@ -13,6 +13,23 @@ export const passwordSchema = z
   .regex(/[A-Za-zÇĞİÖŞÜçğıöşü]/, "Şifre en az bir harf içermelidir")
   .regex(/[0-9]/, "Şifre en az bir rakam içermelidir");
 
+/** DB: Decimal(12,2). Taşmayı ve kuruş altı girişi API sınırında reddeder [ARC-23]. */
+export const MONEY_MAX = 1_000_000_000;
+
+/**
+ * Para tutarı şeması: pozitif, en fazla 2 ondalık, makul üst sınır.
+ * @param {string} [positiveMessage]
+ */
+export function moneySchema(positiveMessage = "Tutar pozitif olmalıdır") {
+  return z
+    .number()
+    .positive(positiveMessage)
+    .max(MONEY_MAX, "Tutar çok büyük")
+    .refine((v) => Math.abs(Math.round(v * 100) - v * 100) < 1e-6, {
+      message: "Tutar en fazla 2 ondalık basamak içerebilir",
+    });
+}
+
 export const optionalListLimit = z.coerce
   .number()
   .int("limit tam sayı olmalıdır")

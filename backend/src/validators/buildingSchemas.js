@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalIban } from "./shared.js";
+import { moneySchema, optionalIban } from "./shared.js";
 
 export const buildingSchemas = {
   create: {
@@ -28,7 +28,7 @@ export const buildingSchemas = {
         .min(1, "Daire sayısı en az 1 olmalıdır")
         .max(50, "Daire sayısı en fazla 50 olabilir")
         .optional(),
-      dueAmount: z.number().positive("Aidat tutarı pozitif olmalıdır").optional(),
+      dueAmount: moneySchema("Aidat tutarı pozitif olmalıdır").optional(),
       dueDay: z
         .number()
         .int("Aidat günü tam sayı olmalıdır")

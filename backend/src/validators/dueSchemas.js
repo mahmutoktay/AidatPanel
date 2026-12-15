@@ -4,6 +4,7 @@ import {
   listPaginationFields,
   monthYearPairMessage,
   monthYearPairRefine,
+  moneySchema,
 } from "./shared.js";
 
 const duesListQuery = z.object({
@@ -86,7 +87,7 @@ export const dueSchemas = {
       id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
     }),
     body: z.object({
-      dueAmount: z.number().positive("Aidat tutarı pozitif olmalıdır"),
+      dueAmount: moneySchema("Aidat tutarı pozitif olmalıdır"),
       dueDay: z
         .number()
         .int("Aidat günü tam sayı olmalıdır")
