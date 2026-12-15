@@ -22,6 +22,7 @@ import '../../../../shared/widgets/show_due_day_picker.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
 import '../../data/buildings_store.dart';
 import '../widgets/building_collection_fields.dart';
+import '../../../../core/utils/money_parser.dart';
 
 const int _kFloorsMin = 1;
 const int _kFloorsMax = 200;
@@ -158,7 +159,7 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
         return true;
       case 5:
         final dueAmount =
-            double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+            AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
         if (dueAmount <= 0) {
           ref.read(toastProvider.notifier).show(
                 context.t.common.fillRequiredFields,
@@ -203,7 +204,7 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
     if (_totalFloors == null || _apartmentsPerFloor == null) return;
 
     final dueAmount =
-        double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+        AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
     if (dueAmount <= 0) {
       ref.read(toastProvider.notifier).show(
             context.t.common.fillRequiredFields,
@@ -392,8 +393,10 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
               icon: Icons.payments_outlined,
               iconColor: AppColors.warning,
               required: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               suffix: Text(
                 '₺',
                 style: ProfileSettingsUi.fieldValue.copyWith(

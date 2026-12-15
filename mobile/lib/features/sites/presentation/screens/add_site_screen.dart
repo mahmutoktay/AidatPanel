@@ -21,6 +21,7 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../../buildings/presentation/widgets/building_collection_fields.dart';
 import '../../../dashboard/presentation/widgets/property_type_segmented_tab.dart';
 import '../../data/sites_store.dart';
+import '../../../../core/utils/money_parser.dart';
 
 class AddSiteScreen extends ConsumerStatefulWidget {
   const AddSiteScreen({super.key});
@@ -132,7 +133,7 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
         return true;
       case 3:
         final dueAmount =
-            double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+            AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
         if (dueAmount <= 0) {
           ref.read(toastProvider.notifier).show(
                 context.t.common.fillRequiredFields,
@@ -176,7 +177,7 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
     if (_submitting) return;
 
     final dueAmount =
-        double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+        AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
     if (dueAmount <= 0) {
       ref.read(toastProvider.notifier).show(
             context.t.common.fillRequiredFields,
@@ -308,8 +309,10 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
               icon: Icons.payments_outlined,
               iconColor: AppColors.warning,
               required: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               suffix: Text(
                 '₺',
                 style: ProfileSettingsUi.fieldValue.copyWith(

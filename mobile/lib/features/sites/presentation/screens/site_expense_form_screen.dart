@@ -55,7 +55,11 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
     final now = DateTime.now();
     _titleController = TextEditingController(text: e?.title ?? '');
     _amountController = TextEditingController(
-      text: e?.amount != null ? e!.amount!.toStringAsFixed(0) : '',
+      text: e?.amount != null
+          ? (e!.amount! == e.amount!.roundToDouble()
+              ? e.amount!.toStringAsFixed(0)
+              : e.amount!.toStringAsFixed(2).replaceAll('.', ','))
+          : '',
     );
     _noteController = TextEditingController(text: e?.note ?? '');
     _category = e?.category ?? ExpenseCategory.other;
@@ -106,8 +110,10 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
               icon: Icons.payments_outlined,
               required: true,
               enabled: !_submitting,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               suffix: Text(
                 '₺',
                 style: ProfileSettingsUi.fieldValue.copyWith(
