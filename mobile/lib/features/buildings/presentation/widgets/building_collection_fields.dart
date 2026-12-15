@@ -561,8 +561,8 @@ class _PresetSelectTile extends StatelessWidget {
                     ],
                     for (final row in detailRows) ...[
                       const SizedBox(height: 6),
-                      RichText(
-                        text: TextSpan(
+                      Text.rich(
+                        TextSpan(
                           style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                           children: [
                             TextSpan(text: '${row.label} '),
