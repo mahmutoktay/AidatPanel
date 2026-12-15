@@ -358,7 +358,7 @@ class _DekontDetailScreenState extends ConsumerState<DekontDetailScreen>
                     child: ElevatedButton(
                       onPressed: () => _openReviewSheet(dekont),
                       style: ProfileSettingsUi.primaryButton,
-                      child: Text('${t.approve} / ${t.reject}'),
+                      child: Text(t.reviewAction), // [UX-37]
                     ),
                   ),
                 ],

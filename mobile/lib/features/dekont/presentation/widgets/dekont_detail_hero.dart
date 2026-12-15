@@ -121,7 +121,7 @@ class DekontDetailHero extends StatelessWidget {
                               Text(
                                 t.parsedAmount,
                                 style: AppTypography.caption.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.6),
+                                  color: Colors.white.withValues(alpha: 0.85),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -146,7 +146,7 @@ class DekontDetailHero extends StatelessWidget {
               Text(
                 subtitle,
                 style: AppTypography.body2.copyWith(
-                  color: Colors.white.withValues(alpha: 0.65),
+                  color: Colors.white.withValues(alpha: 0.85),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -260,7 +260,7 @@ class _HeroField extends StatelessWidget {
         Text(
           label.toUpperCaseUi(),
           style: ProfileSettingsUi.fieldLabelUppercase.copyWith(
-            color: Colors.white.withValues(alpha: 0.55),
+            color: Colors.white.withValues(alpha: 0.85),
           ),
         ),
         const SizedBox(height: 4),

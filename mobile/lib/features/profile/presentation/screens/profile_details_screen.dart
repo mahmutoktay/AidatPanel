@@ -232,49 +232,12 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     }
   }
 
-  Future<String?> _showPasswordDialog(BuildContext context) async {
-    final t = context.t;
-    final controller = TextEditingController();
-
+  Future<String?> _showPasswordDialog(BuildContext context) {
+    // Denetleyici diyalog widget'ında yaşar ve dispose edilir; boş şifre
+    // ile onay verilemez. [UX-37]
     return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-          backgroundColor: ProfileSettingsUi.background,
-          title: Text(
-            t.features.profile.securityVerificationTitle,
-            style: ProfileSettingsUi.title,
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                t.features.profile.securityVerificationMessageManager,
-                style: ProfileSettingsUi.fieldValue,
-              ),
-              const SizedBox(height: 16),
-              MinimalPasswordField(
-                controller: controller,
-                label: t.features.auth.password,
-                enabled: true,
-                autofillHints: const [AutofillHints.password],
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                t.common.cancelBtn,
-                style: TextStyle(color: ProfileSettingsUi.muted),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(controller.text),
-              style: ProfileSettingsUi.primaryButton,
-              child: Text(t.common.confirm),
-            ),
-          ],
-        ),
+      builder: (context) => const _PasswordConfirmDialog(),
     );
   }
 
@@ -1074,6 +1037,70 @@ class _InlineField extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PasswordConfirmDialog extends StatefulWidget {
+  const _PasswordConfirmDialog();
+
+  @override
+  State<_PasswordConfirmDialog> createState() => _PasswordConfirmDialogState();
+}
+
+class _PasswordConfirmDialogState extends State<_PasswordConfirmDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return AlertDialog(
+      backgroundColor: ProfileSettingsUi.background,
+      title: Text(
+        t.features.profile.securityVerificationTitle,
+        style: ProfileSettingsUi.title,
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            t.features.profile.securityVerificationMessageManager,
+            style: ProfileSettingsUi.fieldValue,
+          ),
+          const SizedBox(height: 16),
+          MinimalPasswordField(
+            controller: _controller,
+            label: t.features.auth.password,
+            enabled: true,
+            autofillHints: const [AutofillHints.password],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(
+            t.common.cancelBtn,
+            style: TextStyle(color: ProfileSettingsUi.muted),
+          ),
+        ),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller,
+          builder: (context, value, _) => ElevatedButton(
+            onPressed: value.text.isEmpty
+                ? null
+                : () => Navigator.of(context).pop(value.text),
+            style: ProfileSettingsUi.primaryButton,
+            child: Text(t.common.confirm),
+          ),
+        ),
+      ],
     );
   }
 }
