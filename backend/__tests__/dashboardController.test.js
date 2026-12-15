@@ -136,3 +136,24 @@ describe("DashboardController — getDashboardSummary", () => {
     expect(res._body.data.expenses.count).toBe(0);
   });
 });
+
+describe("DashboardService — dönem İstanbul takvimine göre [ARC-18]", () => {
+  test("UTC'de Aralık sonu, İstanbul'da Ocak olan anda ay Ocak alınır", async () => {
+    jest.clearAllMocks();
+    prisma.apartment.count.mockResolvedValue(1);
+    prisma.due.groupBy.mockResolvedValue([]);
+    prisma.expense.aggregate.mockResolvedValue({ _sum: { amount: null }, _count: 0 });
+    prisma.ticket.count.mockResolvedValue(0);
+    prisma.dekont.count.mockResolvedValue(0);
+    const { getBuildingDashboardCounts } = await import("../src/services/dashboardService.js");
+
+    const result = await getBuildingDashboardCounts("b1", new Date("2026-12-31T22:30:00Z"));
+
+    expect(result.period).toEqual({ month: 1, year: 2027 });
+    expect(prisma.due.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ month: 1, year: 2027 }),
+      })
+    );
+  });
+});
