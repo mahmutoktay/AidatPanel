@@ -357,7 +357,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | TST-06 | P2 | Rate limit'in route'lara bağlandığını doğrulayan test yok | `authRoutes.js`, `rateLimitMiddleware.js` | 429 testleri | M | hayır | çözüldü (auth rotalarındaki limiter bağlantıları test ediliyor) |
 | TST-07 | P2 | `fileValidationService` testsiz; yol sürümünde ilk chunk 5 bayttan kısaysa PDF imza kontrolü atlanıyor | `backend/src/services/fileValidationService.js:71-146` | Parametrik testler + imza kontrolünü düzeltmek | S | hayır | düzeltildi (a1109d5) |
 | TST-08 | P2 | Gider bölme/yuvarlama sınır durumları ve `siteExpenseAllocationService` testsiz | `__tests__/dueExpenseRecalcService.test.js` | Toplamı koruma testleri (ARC-05 ile) | S | hayır | açık |
-| TST-09 | P2 | `dekontBusinessRules`/`Verification` testsiz (tolerans, IBAN, mükerrer referans) | `dekontBusinessRulesService.js`, `dekontVerificationService.js` | Senaryo testleri | M | hayır | açık |
+| TST-09 | P2 | `dekontBusinessRules`/`Verification` testsiz (tolerans, IBAN, mükerrer referans) | `dekontBusinessRulesService.js`, `dekontVerificationService.js` | Senaryo testleri | M | hayır | kısmen düzeltildi (dekontBusinessRules senaryo testleri; dekontVerificationService hattı ARC-26/ARC-15 testleriyle kapsanıyor) |
 | TST-10 | P2 | Mobil auth (AuthNotifier, token yenileme, JwtUtils, PhoneUtils) testsiz | `mobile/lib/features/auth/`, `mobile/lib/core/network/` | Saf birim testleri | M | hayır | açık |
 | TST-11 | P3 | Coverage eşiği yok; CI'daki Postgres servisi hiçbir testte kullanılmıyor | `backend/jest.config.js`, `backend-ci.yml` | `coverageThreshold` (kritik dizinler) | M | hayır | açık |
 
