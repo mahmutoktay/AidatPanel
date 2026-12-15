@@ -27,6 +27,7 @@ import { apiLimiter } from "./src/middlewares/rateLimitMiddleware.js";
 import { errorHandler, notFoundHandler } from "./src/middlewares/errorHandler.js";
 import { logger, requestLogger } from "./src/config/logger.js";
 import { e2eProductionWarning } from "./src/config/e2e.js";
+import { recoverStuckDekontPipelines } from "./src/services/dekontVerificationService.js";
 import { attachWebSocketServer } from "./src/realtime/wsGateway.js";
 import { ensureDekontStorageDirs } from "./src/utils/ensureDekontStorage.js";
 import {
@@ -145,6 +146,9 @@ async function bootstrap() {
     logger.info("Server started", { port });
   });
   realtime = attachWebSocketServer(server);
+  recoverStuckDekontPipelines().catch((err) =>
+    logger.error("Dekont pipeline recovery failed", { error: err?.message })
+  );
   startDueAutoGenerateScheduler();
   startAdminActivityScheduler();
   startTicketRestrictionExpiryJob();

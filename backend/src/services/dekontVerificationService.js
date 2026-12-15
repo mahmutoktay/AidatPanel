@@ -217,3 +217,35 @@ export async function runVerificationPipeline(dekontId, attempt = 1, options = {
     if (count > 0) await notifyDekontStatus(dekontId);
   }
 }
+
+/**
+ * Süreç yeniden başladığında bellek içi kuyruk boştur; yarım kalmış dekontlar
+ * (RECEIVED veya pipeline'ın ara durumları) bu yüzden takılı kalır. Açılışta
+ * bunları RECEIVED'a çekip yeniden kuyruğa alır. Yalnızca açılışta çağrılmalı:
+ * çalışan bir pipeline'ı bölmemek için başka zamanda kullanma. [ARC-15]
+ *
+ * @returns {Promise<number>} kuyruğa alınan dekont sayısı
+ */
+export async function recoverStuckDekontPipelines() {
+  await prisma.dekont.updateMany({
+    where: { status: { in: PIPELINE_ACTIVE_STATUSES } },
+    data: { status: "RECEIVED", parseError: "Sunucu yeniden başlatıldı; yeniden işleniyor." },
+  });
+
+  const stuck = await prisma.dekont.findMany({
+    where: { status: "RECEIVED" },
+    select: { id: true },
+    orderBy: { createdAt: "asc" },
+  });
+
+  for (const { id } of stuck) {
+    enqueueDekontPipeline(
+      () => runVerificationPipeline(id, 1, { skipUploadValidation: true }),
+      { label: `recover-${id}` }
+    );
+  }
+  if (stuck.length > 0) {
+    logger.info({ type: "dekont_pipeline_recovered", count: stuck.length });
+  }
+  return stuck.length;
+}
