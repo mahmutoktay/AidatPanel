@@ -9,6 +9,7 @@ import '../../domain/entities/ticket_entity.dart';
 import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
 import 'ticket_moderation_badges.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 class TicketListCard extends StatelessWidget {
   final TicketEntity ticket;
@@ -29,7 +30,7 @@ class TicketListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = ticketStatusColor(ticket.status);
     final date =
-        '${ticket.createdAt.day}.${ticket.createdAt.month}.${ticket.createdAt.year}';
+        AppDateFormat.dateNumeric(ticket.createdAt);
     final apt = ticket.apartmentNumber?.trim();
     final meta = showSubtitleMeta
         ? [

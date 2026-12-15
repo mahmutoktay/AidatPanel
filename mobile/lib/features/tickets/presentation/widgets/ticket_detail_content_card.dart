@@ -10,6 +10,7 @@ import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../../core/utils/tr_text_case.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 /// Talep eki API'ye göreli, erişim kontrollü bir yoldur; Authorization başlığıyla
 /// [AuthNetworkImage] üzerinden indirilir [SEC-06].
@@ -33,7 +34,7 @@ class TicketDetailContentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = ticketStatusColor(ticket.status);
     final date =
-        '${ticket.createdAt.day}.${ticket.createdAt.month}.${ticket.createdAt.year}';
+        AppDateFormat.dateNumeric(ticket.createdAt);
     final attachmentUrl = ticket.attachmentUrl?.trim();
     final hasAttachment =
         attachmentUrl != null && attachmentUrl.isNotEmpty;

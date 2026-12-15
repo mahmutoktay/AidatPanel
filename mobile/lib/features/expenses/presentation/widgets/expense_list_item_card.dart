@@ -10,6 +10,7 @@ import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/expense_entity.dart';
 import '../utils/expense_labels.dart';
 import '../../../../core/utils/app_currency_format.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 class ExpenseListItemCard extends StatelessWidget {
   final ExpenseEntity expense;
@@ -49,7 +50,7 @@ class ExpenseListItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final date =
-        '${expense.date.day}.${expense.date.month}.${expense.date.year}';
+        AppDateFormat.dateNumeric(expense.date);
     final categoryColor = AppColors.brand;
     final canSwipe = onEdit != null || onDelete != null;
 
