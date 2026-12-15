@@ -25,7 +25,7 @@ Jobs (`src/jobs/`) and the dekont pipeline queue run in-process; run a single AP
 - Every new route: auth middleware, role check, zod schema, ownership check through `utils/access.js` (or an equivalent `where` with `managerId`).
 - Errors: throw `HttpError` (`src/utils/httpError.js`); the central error handler builds `{ success: false, message, data: null }`. No `process.exit` in request paths.
 - Logging: `src/config/logger.js` (pino). Never log tokens, OTP codes, passwords, full phone numbers, IBANs or OCR raw text.
-- Money: Prisma `Decimal`. Use the helpers in `src/utils/duePaymentTotals.js` and `roundMoney` in `dueExpenseRecalcService.js`; compare amounts in kuruş, not floats.
+- Money: Prisma `Decimal`. All money maths goes through `src/utils/money.js` (`toCents`, `sumMoney`, `roundMoney`, `splitMoney`: integer-kuruş, remainder-preserving); due totals live in `src/utils/duePaymentTotals.js`. Compare amounts in kuruş, not floats.
   Payment application (`dekontPaymentService.js`) and multi-row writes go in one `prisma.$transaction`, with the status guard inside the transaction.
 - Rate limiting: `src/middlewares/rateLimitMiddleware.js` (api, auth, otp, strict, dekont upload) and `adminRateLimitMiddleware.js`. Any new SMS/OTP/reset endpoint gets `otpLimiter` or `strictLimiter`.
 - Uploads: dekont/expense files go through `fileValidationService.js` (magic bytes) and are served only via authenticated endpoints.

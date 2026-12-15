@@ -336,7 +336,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
 |---|---|---|---|---|---|---|---|
 | DEP-04 | P2 | npm 12 install script'lerini engelliyor (prisma, @prisma/engines, sharp…); `allowScripts` yok | `backend/package.json` | VPS npm sürümünü kontrol etmek; `npm approve-scripts` | S | hayır | açık |
-| DEP-05 | P2 | Node 20 EOL (2026-04); CI Node 20'de; `engines` alanı yok | `.github/workflows/backend-ci.yml:48` | Node 24 LTS (VPS + CI) | M | evet | onaylandı (2026-12-11), uygulanmadı |
+| DEP-05 | P2 | Node 20 EOL (2026-04); CI Node 20'de; `engines` alanı yok | `.github/workflows/backend-ci.yml:48` | Node 24 LTS (VPS + CI) | M | evet | kısmen düzeltildi (CI Node 24, engines >=22; VPS Node sürümünü kullanıcı yükseltmeli) |
 | DEP-06 | P2 | `deploy.sh`: `npm ci ... 2>/dev/null \|\| npm install` hatayı yutuyor; `prisma` devDependency | `backend/scripts/deploy.sh:176-178` | Fallback'i kaldırmak; `prisma`'yı dependencies'e almak | S | evet (deploy) | onay bekliyor |
 | DEP-07 | P2 | adminpanel'de 4 açık (express transitif) | `adminpanel/package-lock.json` | `npm audit fix` | S | hayır | düzeltildi (ed4214d) |
 | DEP-08 | P2 | `file_picker` beta sürümde (`^12.0.0-beta.7`); stabil 12.3.0 var | `mobile/pubspec.yaml:50` | Yükseltip cihazda dekont yüklemeyi denemek | S | hayır | açık |

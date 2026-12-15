@@ -1,4 +1,5 @@
 /** Aidat ödeme toplamları ve FIFO dağıtım yardımcıları. */
+import { sumMoney } from "./money.js";
 
 const AMOUNT_TOLERANCE = Number(process.env.DEKONT_AMOUNT_TOLERANCE) || 0.05;
 /** 1 kuruş altı kalan borç yok sayılır. */
@@ -14,7 +15,7 @@ export function withinAmountTolerance(a, b) {
 
 export function sumPaymentAmounts(payments) {
   if (!Array.isArray(payments)) return 0;
-  return payments.reduce((sum, p) => sum + Number(p.amount ?? 0), 0);
+  return sumMoney(payments.map((p) => p.amount ?? 0));
 }
 
 export function computeDuePaymentTotals(due) {
