@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_typography.dart';
 import 'show_app_date_picker.dart';
+import '../../core/utils/app_date_format.dart';
 
 /// Tarih seçimi — [AppSelectField] ile aynı kutu stili, hibrit takvim diyaloğu.
 ///
@@ -27,9 +28,7 @@ class AppDateField extends StatelessWidget {
   final bool enabled;
 
   static String formatDayMonthYear(DateTime date) {
-    final d = date.day.toString().padLeft(2, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    return '$d.$m.${date.year}';
+    return AppDateFormat.dateNumeric(date);
   }
 
   /// Herhangi bir ekrandan hibrit takvim diyaloğunu açar.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Adım geçişi süresi — yalnızca içerik solması (butonlar animasyon dışında).
-const Duration onboardingStepTransitionDuration = Duration(milliseconds: 400);
+const Duration onboardingStepTransitionDuration = Duration(milliseconds: 200);
 
 /// Adımlar arası geçiş — içerik solar/belirir; kaydırma/ölçek yok.
 Widget onboardingStepTransition(Widget child, Animation<double> animation) {

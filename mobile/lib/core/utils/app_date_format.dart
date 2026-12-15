@@ -49,6 +49,10 @@ abstract final class AppDateFormat {
         AppIntlLocale.resolve(languageCode),
       ).format(date.toLocal());
 
+  /// `06.05.2026` — gün.ay.yıl, her dilde aynı; yerel saate çevrilir. [UX-06]
+  static String dateNumeric(DateTime date) =>
+      DateFormat('dd.MM.yyyy').format(date.toLocal());
+
   static String monthShort(
     DateTime date, {
     String? languageCode,

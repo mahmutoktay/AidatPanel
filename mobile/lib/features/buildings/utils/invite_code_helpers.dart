@@ -1,5 +1,6 @@
 import '../../apartments/domain/entities/apartment_entity.dart';
 import '../domain/entities/building_entity.dart';
+import '../../../core/utils/app_date_format.dart';
 
 /// Davet kodu özelliği için yardımcı saf fonksiyonlar.
 class InviteCodeHelpers {
@@ -21,9 +22,7 @@ class InviteCodeHelpers {
 
   /// DateTime → "06.05.2026"
   static String formatDate(DateTime date) {
-    final d = date.day.toString().padLeft(2, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    return '$d.$m.${date.year}';
+    return AppDateFormat.dateNumeric(date);
   }
 
   /// Liste kartları: üst satır kod, alt satır kalan süre.

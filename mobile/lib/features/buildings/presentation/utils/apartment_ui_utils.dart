@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../apartments/domain/entities/apartment_entity.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 class StatusInfo {
   final String label;
@@ -101,8 +102,6 @@ class ApartmentUiUtils {
   }
 
   static String formatShortDate(DateTime d) {
-    final day = d.day.toString().padLeft(2, '0');
-    final month = d.month.toString().padLeft(2, '0');
-    return '$day.$month.${d.year}';
+    return AppDateFormat.dateNumeric(d);
   }
 }

@@ -28,7 +28,7 @@ class SlidingSegmentedControl extends StatelessWidget {
   final double fontSize;
 
   /// Hafif, parlamayan kayma — göz yormaması için yavaş ve düz eğri.
-  static const slideDuration = Duration(milliseconds: 280);
+  static const slideDuration = Duration(milliseconds: 200);
   static const slideCurve = Curves.easeInOut;
 
   Alignment _alignmentForIndex(int index, int count) {
