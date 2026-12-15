@@ -1,7 +1,26 @@
 import express from "express";
 import {
   adminLogin,
+  adminLoginTotp,
   adminRefresh,
+  changeAdminPassword,
+  totpSetup,
+  totpEnable,
+  totpDisable,
+  totpRecoveryCodes,
+  listMySessions,
+  revokeMySession,
+  revokeMyOtherSessions,
+  getInvite,
+  acceptInvite,
+  listTeam,
+  createInvite,
+  revokeInvite,
+  updateMember,
+  memberPasswordLink,
+  memberResetTotp,
+  memberUnlock,
+  memberRevokeSessions,
   adminLogout,
   adminMe,
   listUsers,
@@ -38,7 +57,12 @@ import {
   backupDownloadToken,
   downloadBackup,
 } from "../controllers/adminController.js";
-import { adminAuthMiddleware, requireSuperAdmin } from "../middlewares/adminAuthMiddleware.js";
+import {
+  adminAuthMiddleware,
+  requirePermission,
+  maskPiiForRestrictedRoles,
+} from "../middlewares/adminAuthMiddleware.js";
+import { PERMISSIONS as P } from "../constants/adminPermissions.js";
 import { adminAuthLimiter } from "../middlewares/adminRateLimitMiddleware.js";
 import { strictLimiter } from "../middlewares/rateLimitMiddleware.js";
 import { validate } from "../middlewares/validateMiddleware.js";
@@ -47,55 +71,79 @@ import { adminSchemas } from "../validators/adminSchemas.js";
 const router = express.Router();
 
 router.post("/auth/login", adminAuthLimiter, validate(adminSchemas.login), adminLogin);
+router.post("/auth/login/totp", adminAuthLimiter, validate(adminSchemas.loginTotp), adminLoginTotp);
 router.post("/auth/refresh", validate(adminSchemas.refresh), adminRefresh);
+router.get("/auth/invite/:token", adminAuthLimiter, getInvite);
+router.post("/auth/invite/accept", adminAuthLimiter, validate(adminSchemas.acceptInvite), acceptInvite);
 
 router.use(adminAuthMiddleware);
+router.use(maskPiiForRestrictedRoles);
 
+// Kendi hesabı (her rol)
 router.post("/auth/logout", adminLogout);
 router.get("/auth/me", adminMe);
-router.get("/dashboard/kpis", dashboardKpis);
-router.get("/dashboard/alerts", dashboardAlerts);
-router.get("/dashboard/insights", dashboardInsights);
-router.get("/dashboard/segments", dashboardSegments);
+router.post("/auth/password", strictLimiter, validate(adminSchemas.changePassword), changeAdminPassword);
+router.post("/auth/totp/setup", strictLimiter, totpSetup);
+router.post("/auth/totp/enable", strictLimiter, validate(adminSchemas.totpCode), totpEnable);
+router.post("/auth/totp/disable", strictLimiter, validate(adminSchemas.totpDisable), totpDisable);
+router.post("/auth/totp/recovery-codes", strictLimiter, validate(adminSchemas.totpCode), totpRecoveryCodes);
+router.get("/auth/sessions", listMySessions);
+router.post("/auth/sessions/revoke-others", revokeMyOtherSessions);
+router.delete("/auth/sessions/:id", validate(adminSchemas.idParam), revokeMySession);
 
-router.get("/hierarchy/managers", validate(adminSchemas.listManagers), hierarchyManagers);
-router.get("/hierarchy/managers/:id", hierarchyManagerDetail);
-router.get("/hierarchy/buildings/:id", hierarchyBuildingDetail);
-router.get("/hierarchy/apartments/:id", hierarchyApartmentDetail);
+// Ekip yönetimi (Süper Admin)
+router.get("/team", requirePermission(P.TEAM_MANAGE), listTeam);
+router.post("/team/invites", requirePermission(P.TEAM_MANAGE), strictLimiter, validate(adminSchemas.createInvite), createInvite);
+router.delete("/team/invites/:id", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), revokeInvite);
+router.patch("/team/:id", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), validate(adminSchemas.updateMember), updateMember);
+router.post("/team/:id/password-link", requirePermission(P.TEAM_MANAGE), strictLimiter, validate(adminSchemas.idParam), memberPasswordLink);
+router.post("/team/:id/reset-totp", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), memberResetTotp);
+router.post("/team/:id/unlock", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), memberUnlock);
+router.post("/team/:id/revoke-sessions", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), memberRevokeSessions);
 
-router.get("/users", validate(adminSchemas.listUsers), listUsers);
-router.get("/users/:id", getUser);
-router.post("/users/:id/reset-password", strictLimiter, resetUserPassword);
-router.post("/users/:id/close-account", strictLimiter, requireSuperAdmin, validate(adminSchemas.closeAccount), closeUserAccount);
+router.get("/dashboard/kpis", requirePermission(P.DASHBOARD_VIEW), dashboardKpis);
+router.get("/dashboard/alerts", requirePermission(P.DASHBOARD_VIEW), dashboardAlerts);
+router.get("/dashboard/insights", requirePermission(P.DASHBOARD_VIEW), dashboardInsights);
+router.get("/dashboard/segments", requirePermission(P.DASHBOARD_VIEW), dashboardSegments);
 
-router.get("/subscriptions", listSubscriptions);
-router.post("/subscriptions/grant", strictLimiter, validate(adminSchemas.grantByContact), grantSubscriptionByContact);
-router.post("/subscriptions/:userId/grant", strictLimiter, validate(adminSchemas.grantSubscription), grantSubscription);
+router.get("/hierarchy/managers", requirePermission(P.CUSTOMERS_VIEW), validate(adminSchemas.listManagers), hierarchyManagers);
+router.get("/hierarchy/managers/:id", requirePermission(P.CUSTOMERS_VIEW), hierarchyManagerDetail);
+router.get("/hierarchy/buildings/:id", requirePermission(P.CUSTOMERS_VIEW), hierarchyBuildingDetail);
+router.get("/hierarchy/apartments/:id", requirePermission(P.CUSTOMERS_VIEW), hierarchyApartmentDetail);
 
-router.get("/promos", listPromos);
-router.post("/promos", strictLimiter, validate(adminSchemas.createPromo), createPromo);
+router.get("/users", requirePermission(P.CUSTOMERS_VIEW), validate(adminSchemas.listUsers), listUsers);
+router.get("/users/:id", requirePermission(P.CUSTOMERS_VIEW), getUser);
+router.post("/users/:id/reset-password", requirePermission(P.USERS_RESET_PASSWORD), strictLimiter, resetUserPassword);
+router.post("/users/:id/close-account", requirePermission(P.USERS_CLOSE), strictLimiter, validate(adminSchemas.closeAccount), closeUserAccount);
 
-router.get("/dekonts/summary", dekontSummary);
-router.get("/dekonts", validate(adminSchemas.listDekonts), listDekonts);
+router.get("/subscriptions", requirePermission(P.CUSTOMERS_VIEW), listSubscriptions);
+router.post("/subscriptions/grant", requirePermission(P.SUBSCRIPTIONS_GRANT), strictLimiter, validate(adminSchemas.grantByContact), grantSubscriptionByContact);
+router.post("/subscriptions/:userId/grant", requirePermission(P.SUBSCRIPTIONS_GRANT), strictLimiter, validate(adminSchemas.grantSubscription), grantSubscription);
 
-router.get("/tickets/summary", ticketSummary);
-router.get("/tickets", validate(adminSchemas.listTickets), listTickets);
+router.get("/promos", requirePermission(P.CUSTOMERS_VIEW), listPromos);
+router.post("/promos", requirePermission(P.PROMOS_CREATE), strictLimiter, validate(adminSchemas.createPromo), createPromo);
 
-router.get("/residents", listResidents);
-router.get("/residents/:id/payment-habits", paymentHabits);
+router.get("/dekonts/summary", requirePermission(P.DEKONTS_VIEW), dekontSummary);
+router.get("/dekonts", requirePermission(P.DEKONTS_VIEW), validate(adminSchemas.listDekonts), listDekonts);
 
-router.get("/analytics/active-users", validate(adminSchemas.analytics), activeUsers);
+router.get("/tickets/summary", requirePermission(P.TICKETS_VIEW), ticketSummary);
+router.get("/tickets", requirePermission(P.TICKETS_VIEW), validate(adminSchemas.listTickets), listTickets);
+
+router.get("/residents", requirePermission(P.CUSTOMERS_VIEW), listResidents);
+router.get("/residents/:id/payment-habits", requirePermission(P.CUSTOMERS_VIEW), paymentHabits);
+
+router.get("/analytics/active-users", requirePermission(P.ANALYTICS_VIEW), validate(adminSchemas.analytics), activeUsers);
 
 router.get("/notifications", listNotifications);
 router.patch("/notifications/:id/read", readNotification);
-router.post("/notifications/broadcast", strictLimiter, validate(adminSchemas.broadcast), broadcastNotification);
-router.post("/notifications/preview", validate(adminSchemas.broadcastPreview), previewBroadcast);
+router.post("/notifications/broadcast", requirePermission(P.NOTIFICATIONS_BROADCAST), strictLimiter, validate(adminSchemas.broadcast), broadcastNotification);
+router.post("/notifications/preview", requirePermission(P.NOTIFICATIONS_BROADCAST), validate(adminSchemas.broadcastPreview), previewBroadcast);
 
-router.get("/audit-logs", listAuditLogs);
+router.get("/audit-logs", requirePermission(P.AUDIT_VIEW), listAuditLogs);
 
-router.post("/backups/create", requireSuperAdmin, strictLimiter, createBackup);
-router.get("/backups", requireSuperAdmin, listBackups);
-router.post("/backups/:id/download-token", requireSuperAdmin, strictLimiter, backupDownloadToken);
-router.get("/backups/:id/download", requireSuperAdmin, downloadBackup);
+router.post("/backups/create", requirePermission(P.BACKUPS_MANAGE), strictLimiter, createBackup);
+router.get("/backups", requirePermission(P.BACKUPS_MANAGE), listBackups);
+router.post("/backups/:id/download-token", requirePermission(P.BACKUPS_MANAGE), strictLimiter, backupDownloadToken);
+router.get("/backups/:id/download", requirePermission(P.BACKUPS_MANAGE), downloadBackup);
 
 export default router;

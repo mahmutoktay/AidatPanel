@@ -1,10 +1,77 @@
 import { z } from "zod";
+import { ADMIN_ROLES } from "../constants/adminPermissions.js";
+
+/** Admin şifre kuralı: en az 12 karakter, en az bir harf ve bir rakam. */
+function adminPassword() {
+  return z
+    .string()
+    .min(12, "Şifre en az 12 karakter olmalı.")
+    .max(128, "Şifre en fazla 128 karakter olabilir.")
+    .regex(/[A-Za-zÇĞİÖŞÜçğıöşü]/, "Şifre en az bir harf içermeli.")
+    .regex(/\d/, "Şifre en az bir rakam içermeli.");
+}
 
 export const adminSchemas = {
   login: {
     body: z.object({
-      email: z.string().email(),
-      password: z.string().min(8),
+      email: z.string().trim().email("Geçerli bir e-posta adresi girin."),
+      password: z.string().min(1, "Şifrenizi girin."),
+    }),
+  },
+  loginTotp: {
+    body: z
+      .object({
+        challengeToken: z.string().min(10, "Doğrulama adımı geçersiz. Yeniden giriş yapın."),
+        code: z.string().trim().regex(/^\d{6}$/, "6 haneli doğrulama kodunu girin.").optional(),
+        recoveryCode: z.string().trim().min(10, "Kurtarma kodunu XXXXX-XXXXX biçiminde girin.").max(20).optional(),
+      })
+      .refine((d) => d.code || d.recoveryCode, { message: "Doğrulama kodu veya kurtarma kodu girin." }),
+  },
+  changePassword: {
+    body: z.object({
+      currentPassword: z.string().min(1, "Mevcut şifrenizi girin."),
+      newPassword: adminPassword(),
+    }),
+  },
+  totpCode: {
+    body: z.object({
+      code: z.string().trim().regex(/^\d{6}$/, "6 haneli doğrulama kodunu girin."),
+    }),
+  },
+  totpDisable: {
+    body: z.object({
+      password: z.string().min(1, "Şifrenizi girin."),
+      code: z.string().trim().regex(/^\d{6}$/, "6 haneli doğrulama kodunu girin."),
+    }),
+  },
+  createInvite: {
+    body: z.object({
+      email: z.string().trim().toLowerCase().email("Geçerli bir e-posta adresi girin."),
+      name: z.string().trim().min(2, "Ad en az 2 karakter olmalı.").max(80).optional(),
+      role: z.enum(ADMIN_ROLES, { message: "Geçerli bir rol seçin." }),
+    }),
+  },
+  acceptInvite: {
+    body: z.object({
+      token: z.string().min(20, "Bağlantı geçersiz."),
+      name: z.string().trim().min(2, "Adınızı en az 2 karakter olacak şekilde girin.").max(80).optional(),
+      password: adminPassword(),
+    }),
+  },
+  updateMember: {
+    body: z
+      .object({
+        role: z.enum(ADMIN_ROLES, { message: "Geçerli bir rol seçin." }).optional(),
+        isActive: z.boolean().optional(),
+      })
+      .refine((d) => d.role !== undefined || d.isActive !== undefined, { message: "Değiştirilecek bir alan seçin." }),
+  },
+  idParam: {
+    params: z.object({ id: z.string().uuid("Kayıt kimliği geçersiz.") }),
+  },
+  overview: {
+    query: z.object({
+      days: z.coerce.number().int().refine((n) => [7, 30, 90].includes(n), "Dönem 7, 30 veya 90 gün olmalı.").optional(),
     }),
   },
   refresh: {

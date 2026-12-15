@@ -145,7 +145,7 @@ export async function adminResetPasswordService(adminId, userId, ipAddress) {
 
 export async function adminCloseAccountService(adminId, userId, { reason, forceManager = false }, adminRole, ipAddress) {
   if (adminRole !== "SUPER_ADMIN") {
-    throw new HttpError(403, "Hesap kapatma yalnızca SUPER_ADMIN tarafından yapılabilir.");
+    throw new HttpError(403, "Hesap kapatma yalnızca Süper Admin tarafından yapılabilir.");
   }
   if (!reason || reason.trim().length < 5) {
     throw new HttpError(400, "Kapatma gerekçesi en az 5 karakter olmalıdır.");
@@ -162,7 +162,7 @@ export async function adminCloseAccountService(adminId, userId, { reason, forceM
   if (!forceManager && (user._count.managedBuildings > 0 || user._count.managedSites > 0)) {
     throw new HttpError(
       409,
-      "Yönettiği bina/site varken hesap kapatılamaz. forceManager=true ile SUPER_ADMIN override gerekir."
+      "Bu yöneticinin yönettiği bina veya site var. Kapatmak için \"Binaları olsa da kapat\" seçeneğini işaretleyin."
     );
   }
 

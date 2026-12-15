@@ -1,10 +1,31 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
   adminLoginService,
+  adminLoginTotpService,
   adminRefreshService,
   getAdminProfileService,
   adminLogoutService,
+  changeAdminPasswordService,
+  startTotpSetupService,
+  enableTotpService,
+  disableTotpService,
+  regenerateRecoveryCodesService,
+  listAdminSessionsService,
+  revokeAdminSessionService,
+  revokeOtherAdminSessionsService,
 } from "../services/admin/adminAuthService.js";
+import {
+  listTeamService,
+  createInviteService,
+  revokeInviteService,
+  getInviteByTokenService,
+  acceptInviteService,
+  updateMemberService,
+  createPasswordLinkService,
+  resetMemberTotpService,
+  unlockMemberService,
+  revokeMemberSessionsService,
+} from "../services/admin/adminTeamService.js";
 import {
   listAdminUsersService,
   getAdminUserDetailService,
@@ -78,40 +99,164 @@ function clientIp(req) {
   return req.ip || req.headers["x-forwarded-for"]?.split(",")[0]?.trim();
 }
 
+function clientMeta(req) {
+  return { ipAddress: clientIp(req), userAgent: req.get("user-agent") };
+}
+
+function sessionPayload(result) {
+  return {
+    ...result.admin,
+    accessToken: result.accessToken,
+    refreshToken: result.refreshToken,
+  };
+}
+
 export const adminLogin = asyncHandler(async (req, res) => {
   const result = await adminLoginService({
     email: req.body.email,
     password: req.body.password,
-    ipAddress: clientIp(req),
+    ...clientMeta(req),
   });
+  if (result.stage === "totp") {
+    return res.json({
+      success: true,
+      message: "Şifre doğrulandı. Kimlik doğrulayıcı uygulamanızdaki kodu girin.",
+      data: { stage: "totp", challengeToken: result.challengeToken },
+    });
+  }
   setAdminCookies(res, result);
-  res.json({
-    success: true,
-    message: "Giriş başarılı.",
-    data: {
-      ...result.admin,
-      accessToken: result.accessToken,
-      refreshToken: result.refreshToken,
-    },
-  });
+  res.json({ success: true, message: "Giriş başarılı.", data: { stage: "done", ...sessionPayload(result) } });
+});
+
+export const adminLoginTotp = asyncHandler(async (req, res) => {
+  const result = await adminLoginTotpService({ ...req.body, ...clientMeta(req) });
+  setAdminCookies(res, result);
+  res.json({ success: true, message: "Giriş başarılı.", data: { stage: "done", ...sessionPayload(result) } });
 });
 
 export const adminRefresh = asyncHandler(async (req, res) => {
   const refreshToken = req.body.refreshToken || req.cookies?.admin_refresh;
-  const result = await adminRefreshService(refreshToken);
+  const result = await adminRefreshService(refreshToken, clientMeta(req));
   setAdminCookies(res, result);
-  res.json({ success: true, data: result.admin });
+  res.json({ success: true, data: sessionPayload(result) });
 });
 
 export const adminLogout = asyncHandler(async (req, res) => {
-  await adminLogoutService(req.admin.id, clientIp(req));
+  await adminLogoutService(req.admin.id, req.admin.sessionId, clientIp(req));
   clearAdminCookies(res);
-  res.json({ success: true, message: "Çıkış yapıldı." });
+  res.json({ success: true, message: "Çıkış yapıldı.", data: null });
 });
 
 export const adminMe = asyncHandler(async (req, res) => {
   const admin = await getAdminProfileService(req.admin.id);
-  res.json({ success: true, data: admin });
+  res.json({ success: true, data: { ...admin, sessionId: req.admin.sessionId } });
+});
+
+export const changeAdminPassword = asyncHandler(async (req, res) => {
+  const data = await changeAdminPasswordService(req.admin.id, req.admin.sessionId, req.body, clientIp(req));
+  res.json({ success: true, message: "Şifreniz değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.", data });
+});
+
+export const totpSetup = asyncHandler(async (req, res) => {
+  const data = await startTotpSetupService(req.admin.id);
+  res.json({ success: true, data });
+});
+
+export const totpEnable = asyncHandler(async (req, res) => {
+  const data = await enableTotpService(req.admin.id, req.body.code, clientIp(req));
+  res.json({ success: true, message: "İki adımlı doğrulama açıldı. Kurtarma kodlarınızı güvenli bir yere kaydedin.", data });
+});
+
+export const totpDisable = asyncHandler(async (req, res) => {
+  await disableTotpService(req.admin.id, req.body, clientIp(req));
+  res.json({ success: true, message: "İki adımlı doğrulama kapatıldı.", data: null });
+});
+
+export const totpRecoveryCodes = asyncHandler(async (req, res) => {
+  const data = await regenerateRecoveryCodesService(req.admin.id, req.body.code, clientIp(req));
+  res.json({ success: true, message: "Yeni kurtarma kodları oluşturuldu. Eski kodlar artık geçersiz.", data });
+});
+
+export const listMySessions = asyncHandler(async (req, res) => {
+  const data = await listAdminSessionsService(req.admin.id, req.admin.sessionId);
+  res.json({ success: true, data });
+});
+
+export const revokeMySession = asyncHandler(async (req, res) => {
+  await revokeAdminSessionService(req.admin.id, req.params.id, clientIp(req));
+  res.json({ success: true, message: "Oturum kapatıldı.", data: null });
+});
+
+export const revokeMyOtherSessions = asyncHandler(async (req, res) => {
+  const data = await revokeOtherAdminSessionsService(req.admin.id, req.admin.sessionId, clientIp(req));
+  res.json({ success: true, message: "Diğer tüm oturumlar kapatıldı.", data });
+});
+
+export const getInvite = asyncHandler(async (req, res) => {
+  const data = await getInviteByTokenService(req.params.token);
+  res.json({ success: true, data });
+});
+
+export const acceptInvite = asyncHandler(async (req, res) => {
+  const result = await acceptInviteService({ ...req.body, ...clientMeta(req) });
+  setAdminCookies(res, result);
+  res.json({ success: true, message: "Hesabınız hazır.", data: { stage: "done", ...sessionPayload(result) } });
+});
+
+export const listTeam = asyncHandler(async (req, res) => {
+  const data = await listTeamService();
+  res.json({ success: true, data });
+});
+
+export const createInvite = asyncHandler(async (req, res) => {
+  const data = await createInviteService(req.admin.id, req.body, clientIp(req));
+  res.json({
+    success: true,
+    message: data.emailSent
+      ? "Davet e-postası gönderildi. Bağlantıyı ayrıca kopyalayıp iletebilirsiniz."
+      : "Davet oluşturuldu. E-posta gönderilemedi; bağlantıyı kopyalayıp kişiye iletin.",
+    data,
+  });
+});
+
+export const revokeInvite = asyncHandler(async (req, res) => {
+  await revokeInviteService(req.admin.id, req.params.id, clientIp(req));
+  res.json({ success: true, message: "Davet iptal edildi.", data: null });
+});
+
+export const updateMember = asyncHandler(async (req, res) => {
+  const data = await updateMemberService(req.admin.id, req.params.id, req.body, clientIp(req));
+  res.json({
+    success: true,
+    message: data.changed ? "Üye güncellendi. Açık oturumları kapatıldı." : "Değişiklik yok.",
+    data,
+  });
+});
+
+export const memberPasswordLink = asyncHandler(async (req, res) => {
+  const data = await createPasswordLinkService(req.admin.id, req.params.id, clientIp(req));
+  res.json({
+    success: true,
+    message: data.emailSent
+      ? "Şifre belirleme bağlantısı e-postayla gönderildi."
+      : "Bağlantı oluşturuldu. E-posta gönderilemedi; bağlantıyı kopyalayıp üyeye iletin.",
+    data,
+  });
+});
+
+export const memberResetTotp = asyncHandler(async (req, res) => {
+  await resetMemberTotpService(req.admin.id, req.params.id, clientIp(req));
+  res.json({ success: true, message: "Üyenin iki adımlı doğrulaması sıfırlandı. Bir sonraki girişte yeniden kuracak.", data: null });
+});
+
+export const memberUnlock = asyncHandler(async (req, res) => {
+  await unlockMemberService(req.admin.id, req.params.id, clientIp(req));
+  res.json({ success: true, message: "Hesap kilidi kaldırıldı.", data: null });
+});
+
+export const memberRevokeSessions = asyncHandler(async (req, res) => {
+  const data = await revokeMemberSessionsService(req.admin.id, req.params.id, clientIp(req));
+  res.json({ success: true, message: "Üyenin tüm oturumları kapatıldı.", data });
 });
 
 export const listUsers = asyncHandler(async (req, res) => {
