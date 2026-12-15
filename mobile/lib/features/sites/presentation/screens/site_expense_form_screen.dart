@@ -19,6 +19,7 @@ import '../../../profile/presentation/theme/profile_settings_ui.dart';
 import '../../domain/entities/site_expense_entity.dart';
 import '../providers/site_expenses_provider.dart';
 import 'package:aidatpanel/core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class SiteExpenseFormScreen extends ConsumerStatefulWidget {
   final String siteId;
@@ -115,15 +116,18 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
               suffix: Text(
-                '₺',
+                AppCurrencyFormat.symbol,
                 style: ProfileSettingsUi.fieldValue.copyWith(
                   color: ProfileSettingsUi.muted,
                 ),
               ),
               validator: (v) {
+                if (v == null || v.trim().isEmpty) {
+                  return context.t.common.fieldRequired;
+                }
                 final n = AppMoneyParser.tryParse(v);
                 if (n == null || n <= 0) {
-                  return context.t.common.fieldRequired;
+                  return context.t.features.expenses.amountInvalid;
                 }
                 return null;
               },

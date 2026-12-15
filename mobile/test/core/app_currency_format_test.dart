@@ -30,6 +30,14 @@ void main() {
           '1.250 ₺');
     });
 
+    test('format/formatWithCode: varsayılan tek kural (tam → kuruşsuz) [UX-23]',
+        () {
+      expect(AppCurrencyFormat.format(1250, languageCode: 'tr'), '₺1.250');
+      expect(AppCurrencyFormat.format(1250.5, languageCode: 'tr'), '₺1.250,50');
+      expect(AppCurrencyFormat.formatWithCode(1250, 'TRY', languageCode: 'tr'),
+          '1.250 ₺');
+    });
+
     test('formatWithCode: İngilizce locale', () {
       expect(AppCurrencyFormat.formatWithCode(1250.5, 'TRY', languageCode: 'en'),
           '1,250.50 ₺');

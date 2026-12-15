@@ -1296,6 +1296,7 @@ class _Translations$features$expenses$tr implements Translations$features$expens
 	@override String get carryForwardDialogTitle => 'Ödenmiş aidatlar';
 	@override String get carryForwardAuto => 'Farkı sonraki aya ekle';
 	@override String get carryForwardManual => 'Manuel halledeceğim';
+	@override String get amountFromReceipt => 'Fişten okunan: {amount}';
 }
 
 // Path: features.notifications
@@ -3395,6 +3396,7 @@ extension on TranslationsTr {
 			'features.expenses.carryForwardDialogTitle' => 'Ödenmiş aidatlar',
 			'features.expenses.carryForwardAuto' => 'Farkı sonraki aya ekle',
 			'features.expenses.carryForwardManual' => 'Manuel halledeceğim',
+			'features.expenses.amountFromReceipt' => 'Fişten okunan: {amount}',
 			'features.notifications.markAllRead' => 'Tümünü oku',
 			'features.notifications.markAllReadLong' => 'Tümünü okundu işaretle',
 			'features.notifications.viewRelated' => 'İlgili kayda git',
@@ -3665,9 +3667,9 @@ extension on TranslationsTr {
 			'features.dashboard.last6Months' => 'Son 6 Ay',
 			'features.dashboard.collectedDues' => 'Toplanan Aidat',
 			'features.dashboard.totalExpense' => 'Toplam Gider',
-			'features.dashboard.ticketStatusTitle' => 'Talep Durumu',
 			_ => null,
 		} ?? switch (path) {
+			'features.dashboard.ticketStatusTitle' => 'Talep Durumu',
 			'features.dashboard.ticketOpen' => 'Açık',
 			'features.dashboard.ticketInProgress' => 'Onaylandı',
 			'features.dashboard.ticketResolved' => 'Yapıldı',

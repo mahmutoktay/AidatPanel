@@ -1302,7 +1302,8 @@
       "splitMonthsUnit": "ay",
       "carryForwardDialogTitle": "Ödenmiş aidatlar",
       "carryForwardAuto": "Farkı sonraki aya ekle",
-      "carryForwardManual": "Manuel halledeceğim"
+      "carryForwardManual": "Manuel halledeceğim",
+      "amountFromReceipt": "Fişten okunan: {amount}"
     },
     "notifications": {
       "markAllRead": "Tümünü oku",

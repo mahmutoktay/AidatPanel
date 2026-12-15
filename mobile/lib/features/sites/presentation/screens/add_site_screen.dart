@@ -22,6 +22,7 @@ import '../../../buildings/presentation/widgets/building_collection_fields.dart'
 import '../../../dashboard/presentation/widgets/property_type_segmented_tab.dart';
 import '../../data/sites_store.dart';
 import '../../../../core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class AddSiteScreen extends ConsumerStatefulWidget {
   const AddSiteScreen({super.key});
@@ -314,7 +315,7 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
               suffix: Text(
-                '₺',
+                AppCurrencyFormat.symbol,
                 style: ProfileSettingsUi.fieldValue.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

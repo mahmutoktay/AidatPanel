@@ -3456,6 +3456,9 @@ class Translations$features$expenses$en {
 
 	/// en: 'I'll handle it manually'
 	String get carryForwardManual => 'I\'ll handle it manually';
+
+	/// en: 'Read from receipt: {amount}'
+	String get amountFromReceipt => 'Read from receipt: {amount}';
 }
 
 // Path: features.notifications
@@ -6847,6 +6850,7 @@ extension on Translations {
 			'features.expenses.carryForwardDialogTitle' => 'Already paid dues',
 			'features.expenses.carryForwardAuto' => 'Add difference to next month',
 			'features.expenses.carryForwardManual' => 'I\'ll handle it manually',
+			'features.expenses.amountFromReceipt' => 'Read from receipt: {amount}',
 			'features.notifications.markAllRead' => 'Mark all read',
 			'features.notifications.markAllReadLong' => 'Mark all as read',
 			'features.notifications.viewRelated' => 'Open related item',
@@ -7117,9 +7121,9 @@ extension on Translations {
 			'features.dashboard.last6Months' => 'Last 6 Months',
 			'features.dashboard.collectedDues' => 'Collected Dues',
 			'features.dashboard.totalExpense' => 'Total Expenses',
-			'features.dashboard.ticketStatusTitle' => 'Request Status',
 			_ => null,
 		} ?? switch (path) {
+			'features.dashboard.ticketStatusTitle' => 'Request Status',
 			'features.dashboard.ticketOpen' => 'Open',
 			'features.dashboard.ticketInProgress' => 'Approved',
 			'features.dashboard.ticketResolved' => 'Done',

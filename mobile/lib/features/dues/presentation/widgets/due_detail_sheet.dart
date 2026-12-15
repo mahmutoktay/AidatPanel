@@ -69,7 +69,6 @@ class DueDetailSheet extends ConsumerWidget {
     final amountText = AppCurrencyFormat.format(
       due.hasRemainingBalance ? due.remainingAmount : due.amount,
       languageCode: languageCode,
-      decimalDigits: 0,
     ).replaceAll(AppCurrencyFormat.symbol, currencySymbol);
 
     final residentName =

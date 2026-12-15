@@ -30,7 +30,6 @@ class ManagerOverdueApartmentRow extends StatelessWidget {
     final t = context.t.features.dashboard;
     final amountText = AppCurrencyFormat.format(
       item.amount,
-      decimalDigits: 0,
     );
 
     final apartmentLabel = item.floor != null

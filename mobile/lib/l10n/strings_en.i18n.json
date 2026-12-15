@@ -1302,7 +1302,8 @@
       "splitMonthsUnit": "months",
       "carryForwardDialogTitle": "Already paid dues",
       "carryForwardAuto": "Add difference to next month",
-      "carryForwardManual": "I'll handle it manually"
+      "carryForwardManual": "I'll handle it manually",
+      "amountFromReceipt": "Read from receipt: {amount}"
     },
     "notifications": {
       "markAllRead": "Mark all read",

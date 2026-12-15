@@ -26,15 +26,22 @@ abstract final class AppCurrencyFormat {
         decimalDigits: decimalDigits,
       );
 
+  /// Ekranda tutar gösterimi için tek kural: [decimalDigits] verilmezse
+  /// tam tutar kuruşsuz (`₺1.250`), kuruşlu tutar iki ondalıklı (`₺1.250,50`).
+  /// Aynı tutar bir ekranda `₺1.250`, diğerinde `₺1.250,00` görünmesin. [UX-23]
   static String format(
     num value, {
     String? languageCode,
-    int decimalDigits = 2,
+    int? decimalDigits,
   }) =>
       standard(
         languageCode: languageCode,
-        decimalDigits: decimalDigits,
+        decimalDigits: decimalDigits ?? autoDecimalDigits(value),
       ).format(value);
+
+  /// Tam tutarsa 0, kuruşu varsa 2.
+  static int autoDecimalDigits(num value) =>
+      (value * 100).round() % 100 == 0 ? 0 : 2;
 
   /// Tam tutarsa kuruşsuz (`₺1.250`), kuruşu varsa iki ondalıkla (`₺1.250,50`).
   /// Liste satırı ve rozetlerde `toStringAsFixed(0)` kuruşu sessizce atıyordu. [ARC-21]
@@ -43,11 +50,10 @@ abstract final class AppCurrencyFormat {
     String? languageCode,
     String? symbol,
   }) {
-    final isWhole = (value * 100).round() % 100 == 0;
     return NumberFormat.currency(
       locale: AppIntlLocale.resolve(languageCode),
       symbol: symbol ?? AppCurrencyFormat.symbol,
-      decimalDigits: isWhole ? 0 : 2,
+      decimalDigits: autoDecimalDigits(value),
     ).format(value);
   }
 
@@ -56,11 +62,11 @@ abstract final class AppCurrencyFormat {
     num value,
     String? currencyCode, {
     String? languageCode,
-    int decimalDigits = 2,
+    int? decimalDigits,
   }) {
     final formatted = NumberFormat.decimalPatternDigits(
       locale: AppIntlLocale.resolve(languageCode),
-      decimalDigits: decimalDigits,
+      decimalDigits: decimalDigits ?? autoDecimalDigits(value),
     ).format(value);
     return '$formatted ${displaySymbol(currencyCode)}';
   }

@@ -28,6 +28,7 @@ import '../../domain/entities/expense_entity.dart';
 import '../providers/expenses_provider.dart';
 import '../utils/expense_labels.dart';
 import '../widgets/expense_list_item_card.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ManagerExpensesScreen extends ConsumerStatefulWidget {
   const ManagerExpensesScreen({
@@ -306,21 +307,10 @@ class _ManagerExpensesScreenState extends ConsumerState<ManagerExpensesScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.sizeOf(context).height * 0.12),
-          Center(
-            child: Padding(
-              padding: AppSizes.screenBodyScrollPadding,
-              child: Column(
-                children: [
-                  Text(state.error!, textAlign: TextAlign.center),
-                  const SizedBox(height: AppSizes.spacingM),
-                  FilledButton(
-                    onPressed: () => unawaited(_loadCurrentBuilding()),
-                    child: Text(context.t.common.tryAgain),
-                  ),
-                ],
-              ),
-            ),
+          SizedBox(height: MediaQuery.sizeOf(context).height * 0.1),
+          AsyncErrorWidget(
+            message: state.error!,
+            onRetry: () => unawaited(_loadCurrentBuilding()),
           ),
         ],
       );
@@ -402,7 +392,7 @@ class _SummaryCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '${c.category.label(context)}: ${AppCurrencyFormat.formatWithCode(c.amount, null, decimalDigits: 0)} (${c.count})',
+                    '${c.category.label(context)}: ${AppCurrencyFormat.formatWithCode(c.amount, null)} (${c.count})',
                     style: AppTypography.caption.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,

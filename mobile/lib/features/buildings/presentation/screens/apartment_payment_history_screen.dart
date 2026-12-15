@@ -136,7 +136,6 @@ class _PaymentHistoryTile extends StatelessWidget {
     final amountText = AppCurrencyFormat.format(
       due.amount,
       languageCode: languageCode,
-      decimalDigits: 0,
     );
 
     return Material(

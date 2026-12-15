@@ -127,7 +127,13 @@ class ExpenseListItemCard extends StatelessWidget {
                       if (expense.parsedAmount != null &&
                           expense.parsedAmount != expense.amount)
                         Text(
-                          '(OCR: ${AppCurrencyFormat.formatWithCode(expense.parsedAmount!, null)})',
+                          context.t.features.expenses.amountFromReceipt.replaceAll(
+                            '{amount}',
+                            AppCurrencyFormat.formatWithCode(
+                              expense.parsedAmount!,
+                              null,
+                            ),
+                          ),
                           style: AppTypography.caption.copyWith(
                             color: AppColors.brand,
                           ),

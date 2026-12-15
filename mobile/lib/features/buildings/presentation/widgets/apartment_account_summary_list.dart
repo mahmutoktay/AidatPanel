@@ -69,7 +69,6 @@ class ApartmentAccountSummaryTile extends StatelessWidget {
     final amountText = AppCurrencyFormat.format(
       due.amount,
       languageCode: languageCode,
-      decimalDigits: 0,
     );
     final paymentLabel = _paymentMethodLabel(context, item.paymentSource);
 

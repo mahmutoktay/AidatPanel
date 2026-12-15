@@ -137,7 +137,7 @@ class _SiteExpensesScreenState extends ConsumerState<SiteExpensesScreen> {
                   Text(
                     t.totalExpenses.replaceAll(
                       '{amount}',
-                      AppCurrencyFormat.formatWithCode(state.summary!.totalAmount, null, decimalDigits: 0),
+                      AppCurrencyFormat.formatWithCode(state.summary!.totalAmount, null),
                     ),
                     style: AppTypography.body2.copyWith(
                       color: AppColors.mutedText,
@@ -189,6 +189,7 @@ class _SiteExpensesScreenState extends ConsumerState<SiteExpensesScreen> {
                               ),
                               child: SiteExpenseListItemCard(
                                 expense: expense,
+                                onTap: () => _openForm(expense: expense),
                                 onEdit: () => _openForm(expense: expense),
                                 onDelete: () => _confirmDelete(expense),
                               ),

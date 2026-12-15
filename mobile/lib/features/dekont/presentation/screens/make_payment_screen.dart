@@ -467,7 +467,6 @@ class _DueSelectableCard extends StatelessWidget {
                           due.remainingAmount > 0
                               ? due.remainingAmount
                               : due.amount,
-                          decimalDigits: 2,
                         ),
                         style: AppTypography.caption.copyWith(
                           color: pillFg,

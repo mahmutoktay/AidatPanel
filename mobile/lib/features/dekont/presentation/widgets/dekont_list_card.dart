@@ -7,6 +7,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/dekont_entity.dart';
 import '../utils/dekont_labels.dart';
+import '../utils/dekont_parsed_fields.dart';
 
 class DekontListCard extends StatelessWidget {
   final DekontEntity dekont;
@@ -119,10 +120,11 @@ class DekontListCard extends StatelessWidget {
                   ),
                 ),
               ],
-              if (dekont.parsedAmount != null) ...[
+              if (DekontParsedFields.formattedAmount(dekont)
+                  case final amountText?) ...[
                 const SizedBox(height: 4),
                 Text(
-                  dekont.parsedAmount!,
+                  amountText,
                   style: AppTypography.body2.copyWith(
                     color: AppColors.brand,
                     fontWeight: FontWeight.w600,

@@ -32,7 +32,6 @@ class DueTransactionTile extends StatelessWidget {
         : AppCurrencyFormat.format(
             transaction.amount!,
             languageCode: languageCode,
-            decimalDigits: 0,
           );
 
     return Material(

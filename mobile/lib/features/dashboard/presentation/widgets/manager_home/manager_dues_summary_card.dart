@@ -49,12 +49,10 @@ class _ManagerDuesSummaryCardState extends ConsumerState<ManagerDuesSummaryCard>
     final collectedText = AppCurrencyFormat.format(
       widget.summary.collectedAmount,
       languageCode: languageCode,
-      decimalDigits: 0,
     ).replaceAll(AppCurrencyFormat.symbol, symbol);
     final expectedText = AppCurrencyFormat.format(
       widget.summary.expectedAmount,
       languageCode: languageCode,
-      decimalDigits: 0,
     ).replaceAll(AppCurrencyFormat.symbol, symbol);
     final progress = widget.summary.expectedAmount <= 0
         ? 0.0

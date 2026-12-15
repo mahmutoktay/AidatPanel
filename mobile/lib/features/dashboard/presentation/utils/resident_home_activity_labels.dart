@@ -56,7 +56,6 @@ String? residentTransactionTrailing(
   return AppCurrencyFormat.format(
     transaction.amount!,
     languageCode: AppIntlLocale.fromContext(context),
-    decimalDigits: 0,
   );
 }
 

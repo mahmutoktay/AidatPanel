@@ -23,6 +23,7 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../data/buildings_store.dart';
 import '../widgets/building_collection_fields.dart';
 import '../../../../core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 const int _kFloorsMin = 1;
 const int _kFloorsMax = 200;
@@ -398,7 +399,7 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
               ],
               suffix: Text(
-                '₺',
+                AppCurrencyFormat.symbol,
                 style: ProfileSettingsUi.fieldValue.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

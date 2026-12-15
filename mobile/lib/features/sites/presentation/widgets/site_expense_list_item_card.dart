@@ -50,7 +50,7 @@ class SiteExpenseListItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final date =
         '${expense.date.day}.${expense.date.month}.${expense.date.year}';
-    final amount = expense.amount ?? 0;
+    final amount = expense.amount;
     final perUnit = expense.perUnitAmount;
     final canSwipe = onEdit != null || onDelete != null;
 
@@ -114,7 +114,10 @@ class SiteExpenseListItemCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  AppCurrencyFormat.format(amount),
+                  // Tutarı henüz okunmamış gider "₺0" görünmesin. [UX-23]
+                  amount == null
+                      ? context.t.features.expenses.amountPending
+                      : AppCurrencyFormat.format(amount),
                   style: AppTypography.h4.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

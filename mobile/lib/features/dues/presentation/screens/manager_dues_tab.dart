@@ -25,6 +25,7 @@ import '../widgets/due_detail_sheet.dart';
 import '../widgets/dues_list_item_slidable.dart';
 import '../widgets/dues_period_filter_row.dart';
 import '../widgets/dues_status_filter_bar.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class ManagerDuesTab extends ConsumerStatefulWidget {
   const ManagerDuesTab({super.key});
@@ -456,6 +457,6 @@ class _ManagerDuesTabState extends ConsumerState<ManagerDuesTab> {
   }
 
   String _currencySymbol() {
-    return '₺';
+    return AppCurrencyFormat.symbol;
   }
 }
