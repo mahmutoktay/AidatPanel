@@ -191,7 +191,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Bu makinede `flutter build appbundle` doğrulama hatasıyla durur. Flutter sürümü hiçbir yerde sabitlenmemiş (CI'da da `stable`).
 - **Neden önemli:** İç test AAB'si alınamaz.
 - **Öneri:** Kısa vadede ya önceki stable Flutter'a sabitlemek (FVM + `.fvmrc`) ya da `--android-skip-build-dependency-validation` ile derlemek. Kalıcı çözüm Gradle 9.5 / AGP ≥ 9.1.1 / KGP ≥ 2.4.10 yükseltmesi ve `compileSdk 37` uyumu (DEP-11).
-- **Efor:** L · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** L · **Köklü:** evet · **Durum:** çözüldü (Flutter 3.47.9 sabitlendi; eşikler SDK kaynağından doğrulandı, pub get/analyze/test 3.47.9 ile geçti; AAB derlemesi kullanıcıda)
 
 ### OPS-02 — `assetlinks.json` Play App Signing anahtarının SHA-256'sını içermeli
 - **Önem:** P1 · **Alan:** Operasyon
@@ -247,7 +247,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Info'ların 252'si Flutter 3.50'deki `material_ui` deprecation uyarısı; analyze non-zero dönüyor.
 - **Neden önemli:** CI her PR'da kırmızı.
 - **Öneri:** `flutter analyze --no-fatal-infos`; ayrıca 5 gerçek info'yu (3 `unawaited_return_in_try_block` vb.) düzeltmek.
-- **Efor:** S · **Köklü:** hayır · **Durum:** düzeltildi (a3d1157)
+- **Efor:** S · **Köklü:** hayır · **Durum:** çözüldü (a3d1157)
 
 ### TST-03 — Para ve yetki çekirdeği testsiz: `dekontPaymentService`, `dekontService` erişim/review, `utils/access.js`, `updateDueStatusService`
 - **Önem:** P1 · **Alan:** Test
@@ -340,7 +340,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | DEP-06 | P2 | `deploy.sh`: `npm ci ... 2>/dev/null \|\| npm install` hatayı yutuyor; `prisma` devDependency | `backend/scripts/deploy.sh:176-178` | Fallback'i kaldırmak; `prisma`'yı dependencies'e almak | S | evet (deploy) | onay bekliyor |
 | DEP-07 | P2 | adminpanel'de 4 açık (express transitif) | `adminpanel/package-lock.json` | `npm audit fix` | S | hayır | düzeltildi (ed4214d) |
 | DEP-08 | P2 | `file_picker` beta sürümde (`^12.0.0-beta.7`); stabil 12.3.0 var | `mobile/pubspec.yaml:50` | Yükseltip cihazda dekont yüklemeyi denemek | S | hayır | açık |
-| DEP-09 | P2 | Flutter SDK sabitlenmemiş; lock drift SDK kaynaklı | `mobile/pubspec.yaml`, `.github/workflows/mobile-ci.yml` | `.fvmrc` + CI `flutter-version` | S | hayır | açık |
+| DEP-09 | P2 | Flutter SDK sabitlenmemiş; lock drift SDK kaynaklı | `mobile/pubspec.yaml`, `.github/workflows/mobile-ci.yml` | `.fvmrc` + CI `flutter-version` | S | hayır | çözüldü (.fvmrc + CI flutter-version 3.47.9) |
 | DEP-10 | P2 | `require(key.properties)` debug build'i de kırıyor; CI Android build almıyor | `mobile/android/app/build.gradle.kts:71-85` | İmzalamayı koşullu yapmak; CI'a debug APK eklemek | M | evet (imzalama) | onay bekliyor |
 | DEP-11 | P2 | `compileSdk 37`, AGP 8.13'ün desteklediği üst sınırın (36.1) üstünde; mapping.txt stub riski | `mobile/android/app/build.gradle.kts:21` | OPS-01 ile birlikte çözmek; ilk AAB'de mapping boyutunu kontrol etmek | S | evet | onay bekliyor |
 | DEP-12 | P3 | Kullanılmayan bağımlılıklar (`url_launcher`, `cupertino_icons`, `mocktail`); `dependency_overrides` | `mobile/pubspec.yaml:17,62,75,82-84` | Kaldırmak (registrant ve proguard ile birlikte) | S | hayır | açık |

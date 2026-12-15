@@ -16,6 +16,10 @@ slang i18n (TR/EN), Firebase (Phone Auth, FCM, Analytics, Crashlytics), RevenueC
 | Run with mocks | `flutter run --flavor dev -t lib/main_dev.dart` |
 | Run against local API (Android emulator) | `flutter run --flavor dev -t lib/main_local.dart` |
 
+Flutter SDK is pinned to **3.47.9** (`mobile/.fvmrc`, `.github/workflows/mobile-ci.yml`): its Android toolchain gate accepts the project's
+Gradle 8.14 / AGP 8.13.2 / Kotlin 2.2.20, while Flutter 3.50+ requires Gradle ≥ 9.3.1 / AGP ≥ 9.1.1 / Kotlin ≥ 2.4.10 (OPS-01).
+Use `fvm use` (or a 3.47.9 checkout) for release builds; keep `.fvmrc` and the CI `flutter-version` in sync.
+
 Release builds (`flutter build appbundle` / `ipa`) need signing secrets and store keys: ask the user, do not run them unprompted.
 AAB: `flutter build appbundle --release --flavor prod -t lib/main.dart --dart-define=REVENUECAT_ANDROID_KEY=goog_...`;
 bump only the `+build` number in `pubspec.yaml`. Mapping file: `build/app/outputs/mapping/prodRelease/mapping.txt`.
