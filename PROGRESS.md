@@ -6,7 +6,7 @@
 
 ## Şu an
 
-`/iyilestir` ile ikinci tur yapıldı: kullanıcı talimatı "sakin girişi dokümanlarda e-posta/şifre olarak yazılmayacak" (DOC-01 bu yönde düzeltilmez). Backend 295/295, mobil 34/34 test geçiyor, `flutter analyze` 0 hata. Birinci tur (SEC-18/ARC-11/SEC-05/SEC-13 dahil 14 bulgu) verifier'dan geçti; ikinci tur (aşağıdaki "2. tur") verifier'a verildi, sonucu aşağıda. Karar kaydı: DECISIONS #6. Dal merge ve deploy bekliyor. **Deploy öncesi "Senin yapman gerekenler" ilk üç maddesi şart** (aksi hâlde API açılmaz).
+`/iyilestir` ile ikinci tur yapıldı: kullanıcı talimatı "sakin girişi dokümanlarda e-posta/şifre olarak yazılmayacak" (DOC-01 bu yönde düzeltilmez). Backend 295/295, mobil 34/34 test geçiyor, `flutter analyze` 0 hata. Birinci tur (SEC-18/ARC-11/SEC-05/SEC-13 dahil 14 bulgu) verifier'dan geçti; ikinci tur (aşağıdaki "2. tur") verifier'dan geçti: 23 bulgudan 17 kabul, 5 kısmi, SEC-11 reddedildi (8 admin formunda CSRF alanı `action` içine düşmüştü) ve düzeltildi (0413df3, `adminpanel/tests/csrf-forms.test.js`); NEW-2..5 küçük kalıntılar da kapandı (1c7c7a8). Karar kaydı: DECISIONS #6. Dal merge ve deploy bekliyor. **Deploy öncesi "Senin yapman gerekenler" ilk üç maddesi şart** (aksi hâlde API açılmaz).
 
 ## 2. tur (verifier'a verilen aralık 53958e4..HEAD)
 
@@ -69,4 +69,5 @@ Kararlar 2026-12-11 (DECISIONS #5). Uygulananlar DECISIONS #6'da.
 ### 2026-12-16
 - Birinci tur (8606be0..53958e4): SEC-19/21/25/13/16/04/05/18, ARC-18/15/23/06/11, TST-07 → verifier kabul (SEC-18/ARC-11/SEC-05/SEC-13 kısmi); takip düzeltmeleri 49de866.
 - İkinci tur: SEC-11, ARC-04, DEP-05, OPS-01/DEP-09, DEP-12, UX-03/05..13, ARC-21 (gösterim), ARC-14, TST-05/06/09, ARC-07/08.
+- Verifier ikinci tur: SEC-11 regresyonu + UX-07/UX-03/UX-12/ARC-08 kalıntıları düzeltildi. Açık not: ARC-07 ekranlarında `apartment_details_sheet` kısıt yüklenirken Düzenle/Sakini çıkar düğmeleri no-op (özgün davranış), `profile_details_screen` temizle düğmesi 48dp (cihazda bak).
 - Eski günlük `docs/progress-arsiv.md`'ye taşındı.
