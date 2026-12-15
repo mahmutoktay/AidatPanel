@@ -94,6 +94,7 @@ NETGSM_HEADER=AIDATPANEL
 IDENTIFIER_RATE_LIMIT_MAX=60            # opsiyonel; /auth/check-identifier IP başına 15 dk limiti (prod)
 INVITE_ATTEMPT_RATE_LIMIT_MAX=30       # opsiyonel; /auth/join, /auth/rejoin, /auth/invite/validate IP başına saatlik limit (prod)
 SMS_IP_RATE_LIMIT_MAX=10               # opsiyonel; /auth/otp/send için IP başına saatlik limit (prod varsayılanı 10)
+LEGACY_PUBLIC_UPLOADS=false               # opsiyonel; true ise eski kimlik doğrulamasız /uploads/avatars|tickets açılır (SEC-06 geçiş penceresi)
 
 # Dekont / OCR / listeler
 DEKONT_MAX_BYTES=10485760
@@ -818,6 +819,8 @@ GET    /api/v1/me/sessions
 DELETE /api/v1/me/sessions/:sessionId
 POST   /api/v1/me/profile-picture          # multipart
 DELETE /api/v1/me/profile-picture
+GET    /api/v1/me/avatars/:filename             # erişim kontrollü: kendisi, sakinin bina yöneticisi, yöneticinin sakini; aksi 404 (SEC-06)
+GET    /api/v1/tickets/:ticketId/attachment     # talep sahibi veya bina yöneticisi; ticket JSON'unda attachmentUrl bu yolu (?v=dosya) gösterir (SEC-06)
 GET    /api/v1/me/profile-picture-file
 GET    /api/v1/me/subscription             # MANAGER — usage.buildings + limits
 GET    /api/v1/me/payment-collection       # RESIDENT

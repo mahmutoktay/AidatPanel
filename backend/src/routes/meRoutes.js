@@ -103,4 +103,20 @@ router.get("/profile-picture-file", asyncHandler(async (req, res) => {
   res.sendFile(result.absolutePath);
 }));
 
+/** GET /api/v1/me/avatars/:filename — erişim kontrollü avatar (statik /uploads/avatars kaldırıldı) [SEC-06]. */
+router.get("/avatars/:filename", asyncHandler(async (req, res) => {
+  const { getAvatarFileForViewerService } = await import("../services/me/profilePictureService.js");
+  const result = await getAvatarFileForViewerService(req.user.id, req.params.filename);
+  if (!result) {
+    return res.status(404).json({ success: false, message: "Profil fotoğrafı bulunamadı.", data: null });
+  }
+  res.setHeader("Content-Type", result.mimeType);
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  res.sendFile(result.absolutePath, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).json({ success: false, message: "Profil fotoğrafı bulunamadı.", data: null });
+    }
+  });
+}));
+
 export default router;

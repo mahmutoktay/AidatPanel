@@ -1,23 +1,20 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/api_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
+import '../../../../shared/widgets/auth_network_image.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
 import '../../../../l10n/strings.g.dart';
 
-String resolveTicketAttachmentUrl(String raw) {
+/// Talep eki API'ye göreli, erişim kontrollü bir yoldur; Authorization başlığıyla
+/// [AuthNetworkImage] üzerinden indirilir [SEC-06].
+String resolveTicketAttachmentPath(String raw) {
   final trimmed = raw.trim();
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed;
-  }
-  final path = trimmed.startsWith('/') ? trimmed : '/$trimmed';
-  return '${ApiConstants.baseUrl}$path';
+  return trimmed.startsWith('/') ? trimmed : '/$trimmed';
 }
 
 /// Tek talep kartı: ikon + tarih + durum (tek satır), ardından düz açıklama.
@@ -40,7 +37,7 @@ class TicketDetailContentCard extends StatelessWidget {
     final hasAttachment =
         attachmentUrl != null && attachmentUrl.isNotEmpty;
     final resolvedAttachmentUrl =
-        hasAttachment ? resolveTicketAttachmentUrl(attachmentUrl) : null;
+        hasAttachment ? resolveTicketAttachmentPath(attachmentUrl) : null;
 
     return Container(
       width: double.infinity,
@@ -158,15 +155,15 @@ class _AttachmentThumbnail extends StatelessWidget {
                 child: InteractiveViewer(
                   minScale: 0.8,
                   maxScale: 5,
-                  child: CachedNetworkImage(
-                    imageUrl: url,
+                  child: AuthNetworkImage(
+                    path: url,
                     fit: BoxFit.contain,
-                    placeholder: (context, url) => const SizedBox(
+                    placeholderBuilder: (context) => const SizedBox(
                       width: 48,
                       height: 48,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    errorWidget: (context, url, error) => Icon(
+                    errorBuilder: (context) => Icon(
                       Icons.broken_image_outlined,
                       color: AppColors.textDisabled,
                       size: 48,
@@ -211,10 +208,10 @@ class _AttachmentThumbnail extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(11),
-            child: CachedNetworkImage(
-              imageUrl: url,
+            child: AuthNetworkImage(
+              path: url,
               fit: BoxFit.cover,
-              placeholder: (context, url) => ColoredBox(
+              placeholderBuilder: (context) => ColoredBox(
                 color: AppColors.fill,
                 child: const Center(
                   child: SizedBox(
@@ -224,7 +221,7 @@ class _AttachmentThumbnail extends StatelessWidget {
                   ),
                 ),
               ),
-              errorWidget: (context, url, error) => ColoredBox(
+              errorBuilder: (context) => ColoredBox(
                 color: AppColors.fill,
                 child: Icon(
                   Icons.broken_image_outlined,

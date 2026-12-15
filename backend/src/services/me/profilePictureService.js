@@ -150,3 +150,41 @@ export async function getProfilePictureFileService(userId) {
 
   return { absolutePath, mimeType };
 }
+
+function avatarMimeType(filename) {
+  const ext = path.extname(filename).toLowerCase();
+  if (ext === ".gif") return "image/gif";
+  if (ext === ".png") return "image/png";
+  return "image/jpeg";
+}
+
+/**
+ * Başkasının profil fotoğrafı [SEC-06]. Erişim: kendisi, sakinin bina yöneticisi
+ * veya yöneticinin binasındaki sakin. Başka herkes için 404 (varlık sızdırmaz).
+ * @returns {Promise<{absolutePath: string, mimeType: string}|null>}
+ */
+export async function getAvatarFileForViewerService(viewerId, filename) {
+  const safe = path.basename(String(filename ?? ""));
+  if (!safe) return null;
+
+  const owner = await prisma.user.findFirst({
+    where: { profilePicture: safe, deletedAt: null },
+    select: {
+      id: true,
+      apartment: { select: { building: { select: { managerId: true } } } },
+    },
+  });
+  if (!owner) return null;
+
+  let allowed = owner.id === viewerId || owner.apartment?.building?.managerId === viewerId;
+  if (!allowed) {
+    const viewer = await prisma.user.findUnique({
+      where: { id: viewerId },
+      select: { apartment: { select: { building: { select: { managerId: true } } } } },
+    });
+    allowed = viewer?.apartment?.building?.managerId === owner.id;
+  }
+  if (!allowed) return null;
+
+  return { absolutePath: path.resolve(AVATAR_DIR, safe), mimeType: avatarMimeType(safe) };
+}

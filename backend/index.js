@@ -108,8 +108,14 @@ app.use("/api/v1/me", meRoutes);
 app.use("/api/v1/subscription", subscriptionRoutes);
 app.use("/api/v1/admin", adminRoutes);
 
-app.use("/uploads/avatars", express.static("uploads/avatars"));
-app.use("/uploads/tickets", express.static("uploads/tickets"));
+// Avatar ve talep ekleri varsayılan olarak kimlik doğrulamasız statik sunulmaz [SEC-06]:
+// GET /api/v1/me/avatars/:filename ve GET /api/v1/tickets/:ticketId/attachment.
+// Eski mobil sürümler için geçiş penceresinde LEGACY_PUBLIC_UPLOADS=true ile açılabilir.
+if (process.env.LEGACY_PUBLIC_UPLOADS === "true") {
+  logger.warn({ type: "legacy_public_uploads_enabled" });
+  app.use("/uploads/avatars", express.static("uploads/avatars"));
+  app.use("/uploads/tickets", express.static("uploads/tickets"));
+}
 
 // 404 Handler - Tanımlanmamış route'lar
 app.use(notFoundHandler);

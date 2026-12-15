@@ -3,6 +3,7 @@ import { HttpError } from "../utils/httpError.js";
 import {
   assertManagerOwnsBuilding,
   assertResidentOwnsApartment,
+  assertCanAccessTicket,
 } from "../utils/access.js";
 import { userPublicSelect } from "./meService.js";
 import { NOTIFICATION_TYPES } from "../constants/notificationConstants.js";
@@ -102,8 +103,9 @@ function formatTicketRow(ticket) {
   return {
     ...rest,
     attachmentPath: attachmentPath ?? null,
+    // Erişim kontrollü uç [SEC-06]; ?v= dosya adı istemci önbelleğini yeniler.
     attachmentUrl: attachmentPath
-      ? `/uploads/tickets/${attachmentPath}`
+      ? `/api/v1/tickets/${rest.id}/attachment?v=${encodeURIComponent(attachmentPath)}`
       : null,
     apartmentNumber: apartment?.number ?? null,
     apartment: apartment
@@ -196,6 +198,18 @@ export async function listMyTicketsService(userId, filters = {}) {
   });
 
   return buildListResponse(filters, tickets, formatTicketRow);
+}
+
+/**
+ * Talep ekinin mutlak yolu [SEC-06]: yalnızca talep sahibi veya bina yöneticisi.
+ * @returns {Promise<string>}
+ */
+export async function getTicketAttachmentPathService(ticketId, user) {
+  const ticket = await assertCanAccessTicket(ticketId, user);
+  if (!ticket.attachmentPath) {
+    throw new HttpError(404, "Talep eki bulunamadı.");
+  }
+  return path.resolve(TICKET_ATTACHMENT_DIR, path.basename(ticket.attachmentPath));
 }
 
 export async function getTicketByIdService(ticketId, user) {

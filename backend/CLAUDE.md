@@ -28,7 +28,7 @@ Jobs (`src/jobs/`) and the dekont pipeline queue run in-process; run a single AP
 - Money: Prisma `Decimal`. All money maths goes through `src/utils/money.js` (`toCents`, `sumMoney`, `roundMoney`, `splitMoney`: integer-kuruş, remainder-preserving); due totals live in `src/utils/duePaymentTotals.js`. Compare amounts in kuruş, not floats.
   Payment application (`dekontPaymentService.js`) and multi-row writes go in one `prisma.$transaction`, with the status guard inside the transaction.
 - Rate limiting: `src/middlewares/rateLimitMiddleware.js` (api, auth, otp, strict, dekont upload) and `adminRateLimitMiddleware.js`. Any new SMS/OTP/reset endpoint gets `otpLimiter` or `strictLimiter`.
-- Uploads: dekont/expense files go through `fileValidationService.js` (magic bytes) and are served only via authenticated endpoints.
+- Uploads: dekont/expense files go through `fileValidationService.js` (magic bytes) and are served only via authenticated endpoints; avatars (`/me/avatars/:filename`) and ticket attachments (`/tickets/:id/attachment`) too (no `express.static`, SEC-06).
 - Dekont parsing regex lives only in `src/constants/bankReceiptProfiles.js`; tests in `__tests__/bankReceiptProfiles.test.js`.
 - New env var → `.env.example` and `docs/API.md` in the same commit.
 - Schema change → new migration in `prisma/migrations/` (never edit an applied one). Ask the user first; applying it on the server is a human step (`npx prisma migrate deploy`).

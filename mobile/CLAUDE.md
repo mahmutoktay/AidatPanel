@@ -37,6 +37,7 @@ Notifier example: `features/dues/presentation/providers/dues_provider.dart`.
   `data/datasources` call Dio and read `response.data['data']`; presentation never touches a datasource directly.
 - State: `Notifier`/`NotifierProvider` only. No `StateNotifier`, no Riverpod codegen.
 - Endpoints go in `lib/core/constants/api_constants.dart`; never inline URL strings in datasources.
+- Images behind auth (avatars, ticket attachments) are shown with `AuthNetworkImage` (`shared/widgets/`, Authorization header + in-memory LRU), never `Image.network`/`CachedNetworkImage` on a public URL (SEC-06).
 - Tokens only in `flutter_secure_storage` (`core/storage/secure_storage.dart`); never SharedPreferences, never logged.
 - 401 handling belongs to the Dio interceptor (`core/network/`); do not catch 401 in features. Uploads use the separate `_uploadDio` (3 min timeout).
 - Every user-visible string (toasts and errors included) comes from slang: add the key to BOTH `strings_tr.i18n.json` and `strings_en.i18n.json`, then `dart run slang`.

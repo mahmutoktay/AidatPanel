@@ -9,6 +9,7 @@ import {
   addTicketUpdate,
   patchTicketStatus,
   uploadTicketAttachment,
+  getTicketAttachment,
 } from "../controllers/ticketController.js";
 import { reportTicket } from "../controllers/ticketModerationController.js";
 
@@ -33,6 +34,12 @@ router.get(
   "/:ticketId",
   validate(ticketSchemas.getById),
   getTicketById
+);
+
+router.get(
+  "/:ticketId/attachment",
+  validate(ticketSchemas.getById),
+  getTicketAttachment
 );
 
 router.post(

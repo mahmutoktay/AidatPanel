@@ -115,7 +115,7 @@ Ayrıntı ve öncelikler `docs/AUDIT.md`'de. Mimariyi ilgilendirenler:
 - Zamanlanmış job'lar (`dueAutoGenerateJob`, `ticketRestrictionExpiryJob`, `adminActivityJob`) süreç içi zamanlayıcıdır ve kilit kullanmaz; birden çok süreç/instance çalışırsa çift çalışabilir.
 - Dekont/OCR kuyruğu (`dekontPipelineQueue.js`) süreç içidir; yeniden başlatmada bekleyen işler kalıcı değildir, yatay ölçeklenmez.
 - Para alanları `Decimal` olsa da servislerde `Number()` dönüşümleri kayan nokta riski taşır.
-- Talep ekleri ve profil fotoğrafları `express.static` ile `/uploads/tickets` ve `/uploads/avatars` altında kimlik doğrulamasız sunulur; dekont/makbuz dosyaları ise yetkili uçlardan sunulur.
+- Talep ekleri (`GET /tickets/:ticketId/attachment`) ve profil fotoğrafları (`GET /me/avatars/:filename`) erişim kontrollü uçlardan sunulur; dekont/makbuz dosyaları da öyle. Statik `/uploads/*` yalnızca `LEGACY_PUBLIC_UPLOADS=true` ile (eski mobil sürümler için geçiş penceresi) açılır [SEC-06]. Mobil bu görselleri `AuthNetworkImage` (Authorization başlığı + bellek LRU) ile gösterir.
 - Büyük servis dosyaları (`otpService` ~900, `dueExpenseRecalcService` ~665, `authService` ~630, `reportDataService` ~620 satır) bölünmeye adaydır.
 - `adminpanel/ecosystem.config.cjs` süreç adı `aidatpanel-admin`, canlıdaki PM2 adı `aidat-admin`; tutarsızdır.
 - Android'de Play Integrity / App Check yoktur; Firebase Phone Auth koruması reCAPTCHA Enterprise'a dayanır.

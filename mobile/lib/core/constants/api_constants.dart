@@ -189,6 +189,9 @@ class ApiConstants {
   static const String changePassword = '$apiVersion/me/password';
   static const String changeLanguage = '$apiVersion/me/language';
   static const String profilePicture = '$apiVersion/me/profile-picture';
+  /// Erişim kontrollü avatar dosyası (statik /uploads kaldırıldı) [SEC-06].
+  static String avatarFile(String filename) =>
+      '$apiVersion/me/avatars/${Uri.encodeComponent(filename)}';
   static const String sessions = '$apiVersion/me/sessions';
   static String sessionDetail(String sessionId) =>
       '$apiVersion/me/sessions/$sessionId';
