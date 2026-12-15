@@ -11,8 +11,14 @@ Flutter mobile app + Node/Express/Prisma API, plus an EJS admin panel and a stat
 - Ask as little as possible. Decide reversible things yourself and log assumptions in PROGRESS.md.
 - Ask before radical changes: architecture restructuring, Prisma schema/migrations, API contract changes,
   framework/provider switches (auth, SMS, payments), major dependency upgrades, feature removal, signing, anything touching production.
-- Never push, never deploy, never ssh, never touch the VPS, the live database, Play Console, App Store Connect,
-  RevenueCat or Firebase console. When a change needs a deploy or console step, add it to PROGRESS.md "Senin yapman gerekenler".
+- Never push, never deploy, never ssh, never touch the VPS, the live database, App Store Connect or RevenueCat.
+  When a change needs a deploy or such a console step, add it to PROGRESS.md "Senin yapman gerekenler".
+- Browser console access (Claude in Chrome), standing authorization from the user (2026-12-16), no per-step confirmation needed:
+  - Play Console: upload the current AAB to the **Internal testing** track and write release notes (TR + EN). Do NOT promote to
+    Closed testing, Open testing or Production; the user does that. Do not change store listing, pricing, or app signing keys.
+  - Firebase console / Google Cloud console: inspect and adjust settings a feature needs (SHA fingerprints, Phone Auth, Play Integrity,
+    API enablement, etc.). Never delete projects, apps, users or data; never change billing or IAM roles.
+  - Never make purchases or touch payment/billing/RevenueCat. Log every console change in PROGRESS.md.
 - Never read or print secrets (`.env`, `deploy.local.json`, `key.properties`, keystores, `*adminsdk*.json`).
 - Small steps: one change → run the unit's checks → commit. Commit messages in Turkish, Conventional Commits,
   with the finding ID if any: `fix(api): dekont onayında yetki kontrolü [SEC-03]`.
