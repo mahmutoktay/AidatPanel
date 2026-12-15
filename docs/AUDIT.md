@@ -95,7 +95,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   - OTP 404 mesajları da hesap varlığını ayırt ettiriyor.
 - **Neden önemli:** Telefon numarası taranarak kayıtlı kişilerin adları öğrenilebilir (KVKK).
 - **Öneri:** `name` alanını kaldırmak, IP bazlı ve başarılıları da sayan bir limit koymak. Mobil sözleşme değişir.
-- **Efor:** M · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** M · **Köklü:** evet · **Durum:** düzeltildi (5e1ae9d; `exists` hâlâ dönüyor, OTP 404 mesajları değişmedi)
 
 ### SEC-05 — Davet kodu kaba kuvvete açık, `/auth/join` telefon doğrulamasını atlıyor
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -106,7 +106,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   - Limit anahtarı saldırganın seçtiği e-postaya bağlı olduğu için her denemede kolayca aşılıyor.
 - **Neden önemli:** Davet kodu tahmin edilerek bir dairenin sakin hesabı ele geçirilebilir.
 - **Öneri:** `/auth/join`'i kaldırmak ya da Firebase telefon doğrulamasını zorunlu kılmak; kod entropisini artırmak; IP bazlı limit eklemek.
-- **Efor:** M · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** M · **Köklü:** evet · **Durum:** kısmen düzeltildi (5e1ae9d; IP limiti eklendi, kod entropisi ve /auth/join doğrulaması değişmedi)
 
 ### SEC-06 — Avatar ve talep ekleri kimlik doğrulamasız statik dosya
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -175,7 +175,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** PAID aidatın tamamı "toplanan" sayılıyor; PENDING/OVERDUE aidatlardaki kısmi ödemeler sayılmıyor. Saklanan OVERDUE yalnızca `DUE_AUTO_GENERATE_ENABLED=true` olduğunda güncelleniyor.
 - **Neden önemli:** PDF rapor, dashboard ve liste farklı sayılar gösterebilir.
 - **Öneri:** Tahsilatı `DuePayment` toplamından türetmek; durum türetmesini tek fonksiyonda toplamak.
-- **Efor:** M · **Köklü:** hayır · **Durum:** açık
+- **Efor:** M · **Köklü:** hayır · **Durum:** düzeltildi (6f6f440)
 
 ### ARC-07 — Play UGC: mobilde içerik bildirme (şikayet) ve sakin kısıtlama arayüzü yok
 - **Önem:** P1 · **Alan:** Mimari / Mağaza politikası
@@ -293,19 +293,19 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | SEC-10 | P2 | Admin giriş limiti panelin tek IP'sini görüyor; refresh limitsiz; admin API herkese açık | `backend/src/middlewares/adminRateLimitMiddleware.js`, `adminpanel/src/services/apiClient.js:82-100`, `backend/src/routes/adminRoutes.js:50` | XFF iletimi + e-posta+IP anahtarı; nginx'te admin yolunu panel IP'sine kısıtlama | M | evet (sunucu) | onaylandı (2026-12-11), uygulanmadı |
 | SEC-11 | P2 | Admin panel: CSRF token yok, çerezde `secure` yok, CSP gevşek, CDN'de SRI yok | `adminpanel/src/routes/authRoutes.js:21-31`, `adminpanel/src/app.js:30-43` | `secure` + CSRF double-submit + nonce/SRI | M | hayır | açık |
 | SEC-12 | P2 | `trust proxy: 1`; `apiLimiter` auth'tan önce çalıştığı için hep IP anahtarlı | `backend/index.js:39,63`, `rateLimitMiddleware.js:21-46` | nginx `real_ip` (Cloudflare), Node'u loopback'e bağlamak, kullanıcı limiti auth sonrası | M | evet (sunucu) | onaylandı (2026-12-11), uygulanmadı |
-| SEC-13 | P2 | WebSocket: iptal edilmiş oturum kontrolü yok, `maxPayload` varsayılan 100 MiB, token sorguda | `backend/src/realtime/wsGateway.js:18-62` | Oturum kontrolü, `maxPayload: 4096`, ping/pong | M | hayır | açık |
+| SEC-13 | P2 | WebSocket: iptal edilmiş oturum kontrolü yok, `maxPayload` varsayılan 100 MiB, token sorguda | `backend/src/realtime/wsGateway.js:18-62` | Oturum kontrolü, `maxPayload: 4096`, ping/pong | M | hayır | kısmen düzeltildi (3d1e09d; token hâlâ sorguda, mobil sözleşmesi değişmedi) |
 | SEC-14 | P2 | FCM token'ı başka kullanıcılarda tekilleştirilmiyor; ortak cihazda bildirim sızıntısı | `backend/src/services/fcmTokenService.js:10-26` | Kayıtta aynı token'ı diğer kullanıcılardan silmek | S | hayır | düzeltildi (a072718) |
 | SEC-15 | P2 | Şifre sıfırlama kodu 6 karakter ve kullanıcıya bağlı değil; `deliveredVia` hesap varlığını sızdırıyor | `backend/src/services/passwordResetService.js:23,310-335` | Kimlik + kod birlikte, deneme sayacı, 8+ karakter | M | evet (sözleşme) | onaylanmadı (2026-12-11) |
-| SEC-16 | P2 | Açılışta env doğrulaması yok; admin JWT `JWT_SECRET`'a geri düşüyor | `backend/index.js:110-137`, `backend/src/utils/adminTokens.js:10` | zod env şeması; üretimde fallback'i kaldırmak | S | evet (prod açılışı) | onaylandı (2026-12-11), uygulanmadı |
+| SEC-16 | P2 | Açılışta env doğrulaması yok; admin JWT `JWT_SECRET`'a geri düşüyor | `backend/index.js:110-137`, `backend/src/utils/adminTokens.js:10` | zod env şeması; üretimde fallback'i kaldırmak | S | evet (prod açılışı) | düzeltildi (ab9c6e3; üretimde ADMIN_JWT_SECRET zorunlu, VPS .env hazırlanmalı) |
 | SEC-17 | P2 | Tesseract/pdftoppm `execFile` zaman aşımsız; regex girdisine üst sınır yok | `backend/src/utils/runTesseract.js:30-37`, `backend/src/services/ocrService.js:46` | `timeout` + `maxBuffer` + metin uzunluk sınırı | S | hayır | düzeltildi (b55ec02) |
-| SEC-18 | P2 | Admin yedeği: `pg_dump` parolası argv'de, dump şifresiz, saklama süresi yok | `backend/src/services/admin/adminBackupService.js:19-100` | `PGPASSWORD` env, 0600, şifreleme, rotasyon | M | hayır | açık |
-| SEC-19 | P2 | Avatar/talep eki MIME'a güveniyor; GIF ham yazılıyor | `backend/src/services/me/profilePictureService.js:21-62`, `backend/src/routes/ticketRoutes.js:6-16` | Magic-byte kontrolü; GIF'i de sharp ile yeniden kodlamak | S | hayır | açık |
+| SEC-18 | P2 | Admin yedeği: `pg_dump` parolası argv'de, dump şifresiz, saklama süresi yok | `backend/src/services/admin/adminBackupService.js:19-100` | `PGPASSWORD` env, 0600, şifreleme, rotasyon | M | hayır | kısmen düzeltildi (a29133a; parola argv dışı, 0600, isteğe bağlı saklama süresi; dump şifrelemesi yok) |
+| SEC-19 | P2 | Avatar/talep eki MIME'a güveniyor; GIF ham yazılıyor | `backend/src/services/me/profilePictureService.js:21-62`, `backend/src/routes/ticketRoutes.js:6-16` | Magic-byte kontrolü; GIF'i de sharp ile yeniden kodlamak | S | hayır | düzeltildi (4496267) |
 | SEC-20 | P2 | Seed admin betiğinde sabit varsayılan SUPER_ADMIN parolası | `backend/scripts/seed-admin.js:12-13` | Parola verilmezse hata ile çıkmak | S | hayır | düzeltildi (647d3a7) |
-| SEC-21 | P2 | Limitler `NODE_ENV!=='production'` ise gevşiyor; `AIDATPANEL_E2E=1` limiti kapatıyor | `backend/src/middlewares/rateLimitMiddleware.js:14-26` | Prod'da E2E bayrağı açıksa açılışta uyarı/ret | S | hayır | açık |
+| SEC-21 | P2 | Limitler `NODE_ENV!=='production'` ise gevşiyor; `AIDATPANEL_E2E=1` limiti kapatıyor | `backend/src/middlewares/rateLimitMiddleware.js:14-26` | Prod'da E2E bayrağı açıksa açılışta uyarı/ret | S | hayır | düzeltildi (1caf009) |
 | SEC-22 | P2 | Log hijyeni: SMS gövdesi (sıfırlama kodu), e-posta alıcısı, `DEKONT_DEBUG` varsayılan açık | `backend/src/services/sms/sendSms.js:38`, `backend/src/services/email/resendEmail.js:37`, `backend/src/utils/dekontDebug.js:7` | Gövdeyi loglamamak, redact yolları, debug varsayılanını kapatmak | S | hayır | düzeltildi (e1a2b02, 068758e) |
 | SEC-23 | P2 | Mükerrer dekont 409 yanıtı başka sakinin dekontunu döndürüyor; dosya GET'i kayıt siliyor | `backend/src/services/dekontService.js:182-203,551-583` | Ayrıntıyı yalnızca kendi kaydına dönmek | S | hayır | düzeltildi (8063ea9, ekleme: yeniden yüklemede yalnız yönetilebilir ve ödemesiz kayıt temizlenir) |
 | SEC-24 | P3 | Sertifika sabitleme varsayılan kapalı, yedek pin yer tutucu; eski dokümanlar "tamam" diyordu | `mobile/lib/core/network/certificate_pinning.dart:10-25` | Bilinçli kapalı olduğunu belgelemek ya da SPKI pin + gerçek yedekle açmak | S | hayır | açık |
-| SEC-25 | P3 | Admin hata yanıtları Prisma meta bilgisini sızdırıyor; P2002 → 400 | `backend/src/middlewares/errorHandler.js:48-81` | `error` alanını yalnızca geliştirmede döndürmek | S | hayır | açık |
+| SEC-25 | P3 | Admin hata yanıtları Prisma meta bilgisini sızdırıyor; P2002 → 400 | `backend/src/middlewares/errorHandler.js:48-81` | `error` alanını yalnızca geliştirmede döndürmek | S | hayır | düzeltildi (c969f3a; P2002 durum kodu 400 olarak bırakıldı, ARC-10 ile birlikte) |
 
 ### Mimari ve para
 
@@ -314,19 +314,19 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | ARC-08 | P2 | Kısıtlama spec boşlukları: gerekçe opsiyonel, sakine bildirim yok, EXPIRED audit kaydı job'a bağlı, jenerik 403 | `backend/src/services/ticketModerationService.js`, `backend/src/validators/moderationSchemas.js:17-21`, `backend/src/jobs/ticketRestrictionExpiryJob.js:9-13` | `note` zorunlu, bildirim, 403 + `{reason, expiresAt}` | M | evet | onaylandı (2026-12-11), uygulanmadı |
 | ARC-09 | P2 | Şikayet akışının çözümleme adımı yok; NULL `ticketUpdateId` unique'i işlemiyor | `ticketModerationService.js:76-142`, `schema.prisma:426-438` | Rapor durumu + admin aksiyonları | L | evet | onay bekliyor |
 | ARC-10 | P2 | Dekont `@@unique([buildingId, referenceNumber])` P2002 → EXTRACT_FAILED + ham Prisma mesajı | `backend/src/services/dekontVerificationService.js:117-197`, `schema.prisma:567` | Kısmi unique indeks; P2002'yi `duplicate_reference`'a çevirmek | M | evet | onay bekliyor |
-| ARC-11 | P2 | Parser güvenilirliği: `parseTrAmount("1.000")=1`, `rawtext_scan` IBAN'ı her yerde arıyor, ilk eşleşen profil kazanıyor, sabit güven skoru | `backend/src/utils/parseTrAmount.js:25-30`, `backend/src/utils/iban.js:84-89`, `bankReceiptProfiles.js:344-369`, `ocrService.js:93-117` | Binlik desen tanıma; alıcı etiketi yakınında eşleşme | M | hayır | açık |
+| ARC-11 | P2 | Parser güvenilirliği: `parseTrAmount("1.000")=1`, `rawtext_scan` IBAN'ı her yerde arıyor, ilk eşleşen profil kazanıyor, sabit güven skoru | `backend/src/utils/parseTrAmount.js:25-30`, `backend/src/utils/iban.js:84-89`, `bankReceiptProfiles.js:344-369`, `ocrService.js:93-117` | Binlik desen tanıma; alıcı etiketi yakınında eşleşme | M | hayır | kısmen düzeltildi (a986365; yalnız parseTrAmount binlik noktası) |
 | ARC-12 | P2 | Banka regex'leri 378 satırlık tek `constants/` dosyasında; profil başına modül yok | `backend/src/constants/bankReceiptProfiles.js` | `src/services/dekontParsing/profiles/<banka>.js` + golden fixture'lar | M | hayır | açık |
 | ARC-13 | P2 | Yeniden hesaplama N+1 ve transaction'sız; çok aylı gider yarıda kalabilir | `backend/src/services/dueExpenseRecalcService.js:179-300`, `expenseService.js:345-379` | Batch fonksiyonu + tek transaction | M | hayır | açık |
 | ARC-14 | P2 | Para hesapları JS `Number` ile; tek para yardımcısı yok | `dueExpenseRecalcService.js:11-44`, `duePaymentTotals.js`, `reportAggregation.js` | `utils/money.js` (kuruş integer) | L | evet | onaylandı (2026-12-11), uygulanmadı |
-| ARC-15 | P2 | Dekont kuyruğu bellekte; restart'ta RECEIVED/EXTRACTING durumundaki işler takılıyor | `backend/src/services/dekontPipelineQueue.js`, `backend/index.js:110-137` | Açılışta takılı kayıtları yeniden kuyruğa almak | S | hayır | açık |
+| ARC-15 | P2 | Dekont kuyruğu bellekte; restart'ta RECEIVED/EXTRACTING durumundaki işler takılıyor | `backend/src/services/dekontPipelineQueue.js`, `backend/index.js:110-137` | Açılışta takılı kayıtları yeniden kuyruğa almak | S | hayır | düzeltildi (f09538f; yalnız dekont hattı, gider OCR durumsuz) |
 | ARC-16 | P2 | Graceful shutdown: yalnızca SIGTERM dinleniyor (PM2 SIGINT gönderir); job'lar ve WS kapatılmıyor | `backend/index.js:160-171` | SIGINT+SIGTERM, job stop, zaman aşımı | S | hayır | düzeltildi (eace7df, 21b7465; PM2 varsayılan kill_timeout 1,6 sn, `--kill-timeout 10000` önerilir) |
 | ARC-17 | P2 | `getDueTransactionsService` tüm kayıtları çekiyor; cursor kullanılmıyor | `backend/src/services/dueService.js:305-386` | `occurredAt` cursor ile sayfalama | M | hayır | açık |
-| ARC-18 | P2 | Dashboard controller'da Prisma kullanımı; ay `new Date()` ile sunucu saatinden | `backend/src/controllers/dashboardController.js:25-27,147-149` | `getIstanbulYearMonth()` + servise taşımak | S | hayır | açık |
+| ARC-18 | P2 | Dashboard controller'da Prisma kullanımı; ay `new Date()` ile sunucu saatinden | `backend/src/controllers/dashboardController.js:25-27,147-149` | `getIstanbulYearMonth()` + servise taşımak | S | hayır | düzeltildi (3d8a52d) |
 | ARC-19 | P2 | 500+ satırlık dosyalar; `dueExpenseRecalcService` ↔ `siteExpenseAllocationService` döngüsel import | `otpService.js` (919), `auth_onboarding_screen.dart` (1837) vb. | Modüllere bölmek | L | hayır | açık |
 | ARC-20 | P2 | Bina ve site gideri mantığı kopya; breakdown başlıkları API'de Türkçe sabit metin | `dueExpenseRecalcService.js:318-479`, `:143,150,331,419,634` | Tek fonksiyon; `kind` + slang | M | evet (sözleşme) | onay bekliyor |
 | ARC-21 | P2 | Para JSON sözleşmesi string/number karışık; mobil `toStringAsFixed(0)` kuruşu atıyor; `serializeDueForApi` maskelemesi | `backend/src/utils/duePaymentTotals.js:20-25`, `mobile/lib/features/dues/presentation/utils/dues_ui_helpers.dart:190,204`, `dueStatus.js:73-81` | Tek biçim; mobilde ortak formatter | M | evet (sözleşme) | onaylandı (2026-12-11), uygulanmadı |
 | ARC-22 | P2 | Bina silinince dekont/makbuz/ek dosyaları diskte kalıyor (KVKK) | `backend/src/services/buildingService.js:275-393` | Commit sonrası dosya temizliği; soft-delete | M | evet | onaylandı (2026-12-11), uygulanmadı |
-| ARC-23 | P3 | Para zod şemalarında üst sınır ve 2 ondalık kuralı yok | `backend/src/validators/*Schemas.js` | Ortak `moneySchema` | S | hayır | açık |
+| ARC-23 | P3 | Para zod şemalarında üst sınır ve 2 ondalık kuralı yok | `backend/src/validators/*Schemas.js` | Ortak `moneySchema` | S | hayır | düzeltildi (6d5cc91; dekont `amount` alanı kendi dönüşümüyle kaldı) |
 | ARC-24 | P3 | Hata yanıt zarfı tutarsız (`errors`/`error`/`data`), makine okunur `code` yok | `backend/src/middlewares/errorHandler.js` | Tek zarf + `code` | M | evet | onay bekliyor |
 | ARC-25 | P3 | Şemada `targetYear @default(2026)` | `backend/prisma/schema.prisma:209,310` | Varsayılanı kaldırmak | S | evet | onay bekliyor |
 | ARC-26 | P1 | OCR hattı yöneticinin red/onay kararını koşulsuz eziyordu; reddedilen dekont MATCHED olup otomatik ödenebiliyordu (doğrulama sırasında bulundu) | `backend/src/services/dekontVerificationService.js` | Hattaki durum yazımlarını koşullu `updateMany` yapmak | S | hayır | düzeltildi (4b60ab4) |
@@ -355,7 +355,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 |---|---|---|---|---|---|---|---|
 | TST-05 | P2 | Talep kısıtlaması ve süre dolum job'u testsiz | `ticketModerationService.js`, `ticketRestrictionExpiryJob.js` | Fake timers ile testler | M | hayır | açık |
 | TST-06 | P2 | Rate limit'in route'lara bağlandığını doğrulayan test yok | `authRoutes.js`, `rateLimitMiddleware.js` | 429 testleri | M | hayır | açık |
-| TST-07 | P2 | `fileValidationService` testsiz; yol sürümünde ilk chunk 5 bayttan kısaysa PDF imza kontrolü atlanıyor | `backend/src/services/fileValidationService.js:71-146` | Parametrik testler + imza kontrolünü düzeltmek | S | hayır | açık |
+| TST-07 | P2 | `fileValidationService` testsiz; yol sürümünde ilk chunk 5 bayttan kısaysa PDF imza kontrolü atlanıyor | `backend/src/services/fileValidationService.js:71-146` | Parametrik testler + imza kontrolünü düzeltmek | S | hayır | düzeltildi (a1109d5) |
 | TST-08 | P2 | Gider bölme/yuvarlama sınır durumları ve `siteExpenseAllocationService` testsiz | `__tests__/dueExpenseRecalcService.test.js` | Toplamı koruma testleri (ARC-05 ile) | S | hayır | açık |
 | TST-09 | P2 | `dekontBusinessRules`/`Verification` testsiz (tolerans, IBAN, mükerrer referans) | `dekontBusinessRulesService.js`, `dekontVerificationService.js` | Senaryo testleri | M | hayır | açık |
 | TST-10 | P2 | Mobil auth (AuthNotifier, token yenileme, JwtUtils, PhoneUtils) testsiz | `mobile/lib/features/auth/`, `mobile/lib/core/network/` | Saf birim testleri | M | hayır | açık |
