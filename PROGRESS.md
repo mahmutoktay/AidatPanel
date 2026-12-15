@@ -6,7 +6,7 @@
 
 ## Şu an
 
-`/iyilestir` ile ikinci tur yapıldı: kullanıcı talimatı "sakin girişi dokümanlarda e-posta/şifre olarak yazılmayacak" (DOC-01 bu yönde düzeltilmez). Backend 295/295, mobil 34/34 test geçiyor, `flutter analyze` 0 hata. Birinci tur (SEC-18/ARC-11/SEC-05/SEC-13 dahil 14 bulgu) verifier'dan geçti; ikinci tur (aşağıdaki "2. tur") verifier'dan geçti: 23 bulgudan 17 kabul, 5 kısmi, SEC-11 reddedildi (8 admin formunda CSRF alanı `action` içine düşmüştü) ve düzeltildi (0413df3, `adminpanel/tests/csrf-forms.test.js`); NEW-2..5 küçük kalıntılar da kapandı (1c7c7a8). Karar kaydı: DECISIONS #6. Dal merge ve deploy bekliyor. **Deploy öncesi "Senin yapman gerekenler" ilk üç maddesi şart** (aksi hâlde API açılmaz).
+`/iyilestir` ile üç tur yapıldı (üçüncü: ARC-22, SEC-07, SEC-06, verifier kabul): kullanıcı talimatı "sakin girişi dokümanlarda e-posta/şifre olarak yazılmayacak" (DOC-01 bu yönde düzeltilmez). Backend 315/315, mobil 36/36 test geçiyor, `flutter analyze` 0 hata. Birinci tur (SEC-18/ARC-11/SEC-05/SEC-13 dahil 14 bulgu) verifier'dan geçti; ikinci tur (aşağıdaki "2. tur") verifier'dan geçti: 23 bulgudan 17 kabul, 5 kısmi, SEC-11 reddedildi (8 admin formunda CSRF alanı `action` içine düşmüştü) ve düzeltildi (0413df3, `adminpanel/tests/csrf-forms.test.js`); NEW-2..5 küçük kalıntılar da kapandı (1c7c7a8). Karar kaydı: DECISIONS #6. Dal merge ve deploy bekliyor. **Deploy öncesi "Senin yapman gerekenler" ilk üç maddesi şart** (aksi hâlde API açılmaz).
 
 ## 2. tur (verifier'a verilen aralık 53958e4..HEAD)
 
