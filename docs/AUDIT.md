@@ -114,7 +114,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `/uploads/avatars` ve `/uploads/tickets` dizinleri `express.static` ile sunuluyor; dosya adı tahmin edilebilir (`ticket-<id>-<ms>.jpg`).
 - **Neden önemli:** Ev içi fotoğraflar ve profil fotoğrafları URL'yi bilen herkese açık.
 - **Öneri:** Statik yolları kaldırıp sahiplik kontrollü uçlar açmak; mobilin dosyaları Authorization başlığıyla indirmesi.
-- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** çözüldü (6b0852d; LEGACY_PUBLIC_UPLOADS geçiş anahtarı, cihazda görsel kontrol gerekir)
 
 ### SEC-07 — Hesap silme, `hesap-silme.html` ve KVKK beyanını karşılamıyor
 - **Önem:** P1 · **Alan:** Güvenlik
