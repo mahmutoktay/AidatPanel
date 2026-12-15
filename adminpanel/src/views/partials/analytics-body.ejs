@@ -38,8 +38,8 @@
     <div class="flex gap-2 items-center">
       <% if (!n.isRead) { %><span class="badge badge--primary">Yeni</span><% } %>
       <% if (!n.isRead) { %>
-      <form method="post" action="/notifications/<%= n.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/read" style="margin:0">
+      <form method="post" action="/notifications/<%= n.id %>/read" style="margin:0">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <button type="submit" class="btn btn--ghost btn--sm">Okundu</button>
       </form>
       <% } %>

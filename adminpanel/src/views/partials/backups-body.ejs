@@ -36,8 +36,8 @@
         <td class="text-secondary"><%= new Date(b.createdAt).toLocaleString('tr-TR') %></td>
         <td>
           <% if (b.status === 'COMPLETED') { %>
-          <form method="post" action="/backups/<%= b.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/download-token" style="display:inline">
+          <form method="post" action="/backups/<%= b.id %>/download-token" style="display:inline">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <button type="submit" class="btn btn--secondary btn--sm"><%- include('icon', { name: 'download' }) %> İndir</button>
           </form>
           <% } %>
@@ -54,8 +54,7 @@
     <div class="data-card__header"><h3 class="data-card__title truncate"><%= b.filename %></h3><span class="badge badge--<%= b.status === 'COMPLETED' ? 'success' : b.status === 'FAILED' ? 'danger' : 'warning' %>"><%= backupStatusTr[b.status] || b.status %></span></div>
     <p class="data-card__meta"><%= b.sizeBytes ? (Number(b.sizeBytes) / 1024 / 1024).toFixed(2) + ' MB' : '—' %> · <%= new Date(b.createdAt).toLocaleString('tr-TR') %></p>
     <% if (b.status === 'COMPLETED') { %>
-    <form method="post" action="/backups/<%= b.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/download-token" class="mt-4"><button type="submit" class="btn btn--secondary btn--sm">İndir</button></form>
+    <form method="post" action="/backups/<%= b.id %>/download-token" class="mt-4"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn--secondary btn--sm">İndir</button></form>
     <% } %>
   </div>
   <% }) %>

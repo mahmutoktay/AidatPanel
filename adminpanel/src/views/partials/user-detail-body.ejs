@@ -89,8 +89,8 @@
 
   <% if (user.role === 'MANAGER') { %>
   <div class="mt-4" x-show="showGrant" x-cloak>
-    <form method="post" action="/users/<%= user.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/grant" class="form-grid form-grid--2">
+    <form method="post" action="/users/<%= user.id %>/grant" class="form-grid form-grid--2">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="form-group"><label>Süre (gün)</label><input class="form-control" type="number" name="durationDays" value="30" min="1"></div>
       <div class="form-group"><label>Plan</label><select class="form-control" name="plan"><option value="monthly">Aylık</option><option value="annual">Yıllık</option></select></div>
       <div class="form-group" style="grid-column:1/-1"><label>Gerekçe</label><input class="form-control" name="reason" required minlength="3"></div>
@@ -100,8 +100,8 @@
   <% } %>
 
   <div class="mt-4" x-show="showPromo" x-cloak>
-    <form method="post" action="/users/<%= user.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/promo" class="form-grid form-grid--2">
+    <form method="post" action="/users/<%= user.id %>/promo" class="form-grid form-grid--2">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <input type="hidden" name="userId" value="<%= user.id %>">
       <div class="form-group">
         <label>Promo türü</label>
@@ -128,8 +128,8 @@
       <p class="card__subtitle">Destek ekibi işlemleri</p>
     </div>
   </div>
-  <form method="post" action="/users/<%= user.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/reset-password">
+  <form method="post" action="/users/<%= user.id %>/reset-password">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <button type="submit" class="btn btn--secondary">Şifre Sıfırlama E-postası Gönder</button>
   </form>
 </div>
@@ -143,8 +143,8 @@
       <p class="card__subtitle">Bu işlem geri alınamaz. Audit log'a kaydedilir.</p>
     </div>
   </div>
-  <form method="post" action="/users/<%= user.id %>
-<input type="hidden" name="_csrf" value="<%= csrfToken %>">/close-account" class="form-grid form-grid--2">
+  <form method="post" action="/users/<%= user.id %>/close-account" class="form-grid form-grid--2">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div class="form-group">
       <label for="reason">Gerekçe</label>
       <input class="form-control" id="reason" name="reason" required minlength="5" placeholder="Kapatma gerekçesini yazın">
