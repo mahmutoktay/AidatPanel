@@ -25,6 +25,13 @@ function logUnhandledError(err, req) {
   });
 }
 
+/**
+ * Teknik hata ayrıntısı (Prisma meta, JWT mesajı) yalnızca geliştirmede döner [SEC-25].
+ */
+function devErrorDetail(detail) {
+  return process.env.NODE_ENV === "production" ? {} : { error: detail };
+}
+
 export const errorHandler = (err, req, res, next) => {
   // Console.error kaldırıldı - Node.js crash'i önlendi
 
@@ -49,7 +56,7 @@ export const errorHandler = (err, req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "Bu kayıt zaten mevcut",
-        error: `Unique constraint failed on: ${err.meta?.target}`,
+        ...devErrorDetail(`Unique constraint failed on: ${err.meta?.target}`),
       });
     }
 
@@ -58,7 +65,7 @@ export const errorHandler = (err, req, res, next) => {
       return res.status(400).json({
         success: false,
         message: "İlişkili kayıt bulunamadı",
-        error: "Foreign key constraint failed",
+        ...devErrorDetail("Foreign key constraint failed"),
       });
     }
 
@@ -67,7 +74,7 @@ export const errorHandler = (err, req, res, next) => {
       return res.status(409).json({
         success: false,
         message: "Bu kayıt bağlı veriler nedeniyle silinemez. Önce ilişkili kayıtları kaldırın.",
-        error: "Relation constraint violation",
+        ...devErrorDetail("Relation constraint violation"),
       });
     }
 
@@ -76,7 +83,7 @@ export const errorHandler = (err, req, res, next) => {
       return res.status(404).json({
         success: false,
         message: "Kayıt bulunamadı",
-        error: err.meta?.cause || "Record not found",
+        ...devErrorDetail(err.meta?.cause || "Record not found"),
       });
     }
   }
@@ -86,7 +93,7 @@ export const errorHandler = (err, req, res, next) => {
     return res.status(401).json({
       success: false,
       message: "Geçersiz token",
-      error: err.message,
+      ...devErrorDetail(err.message),
     });
   }
 
@@ -94,7 +101,7 @@ export const errorHandler = (err, req, res, next) => {
     return res.status(401).json({
       success: false,
       message: "Token süresi dolmuş",
-      error: err.message,
+      ...devErrorDetail(err.message),
     });
   }
 
@@ -136,7 +143,7 @@ export const errorHandler = (err, req, res, next) => {
     return res.status(429).json({
       success: false,
       message: "Çok fazla istek gönderdiniz",
-      error: "Rate limit exceeded",
+      ...devErrorDetail("Rate limit exceeded"),
     });
   }
 
