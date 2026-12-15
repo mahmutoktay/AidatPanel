@@ -402,6 +402,7 @@ class _MonthTitleBar extends StatelessWidget {
         if (showArrows)
           _NavIconButton(
             icon: Icons.chevron_left,
+            tooltip: context.t.common.previousMonth,
             onPressed: canGoPrevious ? onPrevious : null,
           )
         else
@@ -433,6 +434,7 @@ class _MonthTitleBar extends StatelessWidget {
         if (showArrows)
           _NavIconButton(
             icon: Icons.chevron_right,
+            tooltip: context.t.common.nextMonth,
             onPressed: canGoNext ? onNext : null,
           )
         else
@@ -444,9 +446,14 @@ class _MonthTitleBar extends StatelessWidget {
 
 class _NavIconButton extends StatelessWidget {
   final IconData icon;
+  final String tooltip;
   final VoidCallback? onPressed;
 
-  const _NavIconButton({required this.icon, this.onPressed});
+  const _NavIconButton({
+    required this.icon,
+    required this.tooltip,
+    this.onPressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -454,6 +461,7 @@ class _NavIconButton extends StatelessWidget {
       width: AppSizes.minTouchTarget,
       height: AppSizes.minTouchTarget,
       child: IconButton(
+        tooltip: tooltip,
         onPressed: onPressed,
         icon: Icon(icon, color: AppColors.textPrimary),
       ),

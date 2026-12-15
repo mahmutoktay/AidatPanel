@@ -60,6 +60,8 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get edit => 'Düzenle';
 	@override String get close => 'Kapat';
 	@override String get showPassword => 'Şifreyi göster';
+	@override String get previousMonth => 'Önceki ay';
+	@override String get nextMonth => 'Sonraki ay';
 	@override String get hidePassword => 'Şifreyi gizle';
 	@override String get download => 'İndir';
 	@override String get refresh => 'Yenile';
@@ -913,7 +915,7 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get copyright => '© Vefa Yazılım';
 	@override String get createAccount => 'Yeni Hesap Oluştur';
 	@override String get name => 'Ad Soyad';
-	@override String get nameHint => 'Örn: Furkan Kaya';
+	@override String get nameHint => 'Örn: Ayşe Yılmaz';
 	@override String get phoneOptional => 'Telefon (Opsiyonel)';
 	@override String get phoneHintOptional => '5XX XXX XXXX';
 	@override String get minLength => 'En az 6 karakter';
@@ -1052,7 +1054,7 @@ class _Translations$features$tickets$tr implements Translations$features$tickets
 	@override String get restrictionTicketRequired => 'Lütfen gerekçe için bir talep seçin';
 	@override String get restrictionNoTickets => 'Bu sakin için seçilebilecek talep bulunamadı.';
 	@override String get restrictionNoteLabel => 'Gerekçe (sakine gösterilir)';
-	@override String get restrictionNoteHint => 'İsterseniz kısa bir not ekleyin';
+	@override String get restrictionNoteHint => 'Gerekçeyi kısaca yazın (en az 3 karakter)';
 	@override String get restrictionReasonTooShort => 'Gerekçe en az 3 karakter olmalıdır';
 	@override String get restrictionApplyAction => 'Kısıtla';
 	@override String get restrictionManageAction => 'Kısıtlama';
@@ -2133,6 +2135,8 @@ extension on TranslationsTr {
 			'common.edit' => 'Düzenle',
 			'common.close' => 'Kapat',
 			'common.showPassword' => 'Şifreyi göster',
+			'common.previousMonth' => 'Önceki ay',
+			'common.nextMonth' => 'Sonraki ay',
 			'common.hidePassword' => 'Şifreyi gizle',
 			'common.download' => 'İndir',
 			'common.refresh' => 'Yenile',
@@ -2634,10 +2638,10 @@ extension on TranslationsTr {
 			'common.errorKeys.profilePictureUploadFailed' => 'Profil fotoğrafı yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.profilePictureDeleteFailed' => 'Profil fotoğrafı silinemedi. Tekrar deneyin.',
 			'common.errorKeys.notificationCountFetchFailed' => 'Bildirim sayısı alınamadı. Tekrar deneyin.',
-			'common.errorKeys.notificationsFetchFailed' => 'Bildirimler alınamadı. Tekrar deneyin.',
-			'common.errorKeys.announcementCountFetchFailed' => 'Duyuru sayısı alınamadı. Tekrar deneyin.',
 			_ => null,
 		} ?? switch (path) {
+			'common.errorKeys.notificationsFetchFailed' => 'Bildirimler alınamadı. Tekrar deneyin.',
+			'common.errorKeys.announcementCountFetchFailed' => 'Duyuru sayısı alınamadı. Tekrar deneyin.',
 			'common.errorKeys.notificationMarkReadFailed' => 'Bildirim okunamadı. Tekrar deneyin.',
 			'common.errorKeys.notificationsMarkAllReadFailed' => 'Bildirimler okunamadı. Tekrar deneyin.',
 			'common.errorKeys.announcementSendFailed' => 'Duyuru gönderilemedi. Tekrar deneyin.',
@@ -2896,7 +2900,7 @@ extension on TranslationsTr {
 			'features.auth.copyright' => '© Vefa Yazılım',
 			'features.auth.createAccount' => 'Yeni Hesap Oluştur',
 			'features.auth.name' => 'Ad Soyad',
-			'features.auth.nameHint' => 'Örn: Furkan Kaya',
+			'features.auth.nameHint' => 'Örn: Ayşe Yılmaz',
 			'features.auth.phoneOptional' => 'Telefon (Opsiyonel)',
 			'features.auth.phoneHintOptional' => '5XX XXX XXXX',
 			'features.auth.minLength' => 'En az 6 karakter',
@@ -3137,7 +3141,7 @@ extension on TranslationsTr {
 			'features.tickets.restrictionTicketRequired' => 'Lütfen gerekçe için bir talep seçin',
 			'features.tickets.restrictionNoTickets' => 'Bu sakin için seçilebilecek talep bulunamadı.',
 			'features.tickets.restrictionNoteLabel' => 'Gerekçe (sakine gösterilir)',
-			'features.tickets.restrictionNoteHint' => 'İsterseniz kısa bir not ekleyin',
+			'features.tickets.restrictionNoteHint' => 'Gerekçeyi kısaca yazın (en az 3 karakter)',
 			'features.tickets.restrictionReasonTooShort' => 'Gerekçe en az 3 karakter olmalıdır',
 			'features.tickets.restrictionApplyAction' => 'Kısıtla',
 			'features.tickets.restrictionManageAction' => 'Kısıtlama',
@@ -3148,10 +3152,10 @@ extension on TranslationsTr {
 			'features.tickets.restrictionQuotedTicket' => 'Alıntılanan talep',
 			'features.tickets.restrictionManagerNote' => 'Yönetici notu',
 			'features.tickets.restrictionEndsAt' => 'Bitiş: {expiresAt}',
-			'features.tickets.restrictionBannerIntro' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.',
-			'features.tickets.restrictionBannerBody' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.restrictionBannerIntro' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.',
+			'features.tickets.restrictionBannerBody' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.',
 			'features.dekont.makePaymentTitle' => 'Ödeme Yap',
 			'features.dekont.payDebtTitle' => 'Borcu Öde',
 			'features.dekont.paymentMethodTitle' => 'Ödeme Yöntemi',
@@ -3662,10 +3666,10 @@ extension on TranslationsTr {
 			'features.dashboard.collectedDues' => 'Toplanan Aidat',
 			'features.dashboard.totalExpense' => 'Toplam Gider',
 			'features.dashboard.ticketStatusTitle' => 'Talep Durumu',
-			'features.dashboard.ticketOpen' => 'Açık',
-			'features.dashboard.ticketInProgress' => 'Onaylandı',
 			_ => null,
 		} ?? switch (path) {
+			'features.dashboard.ticketOpen' => 'Açık',
+			'features.dashboard.ticketInProgress' => 'Onaylandı',
 			'features.dashboard.ticketResolved' => 'Yapıldı',
 			'features.dashboard.overdueApartments' => 'Ödemesi Geciken Daireler',
 			'features.dashboard.apartmentCountBadge' => '{count} daire',

@@ -82,6 +82,12 @@ class Translations$common$en {
 	/// en: 'Show password'
 	String get showPassword => 'Show password';
 
+	/// en: 'Previous month'
+	String get previousMonth => 'Previous month';
+
+	/// en: 'Next month'
+	String get nextMonth => 'Next month';
+
 	/// en: 'Hide password'
 	String get hidePassword => 'Hide password';
 
@@ -2384,8 +2390,8 @@ class Translations$features$auth$en {
 	/// en: 'Full Name'
 	String get name => 'Full Name';
 
-	/// en: 'Ex: Furkan Kaya'
-	String get nameHint => 'Ex: Furkan Kaya';
+	/// en: 'Ex: Jane Doe'
+	String get nameHint => 'Ex: Jane Doe';
 
 	/// en: 'Phone (Optional)'
 	String get phoneOptional => 'Phone (Optional)';
@@ -2764,8 +2770,8 @@ class Translations$features$tickets$en {
 	/// en: 'Reason (shown to the resident)'
 	String get restrictionNoteLabel => 'Reason (shown to the resident)';
 
-	/// en: 'Add a short note if needed'
-	String get restrictionNoteHint => 'Add a short note if needed';
+	/// en: 'Write the reason briefly (at least 3 characters)'
+	String get restrictionNoteHint => 'Write the reason briefly (at least 3 characters)';
 
 	/// en: 'Reason must be at least 3 characters'
 	String get restrictionReasonTooShort => 'Reason must be at least 3 characters';
@@ -5581,6 +5587,8 @@ extension on Translations {
 			'common.edit' => 'Edit',
 			'common.close' => 'Close',
 			'common.showPassword' => 'Show password',
+			'common.previousMonth' => 'Previous month',
+			'common.nextMonth' => 'Next month',
 			'common.hidePassword' => 'Hide password',
 			'common.download' => 'Download',
 			'common.refresh' => 'Refresh',
@@ -6082,10 +6090,10 @@ extension on Translations {
 			'common.errorKeys.profilePictureUploadFailed' => 'Could not upload the profile photo. Try again.',
 			'common.errorKeys.profilePictureDeleteFailed' => 'Could not remove the profile photo. Try again.',
 			'common.errorKeys.notificationCountFetchFailed' => 'Could not load the notification count. Try again.',
-			'common.errorKeys.notificationsFetchFailed' => 'Could not load notifications. Try again.',
-			'common.errorKeys.announcementCountFetchFailed' => 'Could not load the announcement count. Try again.',
 			_ => null,
 		} ?? switch (path) {
+			'common.errorKeys.notificationsFetchFailed' => 'Could not load notifications. Try again.',
+			'common.errorKeys.announcementCountFetchFailed' => 'Could not load the announcement count. Try again.',
 			'common.errorKeys.notificationMarkReadFailed' => 'Could not mark the notification as read. Try again.',
 			'common.errorKeys.notificationsMarkAllReadFailed' => 'Could not mark notifications as read. Try again.',
 			'common.errorKeys.announcementSendFailed' => 'Could not send the announcement. Try again.',
@@ -6344,7 +6352,7 @@ extension on Translations {
 			'features.auth.copyright' => '© Vefa Yazılım',
 			'features.auth.createAccount' => 'Create New Account',
 			'features.auth.name' => 'Full Name',
-			'features.auth.nameHint' => 'Ex: Furkan Kaya',
+			'features.auth.nameHint' => 'Ex: Jane Doe',
 			'features.auth.phoneOptional' => 'Phone (Optional)',
 			'features.auth.phoneHintOptional' => '5XX XXX XXXX',
 			'features.auth.minLength' => 'At least 6 characters',
@@ -6585,7 +6593,7 @@ extension on Translations {
 			'features.tickets.restrictionTicketRequired' => 'Please select a request for the reason',
 			'features.tickets.restrictionNoTickets' => 'No requests found for this resident.',
 			'features.tickets.restrictionNoteLabel' => 'Reason (shown to the resident)',
-			'features.tickets.restrictionNoteHint' => 'Add a short note if needed',
+			'features.tickets.restrictionNoteHint' => 'Write the reason briefly (at least 3 characters)',
 			'features.tickets.restrictionReasonTooShort' => 'Reason must be at least 3 characters',
 			'features.tickets.restrictionApplyAction' => 'Restrict',
 			'features.tickets.restrictionManageAction' => 'Restriction',
@@ -6596,10 +6604,10 @@ extension on Translations {
 			'features.tickets.restrictionQuotedTicket' => 'Quoted request',
 			'features.tickets.restrictionManagerNote' => 'Manager note',
 			'features.tickets.restrictionEndsAt' => 'Ends: {expiresAt}',
-			'features.tickets.restrictionBannerIntro' => 'Your ability to submit new requests is temporarily restricted.',
-			'features.tickets.restrictionBannerBody' => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.restrictionBannerIntro' => 'Your ability to submit new requests is temporarily restricted.',
+			'features.tickets.restrictionBannerBody' => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.',
 			'features.dekont.makePaymentTitle' => 'Make Payment',
 			'features.dekont.payDebtTitle' => 'Pay debt',
 			'features.dekont.paymentMethodTitle' => 'Payment method',
@@ -7110,10 +7118,10 @@ extension on Translations {
 			'features.dashboard.collectedDues' => 'Collected Dues',
 			'features.dashboard.totalExpense' => 'Total Expenses',
 			'features.dashboard.ticketStatusTitle' => 'Request Status',
-			'features.dashboard.ticketOpen' => 'Open',
-			'features.dashboard.ticketInProgress' => 'Approved',
 			_ => null,
 		} ?? switch (path) {
+			'features.dashboard.ticketOpen' => 'Open',
+			'features.dashboard.ticketInProgress' => 'Approved',
 			'features.dashboard.ticketResolved' => 'Done',
 			'features.dashboard.overdueApartments' => 'Apartments with Overdue Payments',
 			'features.dashboard.apartmentCountBadge' => '{count} apartments',

@@ -237,7 +237,7 @@ class _ManagerTicketsScreenState extends ConsumerState<ManagerTicketsScreen> {
                     selectedIndex: _moderationFilterIndex,
                     onChanged: _onModerationFilterIndexChanged,
                     enabled: canFilter,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ],
               ),
