@@ -69,6 +69,11 @@ export const adminSchemas = {
   idParam: {
     params: z.object({ id: z.string().uuid("Kayıt kimliği geçersiz.") }),
   },
+  exportKind: {
+    params: z.object({
+      kind: z.enum(["managers", "subscriptions", "audit"], { message: "Geçerli bir dışa aktarma türü seçin." }),
+    }),
+  },
   overview: {
     query: z.object({
       days: z.coerce.number().int().refine((n) => [7, 30, 90].includes(n), "Dönem 7, 30 veya 90 gün olmalı.").optional(),
@@ -153,6 +158,7 @@ export const adminSchemas = {
   listTickets: {
     query: z.object({
       moderation: z.enum(["reported", "needsReview"]).optional(),
+      status: z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]).optional(),
       page: z.coerce.number().int().min(1).optional(),
       limit: z.coerce.number().int().min(1).max(100).optional(),
     }),

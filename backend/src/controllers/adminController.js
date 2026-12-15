@@ -75,6 +75,12 @@ import {
   generateDownloadTokenService,
   streamBackupDownload,
 } from "../services/admin/adminBackupService.js";
+import {
+  getOverviewService,
+  getSystemHealthService,
+  getManagerHealthService,
+  exportCsvService,
+} from "../services/admin/adminOverviewService.js";
 import { createReadStream } from "node:fs";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -433,4 +439,24 @@ export const downloadBackup = asyncHandler(async (req, res) => {
   res.setHeader("Content-Type", "application/gzip");
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
   createReadStream(filepath).pipe(res);
+});
+
+export const dashboardOverview = asyncHandler(async (req, res) => {
+  const data = await getOverviewService({ days: Number(req.query.days) || 30 });
+  res.json({ success: true, data });
+});
+
+export const systemHealth = asyncHandler(async (req, res) => {
+  const data = await getSystemHealthService();
+  res.json({ success: true, data });
+});
+
+export const managerHealth = asyncHandler(async (req, res) => {
+  const data = await getManagerHealthService(req.params.id);
+  res.json({ success: true, data });
+});
+
+export const exportCsv = asyncHandler(async (req, res) => {
+  const data = await exportCsvService(req.admin.id, req.params.kind, clientIp(req));
+  res.json({ success: true, data });
 });

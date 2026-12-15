@@ -1,6 +1,7 @@
 import { autoGenerateAllBuildingDuesService } from "../services/dueBulkService.js";
 import { markOverdueDuesService } from "../services/dueOverdueService.js";
 import { logger } from "../config/logger.js";
+import { recordJobRun, registerJob } from "./jobHealth.js";
 
 const DEFAULT_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const STARTUP_DELAY_MS = 30_000;
@@ -49,6 +50,7 @@ export async function runDueAutoGenerateJob() {
  */
 export function startDueAutoGenerateScheduler() {
   if (process.env.DUE_AUTO_GENERATE_ENABLED !== "true") {
+    registerJob("dueMaintenance", { enabled: false });
     return;
   }
 
@@ -59,14 +61,22 @@ export function startDueAutoGenerateScheduler() {
 
   const tick = () => {
     runDueMaintenanceJob()
+      .then((res) => {
+        recordJobRun("dueMaintenance", {
+          ok: true,
+          details: { created: res?.generated?.totalCreated ?? 0, overdue: res?.overdue?.transitioned ?? 0 },
+        });
+      })
       .catch((err) => {
         logger.error({ type: "due_job_error", err: err?.stack || err?.message });
+        recordJobRun("dueMaintenance", { ok: false, error: err?.message });
       })
       .finally(() => {
         timer = setTimeout(tick, intervalMs);
       });
   };
 
+  registerJob("dueMaintenance", { enabled: true, intervalMs });
   timer = setTimeout(tick, STARTUP_DELAY_MS);
 
   logger.info({

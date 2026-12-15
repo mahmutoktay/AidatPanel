@@ -11,10 +11,12 @@ export async function getTicketModerationSummaryService() {
 
 export async function listAdminTicketsService({
   moderation,
+  status,
   page = 1,
   limit = 25,
 }) {
   const where = {};
+  if (status) where.status = status;
   if (moderation === "reported") {
     where.isReported = true;
   } else if (moderation === "needsReview") {
@@ -36,11 +38,12 @@ export async function listAdminTicketsService({
         isReported: true,
         needsReview: true,
         createdAt: true,
-        user: { select: { name: true } },
+        user: { select: { id: true, name: true } },
         apartment: {
           select: {
+            id: true,
             number: true,
-            building: { select: { name: true, city: true } },
+            building: { select: { id: true, name: true, city: true, managerId: true } },
           },
         },
       },
@@ -57,7 +60,11 @@ export async function listAdminTicketsService({
       isReported: t.isReported,
       needsReview: t.needsReview,
       createdAt: t.createdAt,
+      residentId: t.user?.id ?? null,
       residentName: t.user?.name ?? null,
+      apartmentId: t.apartment?.id ?? null,
+      buildingId: t.apartment?.building?.id ?? null,
+      managerId: t.apartment?.building?.managerId ?? null,
       apartmentNumber: t.apartment?.number ?? null,
       buildingName: t.apartment?.building?.name ?? null,
       buildingCity: t.apartment?.building?.city ?? null,

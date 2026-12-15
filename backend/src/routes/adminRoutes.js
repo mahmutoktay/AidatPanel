@@ -21,6 +21,10 @@ import {
   memberResetTotp,
   memberUnlock,
   memberRevokeSessions,
+  dashboardOverview,
+  systemHealth,
+  managerHealth,
+  exportCsv,
   adminLogout,
   adminMe,
   listUsers,
@@ -101,6 +105,10 @@ router.post("/team/:id/reset-totp", requirePermission(P.TEAM_MANAGE), validate(a
 router.post("/team/:id/unlock", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), memberUnlock);
 router.post("/team/:id/revoke-sessions", requirePermission(P.TEAM_MANAGE), validate(adminSchemas.idParam), memberRevokeSessions);
 
+router.get("/dashboard/overview", requirePermission(P.DASHBOARD_VIEW), validate(adminSchemas.overview), dashboardOverview);
+router.get("/system/health", requirePermission(P.SYSTEM_VIEW), systemHealth);
+router.get("/hierarchy/managers/:id/health", requirePermission(P.CUSTOMERS_VIEW), validate(adminSchemas.idParam), managerHealth);
+router.get("/export/:kind", requirePermission(P.EXPORT), validate(adminSchemas.exportKind), exportCsv);
 router.get("/dashboard/kpis", requirePermission(P.DASHBOARD_VIEW), dashboardKpis);
 router.get("/dashboard/alerts", requirePermission(P.DASHBOARD_VIEW), dashboardAlerts);
 router.get("/dashboard/insights", requirePermission(P.DASHBOARD_VIEW), dashboardInsights);
