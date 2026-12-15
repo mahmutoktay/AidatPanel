@@ -286,7 +286,7 @@ class _BlocksSectionHeader extends StatelessWidget {
           icon: const Icon(Icons.add_rounded),
           color: AppColors.brand,
           style: IconButton.styleFrom(
-            minimumSize: const Size(40, 40),
+            minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.minTouchTarget),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),

@@ -59,6 +59,10 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get delete => 'Sil';
 	@override String get edit => 'Düzenle';
 	@override String get close => 'Kapat';
+	@override String get showPassword => 'Şifreyi göster';
+	@override String get hidePassword => 'Şifreyi gizle';
+	@override String get download => 'İndir';
+	@override String get refresh => 'Yenile';
 	@override String get yes => 'Evet';
 	@override String get no => 'Hayır';
 	@override String get register => 'Kaydol';
@@ -2101,6 +2105,10 @@ extension on TranslationsTr {
 			'common.delete' => 'Sil',
 			'common.edit' => 'Düzenle',
 			'common.close' => 'Kapat',
+			'common.showPassword' => 'Şifreyi göster',
+			'common.hidePassword' => 'Şifreyi gizle',
+			'common.download' => 'İndir',
+			'common.refresh' => 'Yenile',
 			'common.yes' => 'Evet',
 			'common.no' => 'Hayır',
 			'common.register' => 'Kaydol',
@@ -2601,12 +2609,12 @@ extension on TranslationsTr {
 			'common.errorKeys.notificationCountFetchFailed' => 'Bildirim sayısı alınamadı. Tekrar deneyin.',
 			'common.errorKeys.notificationsFetchFailed' => 'Bildirimler alınamadı. Tekrar deneyin.',
 			'common.errorKeys.announcementCountFetchFailed' => 'Duyuru sayısı alınamadı. Tekrar deneyin.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.notificationMarkReadFailed' => 'Bildirim okunamadı. Tekrar deneyin.',
 			'common.errorKeys.notificationsMarkAllReadFailed' => 'Bildirimler okunamadı. Tekrar deneyin.',
 			'common.errorKeys.announcementSendFailed' => 'Duyuru gönderilemedi. Tekrar deneyin.',
 			'common.errorKeys.sitesFetchFailed' => 'Siteler yüklenemedi. Tekrar deneyin.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.siteDetailFetchFailed' => 'Site detayı yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.siteBuildingsFetchFailed' => 'Bloklar yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.siteCreateFailed' => 'Site eklenemedi. Tekrar deneyin.',
@@ -3115,12 +3123,12 @@ extension on TranslationsTr {
 			'features.dekont.uploadSectionTitle' => 'Dekont yükle',
 			'features.dekont.uploadHint' => 'PDF belgesi veya fotoğraf (JPEG, PNG) (Maks. 10 MB)',
 			'features.dekont.pickFile' => 'Dosya seç',
+			_ => null,
+		} ?? switch (path) {
 			'features.dekont.upload' => 'Dekontu yükle',
 			'features.dekont.uploadSuccess' => 'Dekont yüklendi',
 			'features.dekont.uploadRecoveredExisting' => 'Bu dekont zaten kayıtlı; mevcut kaydınız açıldı.',
 			'features.dekont.uploadFailed' => 'Dekont yüklenemedi',
-			_ => null,
-		} ?? switch (path) {
 			'features.dekont.errorUploadDuplicate' => 'Bu dekontu daha önce yüklemişsiniz. Dekontlarım bölümünden kontrol edebilirsiniz.',
 			'features.dekont.errorUploadRateLimit' => 'Kısa sürede çok fazla dekont yüklediniz. Lütfen bir süre bekleyin.',
 			'features.dekont.errorUploadServer' => 'Dekont sunucuya kaydedilemedi. Biraz sonra tekrar deneyin.',
@@ -3629,12 +3637,12 @@ extension on TranslationsTr {
 			'features.dashboard.noBlocksInviteMessage' => 'Bu sitede henüz bina yok. İlk bloğu ekleyerek yönetime başlayabilirsiniz.',
 			'features.dashboard.noBlocksInviteCta' => 'Siteye Bina Ekle',
 			'features.dashboard.seeMoreOverdue' => 'Daha fazlası (+{count})',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.payNow' => 'Şimdi Öde',
 			'features.dashboard.overduePaymentsBadge' => '{count} gecikmiş ödeme',
 			'features.dashboard.residentOverduePaymentsBadge' => '{count} aidatınız gecikmiş',
 			'features.dashboard.featuredDuePeriod' => '{month} {year} aidatı',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.residentFeaturedDuePeriod' => '{month} {year} aidatınız',
 			'features.dashboard.noBuildingTitle' => 'Şu an bir binada değilsiniz',
 			'features.dashboard.noBuildingBody' => 'Yöneticinizin davet kodunu veya paylaşım linkini kullanarak yeni binanıza katılabilirsiniz.',

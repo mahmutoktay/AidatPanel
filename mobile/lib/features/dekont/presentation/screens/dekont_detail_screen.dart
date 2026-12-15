@@ -270,6 +270,7 @@ class _DekontDetailScreenState extends ConsumerState<DekontDetailScreen>
     if (detail.asData?.value == null) return null;
     return [
       IconButton(
+        tooltip: context.t.common.download,
         icon: const Icon(Icons.download_rounded),
         onPressed: () => _downloadDekont(detail.asData!.value),
       ),

@@ -9,6 +9,7 @@ import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
+import '../../../../l10n/strings.g.dart';
 
 String resolveTicketAttachmentUrl(String raw) {
   final trimmed = raw.trim();
@@ -177,6 +178,7 @@ class _AttachmentThumbnail extends StatelessWidget {
                 top: 0,
                 right: 0,
                 child: IconButton(
+                  tooltip: ctx.t.common.close,
                   onPressed: () => Navigator.of(ctx).pop(),
                   icon: const Icon(Icons.close, color: Colors.white, size: 28),
                   style: IconButton.styleFrom(

@@ -6,6 +6,7 @@ import '../../core/theme/app_sizes.dart';
 import '../../features/profile/presentation/theme/profile_settings_ui.dart';
 import 'action_chevron.dart';
 import 'app_back_button.dart';
+import '../../l10n/strings.g.dart';
 
 /// Bölüm başlığı — uppercase gri, geniş letter-spacing.
 class MinimalSectionLabel extends StatelessWidget {
@@ -375,6 +376,7 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
           ),
           const SizedBox(width: AppSizes.spacingXS),
           IconButton(
+            tooltip: _obscureText ? context.t.common.showPassword : context.t.common.hidePassword,
             onPressed: widget.enabled
                 ? () => setState(() => _obscureText = !_obscureText)
                 : null,

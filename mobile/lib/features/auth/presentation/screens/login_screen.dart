@@ -223,6 +223,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       size: AppSizes.iconSize,
                     ),
                     suffixIcon: IconButton(
+                      tooltip: isObscure ? context.t.common.showPassword : context.t.common.hidePassword,
                       icon: Icon(
                         isObscure
                             ? Icons.visibility_off

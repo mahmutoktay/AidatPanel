@@ -210,6 +210,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
               ),
             ),
             IconButton(
+              tooltip: context.t.common.refresh,
               onPressed: () => _loadFile(url),
               icon: const Icon(Icons.refresh),
               color: AppColors.brand,

@@ -573,6 +573,7 @@ class _FilePickCard extends StatelessWidget {
                   ),
                 if (onClear != null)
                   IconButton(
+                    tooltip: context.t.common.close,
                     onPressed: onClear,
                     icon: const Icon(Icons.close_rounded),
                     color: AppColors.mutedText,

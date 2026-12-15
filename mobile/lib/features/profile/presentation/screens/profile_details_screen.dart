@@ -288,6 +288,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
       canPop: !profileState.isSaving,
       leading: _editing
           ? IconButton(
+              tooltip: context.t.common.cancel,
               icon: const Icon(Icons.close_rounded),
               onPressed: _cancelEdit,
             )
@@ -1052,12 +1053,13 @@ class _InlineField extends StatelessWidget {
                     suffixIcon:
                         showClearSuffix && enabled && controller.text.isNotEmpty
                         ? IconButton(
+                            tooltip: context.t.common.close,
                             icon: const Icon(Icons.close, size: 18),
                             color: ProfileSettingsUi.muted,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
-                              minWidth: 24,
-                              minHeight: 24,
+                              minWidth: AppSizes.minTouchTarget,
+                              minHeight: AppSizes.minTouchTarget,
                             ),
                             visualDensity: VisualDensity.compact,
                             style: IconButton.styleFrom(

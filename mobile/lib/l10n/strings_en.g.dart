@@ -79,6 +79,18 @@ class Translations$common$en {
 	/// en: 'Close'
 	String get close => 'Close';
 
+	/// en: 'Show password'
+	String get showPassword => 'Show password';
+
+	/// en: 'Hide password'
+	String get hidePassword => 'Hide password';
+
+	/// en: 'Download'
+	String get download => 'Download';
+
+	/// en: 'Refresh'
+	String get refresh => 'Refresh';
+
 	/// en: 'Yes'
 	String get yes => 'Yes';
 
@@ -5487,6 +5499,10 @@ extension on Translations {
 			'common.delete' => 'Delete',
 			'common.edit' => 'Edit',
 			'common.close' => 'Close',
+			'common.showPassword' => 'Show password',
+			'common.hidePassword' => 'Hide password',
+			'common.download' => 'Download',
+			'common.refresh' => 'Refresh',
 			'common.yes' => 'Yes',
 			'common.no' => 'No',
 			'common.register' => 'Register',
@@ -5987,12 +6003,12 @@ extension on Translations {
 			'common.errorKeys.notificationCountFetchFailed' => 'Could not load the notification count. Try again.',
 			'common.errorKeys.notificationsFetchFailed' => 'Could not load notifications. Try again.',
 			'common.errorKeys.announcementCountFetchFailed' => 'Could not load the announcement count. Try again.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.notificationMarkReadFailed' => 'Could not mark the notification as read. Try again.',
 			'common.errorKeys.notificationsMarkAllReadFailed' => 'Could not mark notifications as read. Try again.',
 			'common.errorKeys.announcementSendFailed' => 'Could not send the announcement. Try again.',
 			'common.errorKeys.sitesFetchFailed' => 'Could not load sites. Try again.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.siteDetailFetchFailed' => 'Could not load site details. Try again.',
 			'common.errorKeys.siteBuildingsFetchFailed' => 'Could not load blocks. Try again.',
 			'common.errorKeys.siteCreateFailed' => 'Could not add the site. Try again.',
@@ -6501,12 +6517,12 @@ extension on Translations {
 			'features.dekont.uploadSectionTitle' => 'Upload receipt',
 			'features.dekont.uploadHint' => 'PDF document or photo (JPEG, PNG) (Max 10 MB)',
 			'features.dekont.pickFile' => 'Choose file',
+			_ => null,
+		} ?? switch (path) {
 			'features.dekont.upload' => 'Upload receipt',
 			'features.dekont.uploadSuccess' => 'Receipt uploaded',
 			'features.dekont.uploadRecoveredExisting' => 'This receipt was already on file; your existing record was opened.',
 			'features.dekont.uploadFailed' => 'Upload failed',
-			_ => null,
-		} ?? switch (path) {
 			'features.dekont.errorUploadDuplicate' => 'You have already uploaded this receipt. Check My Receipts.',
 			'features.dekont.errorUploadRateLimit' => 'You uploaded too many receipts in a short time. Please wait.',
 			'features.dekont.errorUploadServer' => 'Receipt could not be saved on the server. Try again later.',
@@ -7015,12 +7031,12 @@ extension on Translations {
 			'features.dashboard.noBlocksInviteMessage' => 'This site has no buildings yet. Add the first block to get started.',
 			'features.dashboard.noBlocksInviteCta' => 'Add Building to Site',
 			'features.dashboard.seeMoreOverdue' => 'See more (+{count})',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.payNow' => 'Pay Now',
 			'features.dashboard.overduePaymentsBadge' => '{count} overdue payment(s)',
 			'features.dashboard.residentOverduePaymentsBadge' => '{count} of your dues are overdue',
 			'features.dashboard.featuredDuePeriod' => '{month} {year} dues',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.residentFeaturedDuePeriod' => 'Your {month} {year} dues',
 			'features.dashboard.noBuildingTitle' => 'You are not in a building right now',
 			'features.dashboard.noBuildingBody' => 'Use your manager\'s invite code or share link to join your new building.',
