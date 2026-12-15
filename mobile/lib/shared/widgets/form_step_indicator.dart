@@ -140,7 +140,7 @@ class _FormStepIndicatorState extends State<FormStepIndicator> {
                           ? AppColors.brand
                           : AppColors.textSecondary,
                       fontWeight: active ? FontWeight.w700 : FontWeight.w600,
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                     textAlign: TextAlign.center,
                     maxLines: 2,

@@ -128,7 +128,7 @@ class InviteCodeResultView extends StatelessWidget {
               color: AppColors.textSecondary,
               letterSpacing: 2,
               fontWeight: FontWeight.w700,
-              fontSize: 13,
+              fontSize: 14,
             ),
           ),
           const SizedBox(height: AppSizes.spacingS),
@@ -177,7 +177,7 @@ class InviteCodeResultView extends StatelessWidget {
                   style: AppTypography.caption.copyWith(
                     color: AppColors.warning,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ],

@@ -752,7 +752,7 @@ class _StatusItem extends StatelessWidget {
           Text(
             label,
             style: AppTypography.caption.copyWith(
-              fontSize: 12,
+              fontSize: 14,
               color: AppColors.textDisabled,
               letterSpacing: 0.3,
             ),

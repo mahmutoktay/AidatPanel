@@ -366,7 +366,7 @@ class _StatusChip extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: color,
           fontWeight: FontWeight.w700,
-          fontSize: 13,
+          fontSize: 14,
           height: 1.2,
         ),
         maxLines: 2,

@@ -355,7 +355,7 @@ class _SessionsConfirmHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                  style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),

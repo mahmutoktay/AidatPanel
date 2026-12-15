@@ -116,7 +116,7 @@ class DuesListItemCard extends StatelessWidget {
                           style: AppTypography.caption.copyWith(
                             color: AppColors.mutedText,
                             fontWeight: FontWeight.w600,
-                            fontSize: 12,
+                            fontSize: 14,
                           ),
                         ),
                       ),
@@ -134,7 +134,7 @@ class DuesListItemCard extends StatelessWidget {
                         style: AppTypography.caption.copyWith(
                           color: visual.fg,
                           fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontSize: 14,
                         ),
                       ),
                     ),

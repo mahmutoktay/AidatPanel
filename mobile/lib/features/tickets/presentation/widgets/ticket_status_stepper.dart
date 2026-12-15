@@ -276,7 +276,7 @@ class _StepColumn extends StatelessWidget {
                   ? FontWeight.w800
                   : FontWeight.w600,
               height: 1.2,
-              fontSize: 11,
+              fontSize: 14,
             ),
           ),
         ),

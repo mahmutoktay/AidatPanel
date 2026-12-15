@@ -155,7 +155,7 @@ class _PaymentMethodChip extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: AppColors.chartBlue,
           fontWeight: FontWeight.w700,
-          fontSize: 12,
+          fontSize: 14,
         ),
       ),
     );

@@ -175,7 +175,7 @@ class _PaymentHistoryTile extends StatelessWidget {
                       style: AppTypography.caption.copyWith(
                         color: statusVisual.fg,
                         fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
                   ),

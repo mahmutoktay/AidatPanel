@@ -713,7 +713,7 @@ class _ProfileHero extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               t.features.profile.editPhotoHint,
-              style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+              style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
             ),
           ],
         ],
@@ -786,7 +786,7 @@ class _ProfileHeroMeta extends StatelessWidget {
             ),
             style: ProfileSettingsUi.fieldLabel.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               height: 1.3,
             ),
           ),
@@ -1046,7 +1046,7 @@ class _InlineField extends StatelessWidget {
                     prefixStyle: ProfileSettingsUi.fieldValue,
                     helperText: helperText,
                     helperStyle: ProfileSettingsUi.fieldLabel.copyWith(
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                     counterText: maxLength != null ? '' : null,
                     suffixIcon:

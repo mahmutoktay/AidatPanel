@@ -206,7 +206,7 @@ class _CompactRemindButton extends StatelessWidget {
                   style: AppTypography.caption.copyWith(
                     color: AppColors.onAction,
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ),

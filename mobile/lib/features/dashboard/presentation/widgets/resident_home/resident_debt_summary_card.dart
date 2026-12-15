@@ -104,7 +104,7 @@ class ResidentDebtSummaryCard extends StatelessWidget {
                         style: AppTypography.caption.copyWith(
                           color: AppColors.statusRed,
                           fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                          fontSize: 14,
                         ),
                       ),
                     ],

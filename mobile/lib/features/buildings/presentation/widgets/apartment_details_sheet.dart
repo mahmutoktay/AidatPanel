@@ -289,7 +289,7 @@ class _PhoneInfoRow extends StatelessWidget {
                   style: AppTypography.caption.copyWith(
                     color: AppColors.mutedText,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
+                    fontSize: 14,
                     letterSpacing: 0.4,
                   ),
                 ),
@@ -416,7 +416,7 @@ class _InfoChip extends StatelessWidget {
             style: AppTypography.caption.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
-              fontSize: 13,
+              fontSize: 14,
             ),
           ),
         ],

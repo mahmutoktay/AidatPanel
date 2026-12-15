@@ -204,7 +204,7 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
                     counterText: widget.maxLength != null ? null : '',
                     errorStyle: ProfileSettingsUi.fieldLabel.copyWith(
                       color: ProfileSettingsUi.danger,
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                   ),
                 ),
@@ -366,7 +366,7 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
                     hintStyle: ProfileSettingsUi.fieldPlaceholder,
                     errorStyle: ProfileSettingsUi.fieldLabel.copyWith(
                       color: ProfileSettingsUi.danger,
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                   ),
                 ),

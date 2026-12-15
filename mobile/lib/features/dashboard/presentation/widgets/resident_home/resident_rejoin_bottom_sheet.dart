@@ -173,7 +173,7 @@ class _ResidentRejoinBottomSheetState
                   const SizedBox(height: 4),
                   Text(
                     t.rejoinSheetSubtitle,
-                    style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                    style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                   ),
                 ],
               ),

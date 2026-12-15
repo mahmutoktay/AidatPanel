@@ -555,20 +555,20 @@ class _PresetSelectTile extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         IbanUtils.formatDisplay(preset.collectionIban),
-                        style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                        style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                       ),
                     ],
                     for (final row in detailRows) ...[
                       const SizedBox(height: 6),
                       RichText(
                         text: TextSpan(
-                          style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                          style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                           children: [
                             TextSpan(text: '${row.label} '),
                             TextSpan(
                               text: row.value,
                               style: ProfileSettingsUi.fieldValue.copyWith(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -607,7 +607,7 @@ class _PresetSelectTile extends StatelessWidget {
                               style: ProfileSettingsUi.fieldLabel.copyWith(
                                 color: AppColors.statusGreen,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 12,
+                                fontSize: 14,
                               ),
                             ),
                           ],

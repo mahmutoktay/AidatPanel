@@ -465,7 +465,7 @@ class _SectionHeader extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: AppColors.mutedText,
           fontWeight: FontWeight.w700,
-          fontSize: 13,
+          fontSize: 14,
           letterSpacing: 0.2,
         ),
       ),

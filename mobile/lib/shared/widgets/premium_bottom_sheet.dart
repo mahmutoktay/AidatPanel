@@ -359,7 +359,7 @@ class PremiumSheetMetaRow extends StatelessWidget {
               Text(
                 label.toUpperCase(),
                 style: ProfileSettingsUi.fieldLabelUppercase.copyWith(
-                  fontSize: 11,
+                  fontSize: 14,
                   letterSpacing: 0.8,
                   color: AppColors.mutedText,
                 ),
