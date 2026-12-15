@@ -99,13 +99,15 @@
             <% if (unread > 0) { %>
             <div class="notification-dropdown__actions">
               <form method="post" action="/notifications/read-all" style="margin:0;display:inline">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <button type="submit" class="btn btn--ghost btn--sm">Tümünü okundu işaretle</button>
               </form>
             </div>
             <% } %>
             <% notifs.forEach(n => { %>
               <div class="notification-item<%= !n.isRead ? ' notification-item--unread' : '' %>">
-                <form method="post" action="/notifications/<%= n.id %>/read" style="margin:0;text-align:left;width:100%">
+                <form method="post" action="/notifications/<%= n.id %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">/read" style="margin:0;text-align:left;width:100%">
                   <button type="submit" class="btn btn--ghost" style="width:100%;height:auto;padding:0;min-height:0;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:var(--space-1)">
                     <p class="notification-item__title"><%= n.title %><% if (!n.isRead) { %> <span class="badge badge--primary" style="margin-left:4px">Yeni</span><% } %></p>
                     <p class="notification-item__body"><%= n.body %></p>
@@ -118,6 +120,7 @@
         </div>
         <span class="topbar__user-chip truncate"><%= admin.name %></span>
         <form action="/auth/logout" method="post" style="margin:0">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <button type="submit" class="btn btn--secondary btn--sm" title="Çıkış">
             <%- include('icon', { name: 'logout' }) %>
           </button>

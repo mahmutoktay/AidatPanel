@@ -13,13 +13,14 @@
     <div><h3 class="card__title">Segment Bildirimi</h3><p class="card__subtitle">Mobil uygulama kullanıcılarına push bildirim gönderin (admin panel bildirimi değil)</p></div>
   </div>
   <form method="post" action="/analytics/broadcast" class="form-grid form-grid--2" id="broadcastForm">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
     <div class="form-group"><label>Başlık</label><input class="form-control" name="title" required></div>
     <div class="form-group"><label>Rol</label><select class="form-control" name="segmentRole" id="segmentRole"><option value="">Tümü</option><option value="MANAGER">Yönetici</option><option value="RESIDENT">Sakin</option></select></div>
     <div class="form-group" style="grid-column:1/-1"><label>Mesaj</label><textarea class="form-control" name="body" required rows="3"></textarea></div>
     <div class="form-group"><label>Plan</label><input class="form-control" name="segmentPlan" id="segmentPlan"></div>
     <div class="form-group"><label>Şehir</label><input class="form-control" name="segmentCity" id="segmentCity"></div>
     <div class="cluster cluster--3">
-      <button type="button" class="btn btn--secondary" @click="fetch('/analytics/preview-segment', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({segmentRole:document.getElementById('segmentRole').value,segmentPlan:document.getElementById('segmentPlan').value,segmentCity:document.getElementById('segmentCity').value})}).then(r=>r.json()).then(j=>{preview=j.data?.recipientCount})">Önizleme</button>
+      <button type="button" class="btn btn--secondary" @click="fetch('/analytics/preview-segment', {method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':'<%= csrfToken %>'},body:JSON.stringify({segmentRole:document.getElementById('segmentRole').value,segmentPlan:document.getElementById('segmentPlan').value,segmentCity:document.getElementById('segmentCity').value})}).then(r=>r.json()).then(j=>{preview=j.data?.recipientCount})">Önizleme</button>
       <button type="submit" class="btn btn--primary">Gönder</button>
       <span class="text-muted" x-show="preview !== null" x-text="'~' + preview + ' kullanıcı'"></span>
     </div>
@@ -37,7 +38,8 @@
     <div class="flex gap-2 items-center">
       <% if (!n.isRead) { %><span class="badge badge--primary">Yeni</span><% } %>
       <% if (!n.isRead) { %>
-      <form method="post" action="/notifications/<%= n.id %>/read" style="margin:0">
+      <form method="post" action="/notifications/<%= n.id %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">/read" style="margin:0">
         <button type="submit" class="btn btn--ghost btn--sm">Okundu</button>
       </form>
       <% } %>

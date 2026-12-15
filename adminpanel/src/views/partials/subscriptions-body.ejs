@@ -24,6 +24,7 @@
       <button type="button" class="btn btn--ghost btn--sm" @click="showGrant = false" aria-label="Kapat">✕</button>
     </div>
     <form method="post" action="/growth/grant" class="form-grid form-grid--2">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="form-group" style="grid-column:1/-1">
         <label>E-posta veya telefon</label>
         <input class="form-control" name="contact" required placeholder="ornek@mail.com veya 05xx…" autocomplete="off">
@@ -47,6 +48,7 @@
       <button type="button" class="btn btn--ghost btn--sm" @click="showPromo = false" aria-label="Kapat">✕</button>
     </div>
     <form method="post" action="/growth/promos" class="form-grid form-grid--2">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="form-group" style="grid-column:1/-1">
         <label>E-posta veya telefon</label>
         <input class="form-control" name="contact" required placeholder="ornek@mail.com veya 05xx…" autocomplete="off">

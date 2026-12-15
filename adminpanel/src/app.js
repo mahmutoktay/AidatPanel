@@ -19,6 +19,7 @@ import searchRoutes from "./routes/searchRoutes.js";
 import growthRoutes from "./routes/growthRoutes.js";
 import opsRoutes from "./routes/opsRoutes.js";
 import { requireAdminSession } from "./middleware/requireAdminSession.js";
+import { csrfProtection } from "./middleware/csrf.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -45,6 +46,7 @@ app.use(
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(csrfProtection);
 app.use("/css", express.static(path.join(__dirname, "../public/css")));
 app.use("/js", express.static(path.join(__dirname, "../public/js")));
 

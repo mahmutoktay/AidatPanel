@@ -1,5 +1,6 @@
 import express from "express";
 import { adminApi, cookieHeader } from "../services/apiClient.js";
+import { sessionCookieOptions } from "../middleware/csrf.js";
 
 const router = express.Router();
 
@@ -24,10 +25,10 @@ router.post("/login", async (req, res) => {
 
   const { accessToken, refreshToken } = result.json.data || {};
   if (accessToken) {
-    res.cookie("admin_token", accessToken, { httpOnly: true, sameSite: "strict", path: "/" });
+    res.cookie("admin_token", accessToken, sessionCookieOptions());
   }
   if (refreshToken) {
-    res.cookie("admin_refresh", refreshToken, { httpOnly: true, sameSite: "strict", path: "/" });
+    res.cookie("admin_refresh", refreshToken, sessionCookieOptions());
   }
 
   res.redirect("/");
