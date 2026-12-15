@@ -501,7 +501,10 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
     final message = InviteCodeHelpers.buildShareMessage(
       code: _generatedCode!,
       building: _selectedBuilding!,
-      apartment: _selectedApartment!,
+      apartmentLabel: ApartmentUiUtils.formatApartmentLabel(
+        context,
+        _selectedApartment!.apartmentNumber,
+      ),
       expiresAt: _activeExpiresAt!,
     );
 
@@ -510,7 +513,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
       await SharePlus.instance.share(
         ShareParams(
           text: message,
-          subject: 'AidatPanel Davet Kodu',
+          subject: context.t.features.buildings.inviteShare.subject,
           sharePositionOrigin: box != null
               ? box.localToGlobal(Offset.zero) & box.size
               : null,

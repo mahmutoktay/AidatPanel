@@ -807,6 +807,8 @@ class _Translations$features$buildings$tr implements Translations$features$build
 	@override String get tekrarDene => 'Tekrar Dene';
 	@override late final _Translations$features$buildings$collection$tr collection = _Translations$features$buildings$collection$tr._(_root);
 	@override late final _Translations$features$buildings$list$tr list = _Translations$features$buildings$list$tr._(_root);
+	@override late final _Translations$features$buildings$inviteTime$tr inviteTime = _Translations$features$buildings$inviteTime$tr._(_root);
+	@override late final _Translations$features$buildings$inviteShare$tr inviteShare = _Translations$features$buildings$inviteShare$tr._(_root);
 }
 
 // Path: features.sites
@@ -1838,6 +1840,39 @@ class _Translations$features$buildings$list$tr implements Translations$features$
 	@override String get monthlyDuesShort => 'Aylık Aidat';
 }
 
+// Path: features.buildings.inviteTime
+class _Translations$features$buildings$inviteTime$tr implements Translations$features$buildings$inviteTime$en {
+	_Translations$features$buildings$inviteTime$tr._(this._root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get expired => 'Süresi doldu';
+	@override String get daysHours => '{days} gün {hours} saat';
+	@override String get days => '{days} gün';
+	@override String get hoursMinutes => '{hours} saat {minutes} dk';
+	@override String get hours => '{hours} saat';
+	@override String get minutes => '{minutes} dk';
+}
+
+// Path: features.buildings.inviteShare
+class _Translations$features$buildings$inviteShare$tr implements Translations$features$buildings$inviteShare$en {
+	_Translations$features$buildings$inviteShare$tr._(this._root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get subject => 'AidatPanel Davet Kodu';
+	@override String get header => 'AidatPanel davet kodu';
+	@override String get site => 'Site: {value}';
+	@override String get block => 'Blok: {value}';
+	@override String get building => 'Bina: {value}';
+	@override String get code => 'Kod: {value}';
+	@override String get join => 'Katıl: {url}';
+	@override String get expires => 'Son kullanma: {date} (7 gün geçerli)';
+	@override String get footer => 'Linke dokunun veya AidatPanel uygulamasını indirip bu kodu kullanın.';
+}
+
 // Path: features.auth.onboarding
 class _Translations$features$auth$onboarding$tr implements Translations$features$auth$onboarding$en {
 	_Translations$features$auth$onboarding$tr._(this._root);
@@ -2818,6 +2853,21 @@ extension on TranslationsTr {
 			'features.buildings.list.unitsWaiting' => '{count} daire bekliyor',
 			'features.buildings.list.allPaymentsComplete' => 'Tüm ödemeler tamam',
 			'features.buildings.list.monthlyDuesShort' => 'Aylık Aidat',
+			'features.buildings.inviteTime.expired' => 'Süresi doldu',
+			'features.buildings.inviteTime.daysHours' => '{days} gün {hours} saat',
+			'features.buildings.inviteTime.days' => '{days} gün',
+			'features.buildings.inviteTime.hoursMinutes' => '{hours} saat {minutes} dk',
+			'features.buildings.inviteTime.hours' => '{hours} saat',
+			'features.buildings.inviteTime.minutes' => '{minutes} dk',
+			'features.buildings.inviteShare.subject' => 'AidatPanel Davet Kodu',
+			'features.buildings.inviteShare.header' => 'AidatPanel davet kodu',
+			'features.buildings.inviteShare.site' => 'Site: {value}',
+			'features.buildings.inviteShare.block' => 'Blok: {value}',
+			'features.buildings.inviteShare.building' => 'Bina: {value}',
+			'features.buildings.inviteShare.code' => 'Kod: {value}',
+			'features.buildings.inviteShare.join' => 'Katıl: {url}',
+			'features.buildings.inviteShare.expires' => 'Son kullanma: {date} (7 gün geçerli)',
+			'features.buildings.inviteShare.footer' => 'Linke dokunun veya AidatPanel uygulamasını indirip bu kodu kullanın.',
 			'features.sites.addSiteTitle' => 'Yeni Site Ekle',
 			'features.sites.createSite' => 'Site Oluştur',
 			'features.sites.siteName' => 'Site adı',
@@ -3145,6 +3195,8 @@ extension on TranslationsTr {
 			'features.tickets.reportOwnContentBlocked' => 'Kendi içeriğinizi bildiremezsiniz',
 			'features.tickets.badgeReported' => 'Bildirilen',
 			'features.tickets.badgeNeedsReview' => 'İncelemesi gereken',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.moderationFilterAll' => 'Tümü',
 			'features.tickets.moderationFilterReported' => 'Bildirilen',
 			'features.tickets.moderationFilterNeedsReview' => 'İncelemesi gereken',
@@ -3160,8 +3212,6 @@ extension on TranslationsTr {
 			'features.tickets.restrictionManageAction' => 'Kısıtlama',
 			'features.tickets.restrictionLiftAction' => 'Kısıtlamayı kaldır',
 			'features.tickets.restrictionApplied' => 'Talep gönderimi kısıtlandı',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.restrictionLifted' => 'Kısıtlama kaldırıldı',
 			'features.tickets.restrictionActiveTitle' => 'Aktif kısıt',
 			'features.tickets.restrictionQuotedTicket' => 'Alıntılanan talep',
@@ -3659,6 +3709,8 @@ extension on TranslationsTr {
 			'features.reports.downloading' => 'Rapor hazırlanıyor…',
 			'features.reports.previewTitle' => 'Rapor önizleme',
 			'features.reports.pdfPreviewHint' => 'İki parmakla yakınlaştırıp kaydırabilirsiniz.',
+			_ => null,
+		} ?? switch (path) {
 			'features.reports.pdfPreviewUnavailable' => 'PDF bu cihazda açılamadı. Alttaki «Raporu paylaş» ile başka bir uygulamada açabilirsiniz.',
 			'features.reports.shareReport' => 'Raporu paylaş',
 			'features.reports.shareFailed' => 'Rapor paylaşılamadı. Tekrar deneyin.',
@@ -3674,8 +3726,6 @@ extension on TranslationsTr {
 			'features.dashboard.overduePayments' => 'Geciken Ödeme',
 			'features.dashboard.openTicketRequests' => 'Açık Talep',
 			'features.dashboard.monthTotalExpense' => 'Bu Ay Toplam Gider',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.pendingDekonts' => 'Bekleyen Dekont',
 			'features.dashboard.duesCollectionStatus' => 'Aidat Tahsilat Durumu',
 			'features.dashboard.financeTrendTitle' => 'Son 6 Ay',

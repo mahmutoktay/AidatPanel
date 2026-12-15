@@ -701,6 +701,25 @@
         "unitsWaiting": "{count} units waiting",
         "allPaymentsComplete": "All payments complete",
         "monthlyDuesShort": "Monthly Dues"
+      },
+      "inviteTime": {
+        "expired": "Expired",
+        "daysHours": "{days} d {hours} h",
+        "days": "{days} days",
+        "hoursMinutes": "{hours} h {minutes} min",
+        "hours": "{hours} h",
+        "minutes": "{minutes} min"
+      },
+      "inviteShare": {
+        "subject": "AidatPanel Invite Code",
+        "header": "AidatPanel invite code",
+        "site": "Site: {value}",
+        "block": "Block: {value}",
+        "building": "Building: {value}",
+        "code": "Code: {value}",
+        "join": "Join: {url}",
+        "expires": "Expires: {date} (valid for 7 days)",
+        "footer": "Tap the link, or download the AidatPanel app and enter this code."
       }
     },
     "sites": {

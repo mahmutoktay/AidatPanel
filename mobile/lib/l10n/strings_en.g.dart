@@ -2101,6 +2101,8 @@ class Translations$features$buildings$en {
 
 	late final Translations$features$buildings$collection$en collection = Translations$features$buildings$collection$en._(_root);
 	late final Translations$features$buildings$list$en list = Translations$features$buildings$list$en._(_root);
+	late final Translations$features$buildings$inviteTime$en inviteTime = Translations$features$buildings$inviteTime$en._(_root);
+	late final Translations$features$buildings$inviteShare$en inviteShare = Translations$features$buildings$inviteShare$en._(_root);
 }
 
 // Path: features.sites
@@ -4874,6 +4876,69 @@ class Translations$features$buildings$list$en {
 	String get monthlyDuesShort => 'Monthly Dues';
 }
 
+// Path: features.buildings.inviteTime
+class Translations$features$buildings$inviteTime$en {
+	Translations$features$buildings$inviteTime$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Expired'
+	String get expired => 'Expired';
+
+	/// en: '{days} d {hours} h'
+	String get daysHours => '{days} d {hours} h';
+
+	/// en: '{days} days'
+	String get days => '{days} days';
+
+	/// en: '{hours} h {minutes} min'
+	String get hoursMinutes => '{hours} h {minutes} min';
+
+	/// en: '{hours} h'
+	String get hours => '{hours} h';
+
+	/// en: '{minutes} min'
+	String get minutes => '{minutes} min';
+}
+
+// Path: features.buildings.inviteShare
+class Translations$features$buildings$inviteShare$en {
+	Translations$features$buildings$inviteShare$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'AidatPanel Invite Code'
+	String get subject => 'AidatPanel Invite Code';
+
+	/// en: 'AidatPanel invite code'
+	String get header => 'AidatPanel invite code';
+
+	/// en: 'Site: {value}'
+	String get site => 'Site: {value}';
+
+	/// en: 'Block: {value}'
+	String get block => 'Block: {value}';
+
+	/// en: 'Building: {value}'
+	String get building => 'Building: {value}';
+
+	/// en: 'Code: {value}'
+	String get code => 'Code: {value}';
+
+	/// en: 'Join: {url}'
+	String get join => 'Join: {url}';
+
+	/// en: 'Expires: {date} (valid for 7 days)'
+	String get expires => 'Expires: {date} (valid for 7 days)';
+
+	/// en: 'Tap the link, or download the AidatPanel app and enter this code.'
+	String get footer => 'Tap the link, or download the AidatPanel app and enter this code.';
+}
+
 // Path: features.auth.onboarding
 class Translations$features$auth$onboarding$en {
 	Translations$features$auth$onboarding$en._(this._root);
@@ -6286,6 +6351,21 @@ extension on Translations {
 			'features.buildings.list.unitsWaiting' => '{count} units waiting',
 			'features.buildings.list.allPaymentsComplete' => 'All payments complete',
 			'features.buildings.list.monthlyDuesShort' => 'Monthly Dues',
+			'features.buildings.inviteTime.expired' => 'Expired',
+			'features.buildings.inviteTime.daysHours' => '{days} d {hours} h',
+			'features.buildings.inviteTime.days' => '{days} days',
+			'features.buildings.inviteTime.hoursMinutes' => '{hours} h {minutes} min',
+			'features.buildings.inviteTime.hours' => '{hours} h',
+			'features.buildings.inviteTime.minutes' => '{minutes} min',
+			'features.buildings.inviteShare.subject' => 'AidatPanel Invite Code',
+			'features.buildings.inviteShare.header' => 'AidatPanel invite code',
+			'features.buildings.inviteShare.site' => 'Site: {value}',
+			'features.buildings.inviteShare.block' => 'Block: {value}',
+			'features.buildings.inviteShare.building' => 'Building: {value}',
+			'features.buildings.inviteShare.code' => 'Code: {value}',
+			'features.buildings.inviteShare.join' => 'Join: {url}',
+			'features.buildings.inviteShare.expires' => 'Expires: {date} (valid for 7 days)',
+			'features.buildings.inviteShare.footer' => 'Tap the link, or download the AidatPanel app and enter this code.',
 			'features.sites.addSiteTitle' => 'Add New Site',
 			'features.sites.createSite' => 'Create Site',
 			'features.sites.siteName' => 'Site name',
@@ -6613,6 +6693,8 @@ extension on Translations {
 			'features.tickets.reportOwnContentBlocked' => 'You cannot report your own content',
 			'features.tickets.badgeReported' => 'Reported',
 			'features.tickets.badgeNeedsReview' => 'Needs review',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.moderationFilterAll' => 'All',
 			'features.tickets.moderationFilterReported' => 'Reported',
 			'features.tickets.moderationFilterNeedsReview' => 'Needs review',
@@ -6628,8 +6710,6 @@ extension on Translations {
 			'features.tickets.restrictionManageAction' => 'Restriction',
 			'features.tickets.restrictionLiftAction' => 'Lift restriction',
 			'features.tickets.restrictionApplied' => 'Request submission restricted',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.restrictionLifted' => 'Restriction lifted',
 			'features.tickets.restrictionActiveTitle' => 'Active restriction',
 			'features.tickets.restrictionQuotedTicket' => 'Quoted request',
@@ -7127,6 +7207,8 @@ extension on Translations {
 			'features.reports.downloading' => 'Preparing report…',
 			'features.reports.previewTitle' => 'Report preview',
 			'features.reports.pdfPreviewHint' => 'Pinch to zoom and scroll to view pages.',
+			_ => null,
+		} ?? switch (path) {
 			'features.reports.pdfPreviewUnavailable' => 'PDF could not be opened on this device. Use «Share report» below to open it in another app.',
 			'features.reports.shareReport' => 'Share report',
 			'features.reports.shareFailed' => 'Could not share the report. Try again.',
@@ -7142,8 +7224,6 @@ extension on Translations {
 			'features.dashboard.overduePayments' => 'Overdue Payments',
 			'features.dashboard.openTicketRequests' => 'Open Requests',
 			'features.dashboard.monthTotalExpense' => 'This Month\'s Expenses',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.pendingDekonts' => 'Pending Receipts',
 			'features.dashboard.duesCollectionStatus' => 'Dues Collection Status',
 			'features.dashboard.financeTrendTitle' => 'Last 6 Months',

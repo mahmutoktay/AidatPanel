@@ -701,6 +701,25 @@
         "unitsWaiting": "{count} daire bekliyor",
         "allPaymentsComplete": "Tüm ödemeler tamam",
         "monthlyDuesShort": "Aylık Aidat"
+      },
+      "inviteTime": {
+        "expired": "Süresi doldu",
+        "daysHours": "{days} gün {hours} saat",
+        "days": "{days} gün",
+        "hoursMinutes": "{hours} saat {minutes} dk",
+        "hours": "{hours} saat",
+        "minutes": "{minutes} dk"
+      },
+      "inviteShare": {
+        "subject": "AidatPanel Davet Kodu",
+        "header": "AidatPanel davet kodu",
+        "site": "Site: {value}",
+        "block": "Blok: {value}",
+        "building": "Bina: {value}",
+        "code": "Kod: {value}",
+        "join": "Katıl: {url}",
+        "expires": "Son kullanma: {date} (7 gün geçerli)",
+        "footer": "Linke dokunun veya AidatPanel uygulamasını indirip bu kodu kullanın."
       }
     },
     "sites": {
