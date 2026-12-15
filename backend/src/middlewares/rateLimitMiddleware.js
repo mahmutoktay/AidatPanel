@@ -1,4 +1,5 @@
 import rateLimit from "express-rate-limit";
+import { isE2E as isE2EEnabled } from "../config/e2e.js";
 import { authRouteKey } from "../utils/authRateLimitKey.js";
 import {
   API_WINDOW_MS,
@@ -16,7 +17,7 @@ import {
 } from "../constants/limiterConstants.js";
 
 const isProduction = process.env.NODE_ENV === "production";
-const isE2E = process.env.AIDATPANEL_E2E === "1";
+const isE2E = isE2EEnabled();
 
 /// Kullanıcı bazlı rate limit key: authenticated ise userId, yoksa IP.
 /// Böylece aynı WiFi'daki birden çok kullanıcı birbirini etkilemez.

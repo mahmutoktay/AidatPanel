@@ -26,6 +26,7 @@ import cookieParser from "cookie-parser";
 import { apiLimiter } from "./src/middlewares/rateLimitMiddleware.js";
 import { errorHandler, notFoundHandler } from "./src/middlewares/errorHandler.js";
 import { logger, requestLogger } from "./src/config/logger.js";
+import { e2eProductionWarning } from "./src/config/e2e.js";
 import { attachWebSocketServer } from "./src/realtime/wsGateway.js";
 import { ensureDekontStorageDirs } from "./src/utils/ensureDekontStorage.js";
 import {
@@ -132,6 +133,9 @@ async function bootstrap() {
   } catch (e) {
     logger.warn("Migration preflight check skipped (query failed)", { err: e?.message });
   }
+
+  const e2eWarning = e2eProductionWarning();
+  if (e2eWarning) logger.warn(e2eWarning);
 
   initFirebase();
   await ensureDekontStorageDirs();

@@ -4,6 +4,7 @@ import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { prisma } from "../config/db.js";
 import { logger } from "../config/logger.js";
+import { isE2E as isE2EEnabled } from "../config/e2e.js";
 import { HttpError } from "../utils/httpError.js";
 import {
   normalizeTrPhone,
@@ -170,7 +171,7 @@ async function createResetToken(userId) {
 
 async function maybeLogE2E({ userId, tokenHash }) {
   const e2ePath = process.env.AIDATPANEL_E2E_RESET_LOG;
-  const isE2E = process.env.AIDATPANEL_E2E === "1";
+  const isE2E = isE2EEnabled();
   if (!e2ePath || !isE2E) return;
   try {
     const dir = dirname(e2ePath);
