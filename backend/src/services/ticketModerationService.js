@@ -1,6 +1,10 @@
 import { prisma } from "../config/db.js";
 import { HttpError } from "../utils/httpError.js";
 import { assertManagerOwnsBuilding } from "../utils/access.js";
+import { logger } from "../config/logger.js";
+import { NOTIFICATION_TYPES } from "../constants/notificationConstants.js";
+import { NOTIFICATION_CODES } from "../constants/notificationCatalog.js";
+import { createForUsers } from "./notificationService.js";
 
 const DEFAULT_RESTRICTION_DAYS = 3;
 
@@ -65,7 +69,8 @@ export async function assertCanCreateTicket(userId) {
   if (active) {
     throw new HttpError(
       403,
-      "Talep gönderme yetkiniz geçici olarak kısıtlanmıştır."
+      "Talep gönderme yetkiniz geçici olarak kısıtlanmıştır.",
+      { reason: active.reason, expiresAt: active.expiresAt }
     );
   }
 }
@@ -225,6 +230,18 @@ export async function restrictTicketCreationService(
       },
     });
   });
+
+  try {
+    await createForUsers([userId], {
+      type: NOTIFICATION_TYPES.TICKET_UPDATE,
+      code: NOTIFICATION_CODES.TICKET_RESTRICTED_RESIDENT,
+      params: {},
+      data: { buildingId, apartmentId, route: "/resident-dashboard" },
+    });
+  } catch (err) {
+    // Bildirim hatası kısıtlamayı geri almamalı.
+    logger.warn({ type: "ticket_restriction_notify_failed", err: err?.message });
+  }
 
   return getApartmentRestrictionService(apartmentId, managerId);
 }

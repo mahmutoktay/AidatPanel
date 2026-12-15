@@ -4,6 +4,7 @@ export const NOTIFICATION_CODES = Object.freeze({
   TICKET_STATUS_IN_PROGRESS: "ticket_status_in_progress",
   TICKET_STATUS_RESOLVED: "ticket_status_resolved",
   TICKET_STATUS_CLOSED: "ticket_status_closed",
+  TICKET_RESTRICTED_RESIDENT: "ticket_restricted_resident",
   DUE_PAID_RESIDENT: "due_paid_resident",
   DUE_REMINDER_RESIDENT: "due_reminder_resident",
   DEKONT_RECEIVED_MANAGER: "dekont_received_manager",
@@ -82,6 +83,17 @@ export const NOTIFICATION_CATALOG = Object.freeze({
     en: Object.freeze({
       title: () => "Your Request Was Closed",
       body: (params) => `Your request "${text(params, "ticketTitle", "Request")}" was closed.`,
+    }),
+  }),
+
+  [NOTIFICATION_CODES.TICKET_RESTRICTED_RESIDENT]: Object.freeze({
+    tr: Object.freeze({
+      title: () => "Talep gönderimi kısıtlandı",
+      body: () => "Yönetici yeni talep gönderiminizi geçici olarak kısıtladı. Gerekçeyi Talepler ekranında görebilirsiniz.",
+    }),
+    en: Object.freeze({
+      title: () => "Request submission restricted",
+      body: () => "Your manager has temporarily restricted new requests. You can see the reason on the Requests screen.",
     }),
   }),
 

@@ -16,7 +16,7 @@ export const moderationSchemas = {
     }),
     body: z.object({
       ticketId: z.string().uuid("Geçerli bir talep ID'si giriniz"),
-      note: z.string().max(300).optional(),
+      note: z.string().trim().min(3, "Gerekçe en az 3 karakter olmalıdır").max(300),
     }),
   },
 

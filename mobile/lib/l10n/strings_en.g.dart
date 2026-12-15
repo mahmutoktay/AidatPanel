@@ -2721,6 +2721,87 @@ class Translations$features$tickets$en {
 
 	/// en: 'Issue fixed; verification completed.'
 	String get templateResolvedCheckText => 'Issue fixed; verification completed.';
+
+	/// en: 'Report inappropriate content'
+	String get reportInappropriate => 'Report inappropriate content';
+
+	/// en: 'Your report has been received'
+	String get reportSuccess => 'Your report has been received';
+
+	/// en: 'You cannot report your own content'
+	String get reportOwnContentBlocked => 'You cannot report your own content';
+
+	/// en: 'Reported'
+	String get badgeReported => 'Reported';
+
+	/// en: 'Needs review'
+	String get badgeNeedsReview => 'Needs review';
+
+	/// en: 'All'
+	String get moderationFilterAll => 'All';
+
+	/// en: 'Reported'
+	String get moderationFilterReported => 'Reported';
+
+	/// en: 'Needs review'
+	String get moderationFilterNeedsReview => 'Needs review';
+
+	/// en: 'Restrict new requests'
+	String get restrictionSheetTitle => 'Restrict new requests';
+
+	/// en: 'The resident cannot create new requests; past requests stay visible.'
+	String get restrictionSheetSubtitle => 'The resident cannot create new requests; past requests stay visible.';
+
+	/// en: 'Select a request for the reason'
+	String get restrictionSelectTicket => 'Select a request for the reason';
+
+	/// en: 'Please select a request for the reason'
+	String get restrictionTicketRequired => 'Please select a request for the reason';
+
+	/// en: 'No requests found for this resident.'
+	String get restrictionNoTickets => 'No requests found for this resident.';
+
+	/// en: 'Reason (shown to the resident)'
+	String get restrictionNoteLabel => 'Reason (shown to the resident)';
+
+	/// en: 'Add a short note if needed'
+	String get restrictionNoteHint => 'Add a short note if needed';
+
+	/// en: 'Reason must be at least 3 characters'
+	String get restrictionReasonTooShort => 'Reason must be at least 3 characters';
+
+	/// en: 'Restrict'
+	String get restrictionApplyAction => 'Restrict';
+
+	/// en: 'Restriction'
+	String get restrictionManageAction => 'Restriction';
+
+	/// en: 'Lift restriction'
+	String get restrictionLiftAction => 'Lift restriction';
+
+	/// en: 'Request submission restricted'
+	String get restrictionApplied => 'Request submission restricted';
+
+	/// en: 'Restriction lifted'
+	String get restrictionLifted => 'Restriction lifted';
+
+	/// en: 'Active restriction'
+	String get restrictionActiveTitle => 'Active restriction';
+
+	/// en: 'Quoted request'
+	String get restrictionQuotedTicket => 'Quoted request';
+
+	/// en: 'Manager note'
+	String get restrictionManagerNote => 'Manager note';
+
+	/// en: 'Ends: {expiresAt}'
+	String get restrictionEndsAt => 'Ends: {expiresAt}';
+
+	/// en: 'Your ability to submit new requests is temporarily restricted.'
+	String get restrictionBannerIntro => 'Your ability to submit new requests is temporarily restricted.';
+
+	/// en: 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.'
+	String get restrictionBannerBody => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.';
 }
 
 // Path: features.dekont
@@ -6490,6 +6571,35 @@ extension on Translations {
 			'features.tickets.templateAppointmentSetText' => 'Spoke with resident; appointment scheduled.',
 			'features.tickets.templateResolvedCheck' => 'Resolved / verified',
 			'features.tickets.templateResolvedCheckText' => 'Issue fixed; verification completed.',
+			'features.tickets.reportInappropriate' => 'Report inappropriate content',
+			'features.tickets.reportSuccess' => 'Your report has been received',
+			'features.tickets.reportOwnContentBlocked' => 'You cannot report your own content',
+			'features.tickets.badgeReported' => 'Reported',
+			'features.tickets.badgeNeedsReview' => 'Needs review',
+			'features.tickets.moderationFilterAll' => 'All',
+			'features.tickets.moderationFilterReported' => 'Reported',
+			'features.tickets.moderationFilterNeedsReview' => 'Needs review',
+			'features.tickets.restrictionSheetTitle' => 'Restrict new requests',
+			'features.tickets.restrictionSheetSubtitle' => 'The resident cannot create new requests; past requests stay visible.',
+			'features.tickets.restrictionSelectTicket' => 'Select a request for the reason',
+			'features.tickets.restrictionTicketRequired' => 'Please select a request for the reason',
+			'features.tickets.restrictionNoTickets' => 'No requests found for this resident.',
+			'features.tickets.restrictionNoteLabel' => 'Reason (shown to the resident)',
+			'features.tickets.restrictionNoteHint' => 'Add a short note if needed',
+			'features.tickets.restrictionReasonTooShort' => 'Reason must be at least 3 characters',
+			'features.tickets.restrictionApplyAction' => 'Restrict',
+			'features.tickets.restrictionManageAction' => 'Restriction',
+			'features.tickets.restrictionLiftAction' => 'Lift restriction',
+			'features.tickets.restrictionApplied' => 'Request submission restricted',
+			'features.tickets.restrictionLifted' => 'Restriction lifted',
+			'features.tickets.restrictionActiveTitle' => 'Active restriction',
+			'features.tickets.restrictionQuotedTicket' => 'Quoted request',
+			'features.tickets.restrictionManagerNote' => 'Manager note',
+			'features.tickets.restrictionEndsAt' => 'Ends: {expiresAt}',
+			'features.tickets.restrictionBannerIntro' => 'Your ability to submit new requests is temporarily restricted.',
+			'features.tickets.restrictionBannerBody' => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.',
+			_ => null,
+		} ?? switch (path) {
 			'features.dekont.makePaymentTitle' => 'Make Payment',
 			'features.dekont.payDebtTitle' => 'Pay debt',
 			'features.dekont.paymentMethodTitle' => 'Payment method',
@@ -6517,8 +6627,6 @@ extension on Translations {
 			'features.dekont.uploadSectionTitle' => 'Upload receipt',
 			'features.dekont.uploadHint' => 'PDF document or photo (JPEG, PNG) (Max 10 MB)',
 			'features.dekont.pickFile' => 'Choose file',
-			_ => null,
-		} ?? switch (path) {
 			'features.dekont.upload' => 'Upload receipt',
 			'features.dekont.uploadSuccess' => 'Receipt uploaded',
 			'features.dekont.uploadRecoveredExisting' => 'This receipt was already on file; your existing record was opened.',
@@ -7004,6 +7112,8 @@ extension on Translations {
 			'features.dashboard.ticketStatusTitle' => 'Request Status',
 			'features.dashboard.ticketOpen' => 'Open',
 			'features.dashboard.ticketInProgress' => 'Approved',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.ticketResolved' => 'Done',
 			'features.dashboard.overdueApartments' => 'Apartments with Overdue Payments',
 			'features.dashboard.apartmentCountBadge' => '{count} apartments',
@@ -7031,8 +7141,6 @@ extension on Translations {
 			'features.dashboard.noBlocksInviteMessage' => 'This site has no buildings yet. Add the first block to get started.',
 			'features.dashboard.noBlocksInviteCta' => 'Add Building to Site',
 			'features.dashboard.seeMoreOverdue' => 'See more (+{count})',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.payNow' => 'Pay Now',
 			'features.dashboard.overduePaymentsBadge' => '{count} overdue payment(s)',
 			'features.dashboard.residentOverduePaymentsBadge' => '{count} of your dues are overdue',

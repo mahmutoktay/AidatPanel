@@ -478,6 +478,10 @@ String? _mapTicket(
   if (_has(raw, 'uygunsuz ifadeler')) {
     return t.features.tickets.inappropriateContentBlocked;
   }
+  if (_has(raw, 'kendi talebinizi bildiremezsiniz') ||
+      _has(raw, 'kendi içeriğinizi bildiremezsiniz')) {
+    return t.features.tickets.reportOwnContentBlocked;
+  }
   return null;
 }
 

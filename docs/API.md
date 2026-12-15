@@ -753,7 +753,7 @@ POST   /api/v1/tickets/:id/report           # body: { ticketUpdateId? }
 PATCH  /api/v1/tickets/:id/status
 GET    /api/v1/me/tickets
 GET    /api/v1/me/ticket-restriction        # sakin — aktif kısıt
-POST   /api/v1/apartments/:apartmentId/ticket-restriction   # MANAGER, body: { ticketId, note? } — süre sabit 3 gün
+POST   /api/v1/apartments/:apartmentId/ticket-restriction   # MANAGER, body: { ticketId, note } — `note` (gerekçe, 3–300 karakter) zorunlu, sakine gösterilir; süre sabit 3 gün; sakine bildirim gider (`ticket_restricted_resident`). Kısıtlı sakinin talep açma denemesi 403 + `data: { reason, expiresAt }`
 DELETE /api/v1/apartments/:apartmentId/ticket-restriction   # MANAGER — erken kaldır
 GET    /api/v1/apartments/:apartmentId/ticket-restriction   # MANAGER
 ```

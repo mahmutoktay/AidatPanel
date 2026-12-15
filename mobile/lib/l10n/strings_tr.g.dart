@@ -1038,6 +1038,33 @@ class _Translations$features$tickets$tr implements Translations$features$tickets
 	@override String get templateAppointmentSetText => 'Daire sakini ile görüşüldü, randevu ayarlandı.';
 	@override String get templateResolvedCheck => 'Çözüldü / kontrol';
 	@override String get templateResolvedCheckText => 'Sorun giderildi, kontrol sağlandı.';
+	@override String get reportInappropriate => 'Uygunsuz içerik bildir';
+	@override String get reportSuccess => 'Bildiriminiz alındı';
+	@override String get reportOwnContentBlocked => 'Kendi içeriğinizi bildiremezsiniz';
+	@override String get badgeReported => 'Bildirilen';
+	@override String get badgeNeedsReview => 'İncelemesi gereken';
+	@override String get moderationFilterAll => 'Tümü';
+	@override String get moderationFilterReported => 'Bildirilen';
+	@override String get moderationFilterNeedsReview => 'İncelemesi gereken';
+	@override String get restrictionSheetTitle => 'Talep gönderimini kısıtla';
+	@override String get restrictionSheetSubtitle => 'Sakin yeni talep oluşturamaz; geçmiş talepler görünür kalır.';
+	@override String get restrictionSelectTicket => 'Gerekçe için bir talep seçin';
+	@override String get restrictionTicketRequired => 'Lütfen gerekçe için bir talep seçin';
+	@override String get restrictionNoTickets => 'Bu sakin için seçilebilecek talep bulunamadı.';
+	@override String get restrictionNoteLabel => 'Gerekçe (sakine gösterilir)';
+	@override String get restrictionNoteHint => 'İsterseniz kısa bir not ekleyin';
+	@override String get restrictionReasonTooShort => 'Gerekçe en az 3 karakter olmalıdır';
+	@override String get restrictionApplyAction => 'Kısıtla';
+	@override String get restrictionManageAction => 'Kısıtlama';
+	@override String get restrictionLiftAction => 'Kısıtlamayı kaldır';
+	@override String get restrictionApplied => 'Talep gönderimi kısıtlandı';
+	@override String get restrictionLifted => 'Kısıtlama kaldırıldı';
+	@override String get restrictionActiveTitle => 'Aktif kısıt';
+	@override String get restrictionQuotedTicket => 'Alıntılanan talep';
+	@override String get restrictionManagerNote => 'Yönetici notu';
+	@override String get restrictionEndsAt => 'Bitiş: {expiresAt}';
+	@override String get restrictionBannerIntro => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.';
+	@override String get restrictionBannerBody => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.';
 }
 
 // Path: features.dekont
@@ -3096,6 +3123,35 @@ extension on TranslationsTr {
 			'features.tickets.templateAppointmentSetText' => 'Daire sakini ile görüşüldü, randevu ayarlandı.',
 			'features.tickets.templateResolvedCheck' => 'Çözüldü / kontrol',
 			'features.tickets.templateResolvedCheckText' => 'Sorun giderildi, kontrol sağlandı.',
+			'features.tickets.reportInappropriate' => 'Uygunsuz içerik bildir',
+			'features.tickets.reportSuccess' => 'Bildiriminiz alındı',
+			'features.tickets.reportOwnContentBlocked' => 'Kendi içeriğinizi bildiremezsiniz',
+			'features.tickets.badgeReported' => 'Bildirilen',
+			'features.tickets.badgeNeedsReview' => 'İncelemesi gereken',
+			'features.tickets.moderationFilterAll' => 'Tümü',
+			'features.tickets.moderationFilterReported' => 'Bildirilen',
+			'features.tickets.moderationFilterNeedsReview' => 'İncelemesi gereken',
+			'features.tickets.restrictionSheetTitle' => 'Talep gönderimini kısıtla',
+			'features.tickets.restrictionSheetSubtitle' => 'Sakin yeni talep oluşturamaz; geçmiş talepler görünür kalır.',
+			'features.tickets.restrictionSelectTicket' => 'Gerekçe için bir talep seçin',
+			'features.tickets.restrictionTicketRequired' => 'Lütfen gerekçe için bir talep seçin',
+			'features.tickets.restrictionNoTickets' => 'Bu sakin için seçilebilecek talep bulunamadı.',
+			'features.tickets.restrictionNoteLabel' => 'Gerekçe (sakine gösterilir)',
+			'features.tickets.restrictionNoteHint' => 'İsterseniz kısa bir not ekleyin',
+			'features.tickets.restrictionReasonTooShort' => 'Gerekçe en az 3 karakter olmalıdır',
+			'features.tickets.restrictionApplyAction' => 'Kısıtla',
+			'features.tickets.restrictionManageAction' => 'Kısıtlama',
+			'features.tickets.restrictionLiftAction' => 'Kısıtlamayı kaldır',
+			'features.tickets.restrictionApplied' => 'Talep gönderimi kısıtlandı',
+			'features.tickets.restrictionLifted' => 'Kısıtlama kaldırıldı',
+			'features.tickets.restrictionActiveTitle' => 'Aktif kısıt',
+			'features.tickets.restrictionQuotedTicket' => 'Alıntılanan talep',
+			'features.tickets.restrictionManagerNote' => 'Yönetici notu',
+			'features.tickets.restrictionEndsAt' => 'Bitiş: {expiresAt}',
+			'features.tickets.restrictionBannerIntro' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.',
+			'features.tickets.restrictionBannerBody' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.',
+			_ => null,
+		} ?? switch (path) {
 			'features.dekont.makePaymentTitle' => 'Ödeme Yap',
 			'features.dekont.payDebtTitle' => 'Borcu Öde',
 			'features.dekont.paymentMethodTitle' => 'Ödeme Yöntemi',
@@ -3123,8 +3179,6 @@ extension on TranslationsTr {
 			'features.dekont.uploadSectionTitle' => 'Dekont yükle',
 			'features.dekont.uploadHint' => 'PDF belgesi veya fotoğraf (JPEG, PNG) (Maks. 10 MB)',
 			'features.dekont.pickFile' => 'Dosya seç',
-			_ => null,
-		} ?? switch (path) {
 			'features.dekont.upload' => 'Dekontu yükle',
 			'features.dekont.uploadSuccess' => 'Dekont yüklendi',
 			'features.dekont.uploadRecoveredExisting' => 'Bu dekont zaten kayıtlı; mevcut kaydınız açıldı.',
@@ -3610,6 +3664,8 @@ extension on TranslationsTr {
 			'features.dashboard.ticketStatusTitle' => 'Talep Durumu',
 			'features.dashboard.ticketOpen' => 'Açık',
 			'features.dashboard.ticketInProgress' => 'Onaylandı',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.ticketResolved' => 'Yapıldı',
 			'features.dashboard.overdueApartments' => 'Ödemesi Geciken Daireler',
 			'features.dashboard.apartmentCountBadge' => '{count} daire',
@@ -3637,8 +3693,6 @@ extension on TranslationsTr {
 			'features.dashboard.noBlocksInviteMessage' => 'Bu sitede henüz bina yok. İlk bloğu ekleyerek yönetime başlayabilirsiniz.',
 			'features.dashboard.noBlocksInviteCta' => 'Siteye Bina Ekle',
 			'features.dashboard.seeMoreOverdue' => 'Daha fazlası (+{count})',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.payNow' => 'Şimdi Öde',
 			'features.dashboard.overduePaymentsBadge' => '{count} gecikmiş ödeme',
 			'features.dashboard.residentOverduePaymentsBadge' => '{count} aidatınız gecikmiş',

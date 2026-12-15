@@ -13,6 +13,8 @@ jest.unstable_mockModule("../src/utils/access.js", () => ({
   assertManagerOwnsBuilding: jest.fn(),
 }));
 
+const createForUsers = jest.fn();
+jest.unstable_mockModule("../src/services/notificationService.js", () => ({ createForUsers }));
 const svc = await import("../src/services/ticketModerationService.js");
 
 beforeEach(() => {
@@ -73,5 +75,27 @@ describe("processExpiredTicketRestrictions [TST-05]", () => {
     const where = db.ticketCreationRestriction.findMany.mock.calls[0][0].where;
     expect(where.liftedAt).toBeNull();
     expect(where.expiresAt.lte).toBeInstanceOf(Date);
+  });
+});
+
+describe("restrictTicketCreationService [ARC-08]", () => {
+  test("kısıt uygulanınca sakine bildirim gider; bildirim hatası kısıtı bozmaz", async () => {
+    db.apartment = { findUnique: jest.fn() };
+    db.ticket = { findFirst: jest.fn() };
+    db.apartment.findUnique.mockResolvedValue({
+      id: "a1",
+      resident: { id: "u1", deletedAt: null },
+      building: { id: "b1", managerId: "m1" },
+    });
+    db.ticket.findFirst.mockResolvedValue({ id: "t1", title: "Ses", description: "Gürültü" });
+    tx.ticketCreationRestriction.findFirst = jest.fn().mockResolvedValue(null);
+    tx.ticketCreationRestriction.create = jest.fn();
+    db.ticketCreationRestriction.findFirst.mockResolvedValue(null);
+    createForUsers.mockRejectedValue(new Error("fcm down"));
+
+    await svc.restrictTicketCreationService("a1", "m1", { ticketId: "t1", note: "Tekrarlayan uygunsuz dil" });
+
+    expect(tx.ticketCreationRestriction.create).toHaveBeenCalled();
+    expect(createForUsers).toHaveBeenCalledWith(["u1"], expect.objectContaining({ code: "ticket_restricted_resident" }));
   });
 });
