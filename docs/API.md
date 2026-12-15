@@ -91,6 +91,8 @@ TWILIO_VERIFY_SERVICE_SID=...          # doluysa legacy OTP Verify ile gider
 NETGSM_USER=...
 NETGSM_PASS=...
 NETGSM_HEADER=AIDATPANEL
+IDENTIFIER_RATE_LIMIT_MAX=60            # opsiyonel; /auth/check-identifier IP başına 15 dk limiti (prod)
+INVITE_ATTEMPT_RATE_LIMIT_MAX=30       # opsiyonel; /auth/join, /auth/rejoin, /auth/invite/validate IP başına saatlik limit (prod)
 SMS_IP_RATE_LIMIT_MAX=10               # opsiyonel; /auth/otp/send için IP başına saatlik limit (prod varsayılanı 10)
 
 # Dekont / OCR / listeler
@@ -611,11 +613,12 @@ WSS    /api/v1/realtime?token=ACCESS_JWT
 POST   /api/v1/auth/register
 POST   /api/v1/auth/login             # body: identifier (email veya telefon) + password
 POST   /api/v1/auth/check-identifier  # purpose: manager_identifier | manager_register | manager_login | resident_phone
-                                      # Rate: authLimiter (hesap/telefon key; başarılı istek sayılmaz). strictLimiter YOK.
+                                      # Rate: authLimiter (hesap/telefon key; başarılı istek sayılmaz) + identifierLimiter (IP başına 60/15 dk, başarılılar dahil). strictLimiter YOK.
+                                      # Yanıt: { exists } — ad (name) artık dönmez [SEC-04]
 POST   /api/v1/auth/refresh
 POST   /api/v1/auth/logout            # FCM token temizler
 POST   /api/v1/auth/logout-all-devices
-POST   /api/v1/auth/join              # Legacy: email+şifre + davet kodu
+POST   /api/v1/auth/join              # Legacy: email+şifre + davet kodu (inviteAttemptLimiter: IP başına 30/saat) [SEC-05]
 POST   /api/v1/auth/invite/validate   # Public: { inviteCode } → { valid, label }
 POST   /api/v1/auth/otp/send          # e-posta OTP (manager_*); sakin telefon → 410 (Firebase kullanın)
 POST   /api/v1/auth/otp/verify        # e-posta OTP; sakin telefon → 410
@@ -646,14 +649,14 @@ POST   /api/v1/auth/reset-password
 - `POST /auth/reset-password`: `{ token, password }`
 
 **Yönetici identifier-öncelikli akış (mobil):**
-1. `POST /auth/check-identifier` `{ identifier, purpose: "manager_identifier" }` → `{ exists, name? }`
+1. `POST /auth/check-identifier` `{ identifier, purpose: "manager_identifier" }` → `{ exists }`
 2. Kayıtlıysa → `POST /auth/login`; yeniyse isim+şifre → `register` + `login`
 3. Telefon eşleşmesi kanonik 10 hane + legacy yazılışlar; **telefon tüm roller arasında tekil** — sakin numarası yönetici kaydına/profiline eklenemez (ve tersi)
 4. `POST /auth/register` `data.email` telefon-only kayıtta **null** olabilir (`User.email` opsiyonel); mobil `RegisterResponse` nullable parse eder, ardından aynı identifier ile `login` oturum açar
 5. Şifre kuralı (kayıt / sıfırlama / `PUT /me/password`): en az 6 karakter, **en az bir harf ve bir rakam**; özel karakter isteğe bağlı
 
 **Sakin telefon-öncelikli akış (mobil):**
-1. `check-identifier` (`resident_phone`) → `{ exists, name? }` → Firebase Phone Auth SMS
+1. `check-identifier` (`resident_phone`) → `{ exists }` → Firebase Phone Auth SMS
 2. SMS kodu → Firebase `idToken` → `POST /auth/firebase-phone` (login JWT veya join `requireName`)
 3. Yeni sakin: isim + davet kodu → `otp/complete-resident-join`
 4. Deep link: `https://aidatpanel.com/join?code=...` / `aidatpanel://join?code=...`

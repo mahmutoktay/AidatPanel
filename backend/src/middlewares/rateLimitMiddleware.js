@@ -14,6 +14,10 @@ import {
   OTP_MAX_REQUESTS,
   SMS_IP_WINDOW_MS,
   SMS_IP_MAX_REQUESTS,
+  IDENTIFIER_WINDOW_MS,
+  IDENTIFIER_MAX_REQUESTS,
+  INVITE_ATTEMPT_WINDOW_MS,
+  INVITE_ATTEMPT_MAX_REQUESTS,
 } from "../constants/limiterConstants.js";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -131,6 +135,46 @@ export const smsIpLimiter = rateLimit({
     success: false,
     message:
       "Bu ağdan çok fazla doğrulama kodu istendi. Lütfen bir saat sonra tekrar deneyin.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * check-identifier — IP başına, başarılı istekler dahil sayılır. authLimiter yalnızca
+ * başarısız istekleri ve numara bazlı anahtarla saydığı için tarama engellenemiyordu. [SEC-04]
+ */
+const identifierMaxRequests =
+  Number(process.env.IDENTIFIER_RATE_LIMIT_MAX) ||
+  (isProduction ? IDENTIFIER_MAX_REQUESTS : 1000);
+
+export const identifierLimiter = rateLimit({
+  windowMs: IDENTIFIER_WINDOW_MS,
+  max: identifierMaxRequests,
+  skip: () => isE2E,
+  message: {
+    success: false,
+    message: "Çok fazla sorgu yaptınız. Lütfen 15 dakika sonra tekrar deneyin.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * Davet kodu deneme limiti — IP başına, başarılı istekler dahil. Anahtar saldırganın
+ * seçtiği e-postaya bağlı olmadığı için kodun kaba kuvvetle tahmini yavaşlar. [SEC-05]
+ */
+const inviteAttemptMaxRequests =
+  Number(process.env.INVITE_ATTEMPT_RATE_LIMIT_MAX) ||
+  (isProduction ? INVITE_ATTEMPT_MAX_REQUESTS : 1000);
+
+export const inviteAttemptLimiter = rateLimit({
+  windowMs: INVITE_ATTEMPT_WINDOW_MS,
+  max: inviteAttemptMaxRequests,
+  skip: () => isE2E,
+  message: {
+    success: false,
+    message: "Çok fazla davet kodu denemesi. Lütfen bir saat sonra tekrar deneyin.",
   },
   standardHeaders: true,
   legacyHeaders: false,

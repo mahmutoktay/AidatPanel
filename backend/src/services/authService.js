@@ -146,12 +146,8 @@ export async function checkIdentifierService({ identifier, purpose }) {
           },
         });
     if (manager) {
-      const trimmedName =
-        typeof manager.name === "string" ? manager.name.trim() : "";
-      return {
-        exists: true,
-        name: trimmedName.length > 0 ? trimmedName : null,
-      };
+      // Ad bilgisi dönülmez: numara taramasıyla kişi adı sızdırılamasın [SEC-04]
+      return { exists: true };
     }
     if (isEmail) {
       await assertEmailAvailable(normalized);
@@ -203,12 +199,7 @@ export async function checkIdentifierService({ identifier, purpose }) {
       },
     });
     if (user) {
-      const trimmedName =
-        typeof user.name === "string" ? user.name.trim() : "";
-      return {
-        exists: true,
-        name: trimmedName.length > 0 ? trimmedName : null,
-      };
+      return { exists: true };
     }
     return { exists: false };
   }

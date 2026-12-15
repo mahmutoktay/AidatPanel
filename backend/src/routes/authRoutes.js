@@ -18,6 +18,8 @@ import {
 } from "../controllers/authControllers.js";
 import {
   authLimiter,
+  identifierLimiter,
+  inviteAttemptLimiter,
   otpLimiter,
   smsIpLimiter,
   strictLimiter,
@@ -38,11 +40,12 @@ router.post("/login", validate(authSchemas.login), login);
 // aynı Wi‑Fi'daki daireler + test denemeleri herkesi 1 saat kilitler.
 router.post(
   "/check-identifier",
+  identifierLimiter,
   validate(authSchemas.checkIdentifier),
   checkIdentifier
 );
 router.post("/refresh", validate(authSchemas.refreshToken), refreshToken);
-router.post("/join", validate(authSchemas.join), join);
+router.post("/join", inviteAttemptLimiter, validate(authSchemas.join), join);
 router.post("/otp/send", smsIpLimiter, otpLimiter, validate(authSchemas.otpSend), sendOtp);
 router.post("/otp/verify", otpLimiter, validate(authSchemas.otpVerify), verifyOtp);
 router.post(
@@ -57,10 +60,11 @@ router.post(
   validate(authSchemas.completeResidentJoin),
   completeResidentJoin
 );
-router.post("/invite/validate", strictLimiter, validate(authSchemas.inviteValidate), validateInvite);
+router.post("/invite/validate", inviteAttemptLimiter, strictLimiter, validate(authSchemas.inviteValidate), validateInvite);
 router.post(
   "/rejoin",
   authMiddleware,
+  inviteAttemptLimiter,
   strictLimiter,
   validate(authSchemas.rejoin),
   rejoinWithInvite
