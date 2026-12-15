@@ -114,7 +114,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** `/uploads/avatars` ve `/uploads/tickets` dizinleri `express.static` ile sunuluyor; dosya adı tahmin edilebilir (`ticket-<id>-<ms>.jpg`).
 - **Neden önemli:** Ev içi fotoğraflar ve profil fotoğrafları URL'yi bilen herkese açık.
 - **Öneri:** Statik yolları kaldırıp sahiplik kontrollü uçlar açmak; mobilin dosyaları Authorization başlığıyla indirmesi.
-- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** çözüldü (6b0852d; LEGACY_PUBLIC_UPLOADS geçiş anahtarı, cihazda görsel kontrol gerekir)
+- **Efor:** M · **Köklü:** evet (API + mobil) · **Durum:** çözüldü (6b0852d, d380626; verifier kabul; LEGACY_PUBLIC_UPLOADS geçiş anahtarı, cihazda görsel kontrol gerekir)
 
 ### SEC-07 — Hesap silme, `hesap-silme.html` ve KVKK beyanını karşılamıyor
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -130,7 +130,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   Bina silindiğinde diskteki dosyalar da kalıyor.
 - **Neden önemli:** Yayınlanmış silme beyanı koddan farklı (Play Data Safety ve KVKK riski).
 - **Öneri:** Tam anonimleştirme + dosya temizliği + Firebase `deleteUser`; ya da beyanı gerçeğe uydurmak.
-- **Efor:** L · **Köklü:** evet · **Durum:** çözüldü (dfd602e; dekont dosyası ve talep metni anonim kayıt olarak kalır; web sayfası deploy bekliyor)
+- **Efor:** L · **Köklü:** evet · **Durum:** çözüldü (verifier kabul; d380626 force_logout; dekont dosyası ve talep metni anonim kayıt olarak kalır; web sayfası deploy bekliyor)
 
 ### SEC-08 — `/auth/otp/send` ve şifre sıfırlama SMS'inde IP başına sınır yok (SMS pompalama)
 - **Önem:** P1 · **Alan:** Güvenlik
@@ -325,7 +325,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | ARC-19 | P2 | 500+ satırlık dosyalar; `dueExpenseRecalcService` ↔ `siteExpenseAllocationService` döngüsel import | `otpService.js` (919), `auth_onboarding_screen.dart` (1837) vb. | Modüllere bölmek | L | hayır | açık |
 | ARC-20 | P2 | Bina ve site gideri mantığı kopya; breakdown başlıkları API'de Türkçe sabit metin | `dueExpenseRecalcService.js:318-479`, `:143,150,331,419,634` | Tek fonksiyon; `kind` + slang | M | evet (sözleşme) | onay bekliyor |
 | ARC-21 | P2 | Para JSON sözleşmesi string/number karışık; mobil `toStringAsFixed(0)` kuruşu atıyor; `serializeDueForApi` maskelemesi | `backend/src/utils/duePaymentTotals.js:20-25`, `mobile/lib/features/dues/presentation/utils/dues_ui_helpers.dart:190,204`, `dueStatus.js:73-81` | Tek biçim; mobilde ortak formatter | M | evet (sözleşme) | kısmen düzeltildi (baf3773; mobil gösterim tek yardımcıdan, kuruş korunuyor; backend JSON string/number sözleşmesi değişmedi) |
-| ARC-22 | P2 | Bina silinince dekont/makbuz/ek dosyaları diskte kalıyor (KVKK) | `backend/src/services/buildingService.js:275-393` | Commit sonrası dosya temizliği; soft-delete | M | evet | çözüldü (4b03f7d; soft-delete yapılmadı, dosyalar commit sonrası silinir; site silme de aynı yoldan geçer) |
+| ARC-22 | P2 | Bina silinince dekont/makbuz/ek dosyaları diskte kalıyor (KVKK) | `backend/src/services/buildingService.js:275-393` | Commit sonrası dosya temizliği; soft-delete | M | evet | çözüldü (4b03f7d; verifier kabul) |
 | ARC-23 | P3 | Para zod şemalarında üst sınır ve 2 ondalık kuralı yok | `backend/src/validators/*Schemas.js` | Ortak `moneySchema` | S | hayır | düzeltildi (6d5cc91; dekont `amount` alanı kendi dönüşümüyle kaldı) |
 | ARC-24 | P3 | Hata yanıt zarfı tutarsız (`errors`/`error`/`data`), makine okunur `code` yok | `backend/src/middlewares/errorHandler.js` | Tek zarf + `code` | M | evet | onay bekliyor |
 | ARC-25 | P3 | Şemada `targetYear @default(2026)` | `backend/prisma/schema.prisma:209,310` | Varsayılanı kaldırmak | S | evet | onay bekliyor |
