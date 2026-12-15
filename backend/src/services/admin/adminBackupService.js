@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import crypto from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { existsSync } from "node:fs";
-import { mkdir, stat } from "node:fs/promises";
+import { chmod, mkdir, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGzip } from "node:zlib";
@@ -46,9 +46,56 @@ function parseDatabaseUrl() {
   return url;
 }
 
+/**
+ * DATABASE_URL'i libpq ortam değişkenlerine böler. Parola komut satırına
+ * (`ps` çıktısına) girmesin diye pg_dump'a argüman yerine PG* env ile verilir [SEC-18].
+ * @param {string} dbUrl
+ * @returns {Record<string, string>}
+ */
+export function buildPgDumpEnv(dbUrl) {
+  const u = new URL(dbUrl);
+  const env = {};
+  if (u.hostname) env.PGHOST = u.hostname;
+  if (u.port) env.PGPORT = u.port;
+  if (u.username) env.PGUSER = decodeURIComponent(u.username);
+  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  const db = decodeURIComponent(u.pathname.replace(/^\//, ""));
+  if (db) env.PGDATABASE = db;
+  const sslmode = u.searchParams.get("sslmode");
+  if (sslmode) env.PGSSLMODE = sslmode;
+  return env;
+}
+
+/**
+ * ADMIN_BACKUP_RETENTION_DAYS (varsayılan 0 = kapalı) günden eski tamamlanmış
+ * yedeklerin dosyalarını siler ve kaydı EXPIRED yapar [SEC-18].
+ * @param {Date} [now]
+ * @returns {Promise<number>} silinen yedek sayısı
+ */
+export async function pruneExpiredBackups(now = new Date()) {
+  const days = Number(process.env.ADMIN_BACKUP_RETENTION_DAYS);
+  if (!Number.isFinite(days) || days <= 0) return 0;
+
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  const old = await prisma.dbBackup.findMany({
+    where: { status: "COMPLETED", completedAt: { lt: cutoff } },
+    select: { id: true, filename: true },
+  });
+
+  const dir = getBackupDir();
+  for (const b of old) {
+    await unlink(path.join(dir, path.basename(b.filename))).catch(() => {});
+    await prisma.dbBackup.update({
+      where: { id: b.id },
+      data: { status: "EXPIRED", downloadTokenHash: null, downloadTokenExpiresAt: null },
+    });
+  }
+  return old.length;
+}
+
 export async function createBackupService(adminId, ipAddress) {
   const backupDir = getBackupDir();
-  await mkdir(backupDir, { recursive: true });
+  await mkdir(backupDir, { recursive: true, mode: 0o700 });
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const filename = `aidatpanel-${timestamp}.sql.gz`;
@@ -84,14 +131,15 @@ function runPgDump(filepath, backupId) {
   return new Promise((resolve, reject) => {
     const pgDumpBin = resolvePgDumpBinary();
     const dbUrl = parseDatabaseUrl();
-    const args = ["--dbname", dbUrl, "--no-owner", "--no-acl"];
+    const args = ["--no-owner", "--no-acl"];
 
     const pgDump = spawn(pgDumpBin, args, {
+      env: { ...process.env, ...buildPgDumpEnv(dbUrl) },
       stdio: ["ignore", "pipe", "pipe"],
       shell: process.platform === "win32" && pgDumpBin === "pg_dump",
     });
 
-    const out = createWriteStream(filepath);
+    const out = createWriteStream(filepath, { mode: 0o600 });
     const gzip = createGzip();
 
     let errMsg = "";
@@ -118,6 +166,7 @@ function runPgDump(filepath, backupId) {
 
     pipeline(pgDump.stdout, gzip, out)
       .then(async () => {
+        await chmod(filepath, 0o600).catch(() => {});
         const st = await stat(filepath);
         await prisma.dbBackup.update({
           where: { id: backupId },
@@ -127,6 +176,9 @@ function runPgDump(filepath, backupId) {
             completedAt: new Date(),
           },
         });
+        await pruneExpiredBackups().catch((err) =>
+          logger.warn({ type: "admin_backup_prune_failed", err: err?.message })
+        );
         resolve();
       })
       .catch(fail);

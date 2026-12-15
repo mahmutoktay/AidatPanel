@@ -111,6 +111,8 @@ ADMIN_JWT_SECRET=...
 # ADMIN_JWT_EXPIRES_IN=15m
 # ADMIN_REFRESH_EXPIRES_IN=8h
 # ADMIN_ALLOWED_IPS=...
+# ADMIN_BACKUP_DIR=./backups/admin
+# ADMIN_BACKUP_RETENTION_DAYS=30   # 0/boş = süresi dolan yedekler silinmez
 ```
 
 **Sağlık:** `GET /health` → DB `SELECT 1` (API prefix dışı).
