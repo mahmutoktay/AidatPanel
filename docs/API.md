@@ -671,7 +671,7 @@ GET    /api/v1/buildings                    # ?standalone=true → site altı ol
 POST   /api/v1/buildings
 GET    /api/v1/buildings/:id
 PUT    /api/v1/buildings/:id
-DELETE /api/v1/buildings/:id
+DELETE /api/v1/buildings/:id   # kayıtlar tek transaction’da silinir; commit sonrası dekont, gider makbuzu ve talep ekleri diskten de silinir (ARC-22)
 PATCH  /api/v1/buildings/:id/collection     # collectionIban?, collectionAccountTitle?, collectionIbanLabel?, paymentReferenceTemplate?
 GET    /api/v1/buildings/collection-presets # bina + site IBAN önerileri (+ label, buildingCount, siteCount)
 GET    /api/v1/buildings/:id/dashboard-summary  # data.collectedAmount = bu ay DuePayment toplamı (kısmi ödemeler dahil)

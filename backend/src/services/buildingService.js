@@ -6,6 +6,10 @@ import { assertManagerOwnsBuilding } from "../utils/access.js";
 import { assertCanAddBuilding } from "./buildingQuotaService.js";
 import { enrichBuildingWithEffective } from "./buildingConfigService.js";
 import {
+  collectBuildingFiles,
+  removeBuildingFiles,
+} from "./buildingFileCleanupService.js";
+import {
   resolveListTake,
   resolvePageLimit,
   wantsPaginatedList,
@@ -275,7 +279,10 @@ export const updateBuildingService = async (id, managerId, data) => {
 export const deleteBuildingService = async (id, managerId) => {
   await assertManagerOwnsBuilding(id, managerId);
 
-  return await prisma.$transaction(async (tx) => {
+  // KVKK [ARC-22]: kayıtlar silinince dosya yolları da kaybolur; önce topla, commit sonrası sil.
+  const files = await collectBuildingFiles(prisma, id);
+
+  const deleted = await prisma.$transaction(async (tx) => {
     // 1. Delete all DuePayments for dues of this building
     await tx.duePayment.deleteMany({
       where: {
@@ -391,6 +398,9 @@ export const deleteBuildingService = async (id, managerId) => {
       where: { id },
     });
   });
+
+  await removeBuildingFiles(id, files);
+  return deleted;
 };
 
 /**
