@@ -584,7 +584,11 @@
     "field_required": "This field is required",
     "field_too_short": "Value is too short",
     "field_too_long": "Value is too long",
-    "field_invalid": "Please enter a valid value"
+    "field_invalid": "Please enter a valid value",
+    "nameRequired": "Full name is required",
+    "nameTooShort": "Full name must be at least 2 characters",
+    "nameTooLong": "Full name can be at most 50 characters",
+    "nameInvalid": "Full name may only contain letters and spaces"
   },
   "features": {
     "buildings": {

@@ -584,7 +584,11 @@
     "field_required": "Bu alan boş bırakılamaz",
     "field_too_short": "Girilen değer çok kısa",
     "field_too_long": "Girilen değer çok uzun",
-    "field_invalid": "Geçerli bir değer giriniz"
+    "field_invalid": "Geçerli bir değer giriniz",
+    "nameRequired": "Ad soyad boş bırakılamaz",
+    "nameTooShort": "Ad soyad en az 2 karakter olmalıdır",
+    "nameTooLong": "Ad soyad en fazla 50 karakter olabilir",
+    "nameInvalid": "Ad soyad yalnızca harf ve boşluk içermelidir"
   },
   "features": {
     "buildings": {

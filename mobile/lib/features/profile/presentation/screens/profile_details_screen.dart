@@ -362,7 +362,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.name],
-                      validator: (value) => InputValidators.validateName(value),
+                      validator: InputValidators.nameErrorText,
                     ),
                     if (!isResident)
                       _InlineField(

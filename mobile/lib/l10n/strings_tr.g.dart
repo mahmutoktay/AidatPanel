@@ -490,6 +490,10 @@ class _Translations$validation$tr implements Translations$validation$en {
 	@override String get field_too_short => 'Girilen değer çok kısa';
 	@override String get field_too_long => 'Girilen değer çok uzun';
 	@override String get field_invalid => 'Geçerli bir değer giriniz';
+	@override String get nameRequired => 'Ad soyad boş bırakılamaz';
+	@override String get nameTooShort => 'Ad soyad en az 2 karakter olmalıdır';
+	@override String get nameTooLong => 'Ad soyad en fazla 50 karakter olabilir';
+	@override String get nameInvalid => 'Ad soyad yalnızca harf ve boşluk içermelidir';
 }
 
 // Path: features
@@ -2701,6 +2705,10 @@ extension on TranslationsTr {
 			'validation.field_too_short' => 'Girilen değer çok kısa',
 			'validation.field_too_long' => 'Girilen değer çok uzun',
 			'validation.field_invalid' => 'Geçerli bir değer giriniz',
+			'validation.nameRequired' => 'Ad soyad boş bırakılamaz',
+			'validation.nameTooShort' => 'Ad soyad en az 2 karakter olmalıdır',
+			'validation.nameTooLong' => 'Ad soyad en fazla 50 karakter olabilir',
+			'validation.nameInvalid' => 'Ad soyad yalnızca harf ve boşluk içermelidir',
 			'features.buildings.managerPanel' => 'Yönetici',
 			'features.buildings.buildingDetail' => 'Bina Detayı',
 			'features.buildings.addBuilding' => 'Bina Ekle',
@@ -3149,12 +3157,12 @@ extension on TranslationsTr {
 			'features.tickets.restrictionLiftAction' => 'Kısıtlamayı kaldır',
 			'features.tickets.restrictionApplied' => 'Talep gönderimi kısıtlandı',
 			'features.tickets.restrictionLifted' => 'Kısıtlama kaldırıldı',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.restrictionActiveTitle' => 'Aktif kısıt',
 			'features.tickets.restrictionQuotedTicket' => 'Alıntılanan talep',
 			'features.tickets.restrictionManagerNote' => 'Yönetici notu',
 			'features.tickets.restrictionEndsAt' => 'Bitiş: {expiresAt}',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.restrictionBannerIntro' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.',
 			'features.tickets.restrictionBannerBody' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.',
 			'features.dekont.makePaymentTitle' => 'Ödeme Yap',
@@ -3663,12 +3671,12 @@ extension on TranslationsTr {
 			'features.dashboard.pendingDekonts' => 'Bekleyen Dekont',
 			'features.dashboard.duesCollectionStatus' => 'Aidat Tahsilat Durumu',
 			'features.dashboard.financeTrendTitle' => 'Son 6 Ay',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.incomeExpenseComparison' => 'Gelir / Gider Karşılaştırması',
 			'features.dashboard.last6Months' => 'Son 6 Ay',
 			'features.dashboard.collectedDues' => 'Toplanan Aidat',
 			'features.dashboard.totalExpense' => 'Toplam Gider',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.ticketStatusTitle' => 'Talep Durumu',
 			'features.dashboard.ticketOpen' => 'Açık',
 			'features.dashboard.ticketInProgress' => 'Onaylandı',

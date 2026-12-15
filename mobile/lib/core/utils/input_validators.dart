@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'package:aidatpanel/core/utils/money_parser.dart';
+import '../../l10n/strings.g.dart';
 
 /// Input validation utilities for AidatPanel forms
 /// Provides comprehensive validation with Turkish error messages
@@ -98,6 +99,20 @@ class InputValidators {
     }
 
     return null;
+  }
+
+  /// [validateName] sonucunu ekranda gösterilecek metne çevirir; formlarda
+  /// ham anahtar ('name_required') görünmesin. [UX-27]
+  static String? nameErrorText(String? value) {
+    final key = validateName(value?.trim());
+    if (key == null) return null;
+    final v = LocaleSettings.instance.currentTranslations.validation;
+    return switch (key) {
+      'name_required' => v.nameRequired,
+      'name_too_short' => v.nameTooShort,
+      'name_too_long' => v.nameTooLong,
+      _ => v.nameInvalid,
+    };
   }
 
   /// Building name validation

@@ -1347,6 +1347,18 @@ class Translations$validation$en {
 
 	/// en: 'Please enter a valid value'
 	String get field_invalid => 'Please enter a valid value';
+
+	/// en: 'Full name is required'
+	String get nameRequired => 'Full name is required';
+
+	/// en: 'Full name must be at least 2 characters'
+	String get nameTooShort => 'Full name must be at least 2 characters';
+
+	/// en: 'Full name can be at most 50 characters'
+	String get nameTooLong => 'Full name can be at most 50 characters';
+
+	/// en: 'Full name may only contain letters and spaces'
+	String get nameInvalid => 'Full name may only contain letters and spaces';
 }
 
 // Path: features
@@ -6155,6 +6167,10 @@ extension on Translations {
 			'validation.field_too_short' => 'Value is too short',
 			'validation.field_too_long' => 'Value is too long',
 			'validation.field_invalid' => 'Please enter a valid value',
+			'validation.nameRequired' => 'Full name is required',
+			'validation.nameTooShort' => 'Full name must be at least 2 characters',
+			'validation.nameTooLong' => 'Full name can be at most 50 characters',
+			'validation.nameInvalid' => 'Full name may only contain letters and spaces',
 			'features.buildings.managerPanel' => 'Manager',
 			'features.buildings.buildingDetail' => 'Building Detail',
 			'features.buildings.addBuilding' => 'Add Building',
@@ -6603,12 +6619,12 @@ extension on Translations {
 			'features.tickets.restrictionLiftAction' => 'Lift restriction',
 			'features.tickets.restrictionApplied' => 'Request submission restricted',
 			'features.tickets.restrictionLifted' => 'Restriction lifted',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.restrictionActiveTitle' => 'Active restriction',
 			'features.tickets.restrictionQuotedTicket' => 'Quoted request',
 			'features.tickets.restrictionManagerNote' => 'Manager note',
 			'features.tickets.restrictionEndsAt' => 'Ends: {expiresAt}',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.restrictionBannerIntro' => 'Your ability to submit new requests is temporarily restricted.',
 			'features.tickets.restrictionBannerBody' => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.',
 			'features.dekont.makePaymentTitle' => 'Make Payment',
@@ -7117,12 +7133,12 @@ extension on Translations {
 			'features.dashboard.pendingDekonts' => 'Pending Receipts',
 			'features.dashboard.duesCollectionStatus' => 'Dues Collection Status',
 			'features.dashboard.financeTrendTitle' => 'Last 6 Months',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.incomeExpenseComparison' => 'Income / Expense Comparison',
 			'features.dashboard.last6Months' => 'Last 6 Months',
 			'features.dashboard.collectedDues' => 'Collected Dues',
 			'features.dashboard.totalExpense' => 'Total Expenses',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.ticketStatusTitle' => 'Request Status',
 			'features.dashboard.ticketOpen' => 'Open',
 			'features.dashboard.ticketInProgress' => 'Approved',
