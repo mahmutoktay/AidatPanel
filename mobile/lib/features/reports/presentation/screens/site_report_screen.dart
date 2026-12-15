@@ -7,6 +7,8 @@ import '../../../../shared/widgets/dashboard_secondary_scaffold.dart';
 import '../../domain/entities/report_entity.dart';
 import '../providers/report_provider.dart';
 import '../screens/report_preview_screen.dart';
+import '../../../../shared/widgets/toast_overlay.dart';
+import '../../../../core/utils/user_error_message.dart';
 
 class SiteReportScreen extends ConsumerStatefulWidget {
   final String siteId;
@@ -49,11 +51,14 @@ class _SiteReportScreenState extends ConsumerState<SiteReportScreen> {
         result: result,
         subtitle: widget.siteName,
       );
+      // Önizlemeden dönünce "indiriliyor" ekranında takılı kalma. [UX-25]
+      if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ref.read(toastProvider.notifier).show(
+            userFacingError(e),
+            type: ToastType.error,
+          );
       Navigator.of(context).pop();
     }
   }
