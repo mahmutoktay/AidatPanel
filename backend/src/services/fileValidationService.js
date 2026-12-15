@@ -114,24 +114,19 @@ export async function validateDekontUploadFileFromPath(filePath, file) {
   return new Promise((resolve, reject) => {
     const hashStream = crypto.createHash("sha256");
     const readStreamForHash = fs.createReadStream(filePath);
-    let isPdfSignatureValid = true;
-    let bytesRead = 0;
-    let pdfChecked = false;
+    let head = Buffer.alloc(0);
 
     readStreamForHash.on('data', (chunk) => {
       hashStream.update(chunk);
-      
-      if (mime === "application/pdf" && !pdfChecked) {
-        if (bytesRead === 0 && chunk.length >= 5) {
-          isPdfSignatureValid = chunk.subarray(0, 5).toString("utf8") === "%PDF-";
-          pdfChecked = true;
-        }
+
+      // İlk parça 5 bayttan kısa gelse bile imza için ilk 5 bayt biriktirilir [TST-07]
+      if (head.length < 5) {
+        head = Buffer.concat([head, chunk.subarray(0, 5 - head.length)]);
       }
-      bytesRead += chunk.length;
     });
 
     readStreamForHash.on('end', () => {
-      if (mime === "application/pdf" && !isPdfSignatureValid) {
+      if (mime === "application/pdf" && head.toString("latin1") !== "%PDF-") {
         resolve({ ok: false, code: 400, message: "Geçersiz PDF dosyası." });
         return;
       }
