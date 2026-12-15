@@ -5116,8 +5116,8 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Invitation Code'
 	String get residentInviteCodeLabel => 'Invitation Code';
 
-	/// en: 'e.g. APF-45532'
-	String get residentInviteCodeHint => 'e.g. APF-45532';
+	/// en: 'e.g. APB-794-11FF'
+	String get residentInviteCodeHint => 'e.g. APB-794-11FF';
 
 	/// en: 'Please enter your full name.'
 	String get residentNameRequired => 'Please enter your full name.';
@@ -6387,7 +6387,7 @@ extension on Translations {
 			'features.auth.onboarding.residentInviteSubtitle' => 'Please enter the invitation code you received from your manager to continue.',
 			'features.auth.onboarding.residentJoinButton' => 'Join Apartment',
 			'features.auth.onboarding.residentInviteCodeLabel' => 'Invitation Code',
-			'features.auth.onboarding.residentInviteCodeHint' => 'e.g. APF-45532',
+			'features.auth.onboarding.residentInviteCodeHint' => 'e.g. APB-794-11FF',
 			'features.auth.onboarding.residentNameRequired' => 'Please enter your full name.',
 			'features.apartments.residentPanel' => 'Resident',
 			'features.tickets.myTickets' => 'My requests',

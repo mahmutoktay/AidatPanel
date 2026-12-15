@@ -931,7 +931,7 @@
         "residentInviteSubtitle": "Please enter the invitation code you received from your manager to continue.",
         "residentJoinButton": "Join Apartment",
         "residentInviteCodeLabel": "Invitation Code",
-        "residentInviteCodeHint": "e.g. APF-45532",
+        "residentInviteCodeHint": "e.g. APB-794-11FF",
         "residentNameRequired": "Please enter your full name."
       }
     },

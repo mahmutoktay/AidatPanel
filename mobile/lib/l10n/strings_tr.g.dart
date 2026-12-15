@@ -466,9 +466,9 @@ class _Translations$validation$tr implements Translations$validation$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get emailRequired => 'Email adresi boş bırakılamaz';
-	@override String get emailInvalid => 'Geçerli bir email adresi giriniz';
-	@override String get emailTooLong => 'Email adresi çok uzun';
+	@override String get emailRequired => 'E-posta adresi boş bırakılamaz';
+	@override String get emailInvalid => 'Geçerli bir e-posta adresi giriniz';
+	@override String get emailTooLong => 'E-posta adresi çok uzun';
 	@override String get phoneRequired => 'Telefon numarası boş bırakılamaz';
 	@override String get phoneInvalid => 'Telefon numarası 10 haneli olmalıdır';
 	@override String get passwordRequired => 'Şifre boş bırakılamaz';
@@ -889,12 +889,12 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get splashConnectionHint => 'İnternet bağlantını kontrol edip tekrar dene.';
 	@override String get skipToLogin => 'Giriş ekranına git';
 	@override String get phone => 'Telefon';
-	@override String get email => 'Email';
+	@override String get email => 'E-posta';
 	@override String get phoneHint => '5XX XXX XX XX';
 	@override String get emailHint => 'ornek@email.com';
 	@override String get password => 'Şifre';
 	@override String get passwordHint => '••••••••';
-	@override String get emailLogin => 'Email ile Giriş Yap';
+	@override String get emailLogin => 'E-posta ile Giriş Yap';
 	@override String get phoneLogin => 'Telefon ile Giriş Yap';
 	@override String get or => 'veya';
 	@override String get noAccount => 'Hesabınız yok mu? Kaydolun';
@@ -920,7 +920,7 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get hasSpecialChar => 'Özel karakter (isteğe bağlı)';
 	@override String get confirmPassword => 'Şifre Tekrar';
 	@override String get passwordsDoNotMatch => 'Şifreler eşleşmiyor';
-	@override String get emailAndPasswordRequired => 'Email ve şifre boş bırakılamaz';
+	@override String get emailAndPasswordRequired => 'E-posta ve şifre boş bırakılamaz';
 	@override String get hasAccount => 'Zaten hesabınız var mı? Giriş yapın';
 	@override String get joinApartment => 'Apartmana Katıl';
 	@override String get inviteCode => 'Davet Kodu';
@@ -1923,7 +1923,7 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get residentInviteSubtitle => 'Yöneticinizden aldığınız davet kodunu girerek devam etmenizi rica ederiz.';
 	@override String get residentJoinButton => 'Apartmana Katıl';
 	@override String get residentInviteCodeLabel => 'Davet Kodu';
-	@override String get residentInviteCodeHint => 'Örn: APF-45532';
+	@override String get residentInviteCodeHint => 'Örn: APB-794-11FF';
 	@override String get residentNameRequired => 'Lütfen ad soyadınızı girin.';
 }
 
@@ -2643,9 +2643,9 @@ extension on TranslationsTr {
 			'common.errorKeys.downloadFallbackShare' => 'Paylaşım ekranı açıldı.',
 			'common.errorKeys.downloadError' => 'Dosya indirilirken bir hata oluştu.',
 			'common.errorKeys.galleryPermissionDenied' => 'Galeriye erişim izni reddedildi.',
-			'validation.emailRequired' => 'Email adresi boş bırakılamaz',
-			'validation.emailInvalid' => 'Geçerli bir email adresi giriniz',
-			'validation.emailTooLong' => 'Email adresi çok uzun',
+			'validation.emailRequired' => 'E-posta adresi boş bırakılamaz',
+			'validation.emailInvalid' => 'Geçerli bir e-posta adresi giriniz',
+			'validation.emailTooLong' => 'E-posta adresi çok uzun',
 			'validation.phoneRequired' => 'Telefon numarası boş bırakılamaz',
 			'validation.phoneInvalid' => 'Telefon numarası 10 haneli olmalıdır',
 			'validation.passwordRequired' => 'Şifre boş bırakılamaz',
@@ -2841,12 +2841,12 @@ extension on TranslationsTr {
 			'features.auth.splashConnectionHint' => 'İnternet bağlantını kontrol edip tekrar dene.',
 			'features.auth.skipToLogin' => 'Giriş ekranına git',
 			'features.auth.phone' => 'Telefon',
-			'features.auth.email' => 'Email',
+			'features.auth.email' => 'E-posta',
 			'features.auth.phoneHint' => '5XX XXX XX XX',
 			'features.auth.emailHint' => 'ornek@email.com',
 			'features.auth.password' => 'Şifre',
 			'features.auth.passwordHint' => '••••••••',
-			'features.auth.emailLogin' => 'Email ile Giriş Yap',
+			'features.auth.emailLogin' => 'E-posta ile Giriş Yap',
 			'features.auth.phoneLogin' => 'Telefon ile Giriş Yap',
 			'features.auth.or' => 'veya',
 			'features.auth.noAccount' => 'Hesabınız yok mu? Kaydolun',
@@ -2872,7 +2872,7 @@ extension on TranslationsTr {
 			'features.auth.hasSpecialChar' => 'Özel karakter (isteğe bağlı)',
 			'features.auth.confirmPassword' => 'Şifre Tekrar',
 			'features.auth.passwordsDoNotMatch' => 'Şifreler eşleşmiyor',
-			'features.auth.emailAndPasswordRequired' => 'Email ve şifre boş bırakılamaz',
+			'features.auth.emailAndPasswordRequired' => 'E-posta ve şifre boş bırakılamaz',
 			'features.auth.hasAccount' => 'Zaten hesabınız var mı? Giriş yapın',
 			'features.auth.joinApartment' => 'Apartmana Katıl',
 			'features.auth.inviteCode' => 'Davet Kodu',
@@ -3001,7 +3001,7 @@ extension on TranslationsTr {
 			'features.auth.onboarding.residentInviteSubtitle' => 'Yöneticinizden aldığınız davet kodunu girerek devam etmenizi rica ederiz.',
 			'features.auth.onboarding.residentJoinButton' => 'Apartmana Katıl',
 			'features.auth.onboarding.residentInviteCodeLabel' => 'Davet Kodu',
-			'features.auth.onboarding.residentInviteCodeHint' => 'Örn: APF-45532',
+			'features.auth.onboarding.residentInviteCodeHint' => 'Örn: APB-794-11FF',
 			'features.auth.onboarding.residentNameRequired' => 'Lütfen ad soyadınızı girin.',
 			'features.apartments.residentPanel' => 'Sakin',
 			'features.tickets.myTickets' => 'Taleplerim',
