@@ -23,6 +23,8 @@ import '../providers/manager_ticket_filter_provider.dart';
 import '../providers/manager_ticket_moderation_filter_provider.dart';
 import '../utils/ticket_labels.dart';
 import '../widgets/ticket_list_card.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
+import '../../../../core/utils/user_error_message.dart';
 
 class ManagerTicketsScreen extends ConsumerStatefulWidget {
   const ManagerTicketsScreen({
@@ -198,7 +200,8 @@ class _ManagerTicketsScreenState extends ConsumerState<ManagerTicketsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final buildings = ref.watch(buildingsStoreProvider).value ?? [];
+    final buildingsAsync = ref.watch(buildingsStoreProvider);
+    final buildings = buildingsAsync.value ?? [];
     final state = ref.watch(ticketsNotifierProvider);
     final t = context.t.features.tickets;
     final filtered = _filteredTickets(state.tickets);
@@ -243,7 +246,28 @@ class _ManagerTicketsScreenState extends ConsumerState<ManagerTicketsScreen> {
               ),
         list: RefreshIndicator(
           onRefresh: _loadCurrentScope,
-          child: buildings.isEmpty
+          child: buildings.isEmpty && buildingsAsync.isLoading
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 200),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                )
+              // Bina listesi yüklenemediyse "henüz binanız yok" deme. [UX-22]
+              : buildings.isEmpty && buildingsAsync.hasError
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    AsyncErrorWidget(
+                      message: userFacingError(buildingsAsync.error!),
+                      onRetry: () => ref
+                          .read(buildingsStoreProvider.notifier)
+                          .loadBuildings(),
+                    ),
+                  ],
+                )
+              : buildings.isEmpty
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
@@ -304,21 +328,10 @@ class _ManagerTicketsScreenState extends ConsumerState<ManagerTicketsScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.sizeOf(context).height * 0.15),
-          Center(
-            child: Padding(
-              padding: AppSizes.screenBodyScrollPadding,
-              child: Column(
-                children: [
-                  Text(state.error ?? t.loadError, textAlign: TextAlign.center),
-                  const SizedBox(height: AppSizes.spacingM),
-                  FilledButton(
-                    onPressed: _loadCurrentScope,
-                    child: Text(context.t.common.tryAgain),
-                  ),
-                ],
-              ),
-            ),
+          SizedBox(height: MediaQuery.sizeOf(context).height * 0.1),
+          AsyncErrorWidget(
+            message: state.error ?? t.loadError,
+            onRetry: () => unawaited(_loadCurrentScope()),
           ),
         ],
       );

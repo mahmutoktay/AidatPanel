@@ -20,6 +20,7 @@ import 'apartment_details_bottom_toolbar.dart';
 import '../../../tickets/presentation/providers/ticket_restriction_provider.dart';
 import '../../../tickets/presentation/widgets/ticket_restriction_sheet.dart';
 import '../../../../core/utils/tr_text_case.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ApartmentDetailsSheet {
   static void _afterApartmentSheetClosed(
@@ -225,12 +226,13 @@ class _OccupiedApartmentSheet extends ConsumerWidget {
               padding: EdgeInsets.symmetric(vertical: AppSizes.spacingXL),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (error, _) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSizes.spacingL),
-              child: Text(
-                userFacingError(error),
-                style: AppTypography.body2.copyWith(color: AppColors.statusRed),
-                textAlign: TextAlign.center,
+            error: (error, _) => AsyncErrorWidget(
+              message: userFacingError(error),
+              onRetry: () => ref.invalidate(
+                apartmentDuesHistoryProvider((
+                  buildingId: apt.buildingId,
+                  apartmentId: apt.id,
+                )),
               ),
             ),
             data: (items) => ApartmentAccountSummaryList(items: items),

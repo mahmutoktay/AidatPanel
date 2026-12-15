@@ -26,6 +26,7 @@ import '../widgets/delete_account_sheet.dart';
 import '../widgets/logout_all_devices_tile.dart';
 import '../widgets/phone_change_otp_sheet.dart';
 import '../../../../core/utils/tr_text_case.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 /// Ayarlar → Profil bilgileri.
 ///
@@ -319,30 +320,9 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     }
 
     if (user == null) {
-      return Center(
-        child: Padding(
-          padding: ProfileSettingsUi.screenPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                profileState.error ?? t.common.unexpectedError,
-                style: ProfileSettingsUi.handle,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () =>
-                      ref.read(profileNotifierProvider.notifier).loadProfile(),
-                  style: ProfileSettingsUi.primaryButton,
-                  child: Text(t.common.tryAgain),
-                ),
-              ),
-            ],
-          ),
-        ),
+      return AsyncErrorWidget(
+        message: profileState.error ?? t.common.unexpectedError,
+        onRetry: () => ref.read(profileNotifierProvider.notifier).loadProfile(),
       );
     }
 

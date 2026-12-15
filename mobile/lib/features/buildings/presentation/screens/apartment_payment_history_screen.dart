@@ -15,6 +15,7 @@ import '../../../dues/presentation/utils/dues_ui_helpers.dart';
 import '../../../dues/presentation/widgets/due_transaction_status_chip.dart';
 import '../providers/apartment_payment_history_provider.dart';
 import '../utils/apartment_ui_utils.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ApartmentPaymentHistoryScreen extends ConsumerWidget {
   const ApartmentPaymentHistoryScreen({
@@ -81,16 +82,13 @@ class ApartmentPaymentHistoryScreen extends ConsumerWidget {
           Expanded(
             child: historyAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(
-                child: Padding(
-                  padding: AppSizes.screenBodyScrollPadding,
-                  child: Text(
-                    userFacingError(error),
-                    textAlign: TextAlign.center,
-                    style: AppTypography.body2.copyWith(
-                      color: AppColors.statusRed,
-                    ),
-                  ),
+              error: (error, _) => AsyncErrorWidget(
+                message: userFacingError(error),
+                onRetry: () => ref.invalidate(
+                  apartmentPaymentHistoryProvider((
+                    buildingId: buildingId,
+                    apartmentId: apartmentId,
+                  )),
                 ),
               ),
               data: (items) {

@@ -12,6 +12,7 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../domain/entities/subscription_entity.dart';
 import '../providers/subscription_provider.dart';
 import '../../../../core/utils/tr_text_case.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   final VoidCallback onBuyBasicMonthly;
@@ -91,6 +92,17 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               ),
             ],
           ),
+        ),
+      );
+    }
+
+    if (subscriptionState.loadError != null &&
+        subscriptionState.subscription == null) {
+      return DashboardSecondaryScaffold(
+        title: t.title,
+        body: AsyncErrorWidget(
+          message: subscriptionState.loadError!,
+          onRetry: () => ref.read(subscriptionNotifierProvider.notifier).load(),
         ),
       );
     }

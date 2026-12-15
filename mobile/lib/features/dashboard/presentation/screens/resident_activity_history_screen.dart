@@ -20,6 +20,7 @@ import '../../domain/activity_history_range.dart';
 import '../../domain/resident_home_activity_item.dart';
 import '../widgets/activity_history/activity_history_range_bar.dart';
 import '../widgets/resident_home/resident_home_activity_row.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ResidentActivityHistoryScreen extends ConsumerStatefulWidget {
   const ResidentActivityHistoryScreen({super.key});
@@ -159,6 +160,17 @@ class _ResidentActivityHistoryScreenState
                           Center(child: CircularProgressIndicator()),
                         ],
                       )
+                    : feed.isEmpty && transactionsState.error != null
+                        // Hata "hareket yok" gibi görünmesin. [UX-22]
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              AsyncErrorWidget(
+                                message: transactionsState.error!,
+                                onRetry: _refresh,
+                              ),
+                            ],
+                          )
                     : feed.isEmpty
                         ? ListView(
                             physics: const AlwaysScrollableScrollPhysics(),

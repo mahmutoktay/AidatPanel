@@ -93,7 +93,9 @@ class _ResidentDuesTabState extends ConsumerState<ResidentDuesTab>
             bottom: AppSizes.spacingXL,
           ),
           children: [
-            if (!duesState.isLoading || duesState.dues.isNotEmpty) ...[
+            // Hata + boş listede yeşil "aidatlarınız güncel" bandı yanıltır. [UX-22]
+            if ((!duesState.isLoading || duesState.dues.isNotEmpty) &&
+                !(duesState.error != null && duesState.dues.isEmpty)) ...[
               ResidentDuesStatusBanner(dues: displayDues),
               const SizedBox(height: AppSizes.spacingM),
             ],

@@ -25,6 +25,7 @@ import '../../../dues/presentation/widgets/due_breakdown_section.dart';
 import '../providers/dekont_provider.dart';
 import '../providers/share_intent_provider.dart';
 import '../widgets/copy_payment_field.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class MakePaymentScreen extends ConsumerStatefulWidget {
   final String? preselectedDueId;
@@ -241,7 +242,16 @@ class _MakePaymentScreenState extends ConsumerState<MakePaymentScreen> {
                     label: t.referenceLabel,
                     value: paymentState.collection!.paymentReference,
                   ),
-                ] else
+                ] else if (paymentState.collection == null &&
+                    paymentState.error != null)
+                  // Bilgi yüklenemediyse "tahsilat yapılandırılmadı" deme. [UX-22]
+                  AsyncErrorWidget(
+                    message: paymentState.error!,
+                    onRetry: () => ref
+                        .read(makePaymentNotifierProvider.notifier)
+                        .loadPaymentInfo(),
+                  )
+                else
                   DashboardSurfaceCard(
                     child: Text(
                       t.collectionNotConfigured,
@@ -258,7 +268,20 @@ class _MakePaymentScreenState extends ConsumerState<MakePaymentScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSizes.spacingS),
-                if (pendingDues.isEmpty)
+                if (pendingDues.isEmpty && duesState.isLoading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: AppSizes.spacingL),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (pendingDues.isEmpty &&
+                    duesState.error != null &&
+                    duesState.dues.isEmpty)
+                  AsyncErrorWidget(
+                    message: duesState.error!,
+                    onRetry: () =>
+                        ref.read(duesNotifierProvider.notifier).loadMyDues(),
+                  )
+                else if (pendingDues.isEmpty)
                   DashboardSurfaceCard(
                     child: Text(
                       t.noPendingDues,

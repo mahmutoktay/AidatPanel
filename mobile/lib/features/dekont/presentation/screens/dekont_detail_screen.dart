@@ -35,6 +35,7 @@ import '../utils/dekont_parsed_fields.dart';
 import '../widgets/dekont_detail_file_row.dart';
 import '../widgets/dekont_system_info_section.dart';
 import 'package:aidatpanel/core/utils/money_parser.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class DekontDetailScreen extends ConsumerStatefulWidget {
   final String dekontId;
@@ -297,25 +298,9 @@ class _DekontDetailScreenState extends ConsumerState<DekontDetailScreen>
 
     final body = detail.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(
-        child: Padding(
-          padding: AppSizes.screenBodyScrollPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                userFacingError(e, context: ApiMessageContext.dekont),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSizes.spacingM),
-              FilledButton(
-                onPressed: () =>
-                    ref.invalidate(dekontDetailProvider(widget.dekontId)),
-                child: Text(context.t.common.tryAgain),
-              ),
-            ],
-          ),
-        ),
+      error: (e, _) => AsyncErrorWidget(
+        message: userFacingError(e, context: ApiMessageContext.dekont),
+        onRetry: () => ref.invalidate(dekontDetailProvider(widget.dekontId)),
       ),
       data: (dekont) {
         return RefreshIndicator(

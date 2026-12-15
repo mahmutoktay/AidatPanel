@@ -12,6 +12,7 @@ import '../../data/datasources/subscription_remote_datasource.dart';
 import '../../data/repositories/subscription_repository_impl.dart';
 import '../../domain/entities/subscription_entity.dart';
 import '../../domain/repositories/subscription_repository.dart';
+import '../../../../core/utils/user_error_message.dart';
 
 final subscriptionRemoteDataSourceProvider =
     Provider<SubscriptionRemoteDataSource>((ref) {
@@ -32,6 +33,10 @@ class SubscriptionState {
   final SubscriptionEntity? subscription;
   final SubscriptionStorePrices storePrices;
   final String? error;
+
+  /// Abonelik bilgisi alınamadı (kullanıcıya gösterilecek metin). Ekran bunu
+  /// "aktif abonelik yok" yerine hata + yeniden dene olarak gösterir. [UX-22]
+  final String? loadError;
   final String? purchaseError;
   final String? successMessage;
 
@@ -41,6 +46,7 @@ class SubscriptionState {
     this.subscription,
     this.storePrices = SubscriptionStorePrices.empty,
     this.error,
+    this.loadError,
     this.purchaseError,
     this.successMessage,
   });
@@ -54,6 +60,8 @@ class SubscriptionState {
     SubscriptionEntity? subscription,
     SubscriptionStorePrices? storePrices,
     String? error,
+    String? loadError,
+    bool clearLoadError = false,
     String? purchaseError,
     String? successMessage,
     bool clearSubscription = false,
@@ -69,6 +77,7 @@ class SubscriptionState {
           : (subscription ?? this.subscription),
       storePrices: storePrices ?? this.storePrices,
       error: clearError ? null : (error ?? this.error),
+      loadError: clearLoadError ? null : (loadError ?? this.loadError),
       purchaseError: clearPurchaseError
           ? null
           : (purchaseError ?? this.purchaseError),
@@ -96,10 +105,12 @@ class SubscriptionNotifier extends Notifier<SubscriptionState> {
 
     // Backend'den abonelik bilgisini al
     SubscriptionEntity? sub;
+    String? loadError;
     try {
       sub = await _repository.getMySubscription();
     } catch (e) {
       debugPrint('[Subscription] Backend subscription fetch failed: $e');
+      loadError = userFacingError(e);
     }
 
     // RevenueCat'ten fiyatları al (başarısız olursa fallback kullan)
@@ -118,6 +129,8 @@ class SubscriptionNotifier extends Notifier<SubscriptionState> {
       subscription: sub,
       storePrices: prices,
       clearError: true,
+      loadError: loadError,
+      clearLoadError: loadError == null,
     );
   }
 

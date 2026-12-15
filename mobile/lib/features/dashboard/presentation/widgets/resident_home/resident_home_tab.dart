@@ -170,6 +170,9 @@ class _ResidentHomeTabState extends ConsumerState<ResidentHomeTab> {
                   key: FeatureTourTargets.summary,
                   dues: duesState.dues,
                   isLoading: duesState.isLoading,
+                  error: duesState.error,
+                  onRetry: () =>
+                      ref.read(duesNotifierProvider.notifier).loadMyDues(),
                 ),
               const SizedBox(height: AppSizes.spacingM),
               ResidentHomeQuickActionsRow(
@@ -186,6 +189,8 @@ class _ResidentHomeTabState extends ConsumerState<ResidentHomeTab> {
                 dues: duesState.dues,
                 isLoading: isFeedLoading,
                 onOpenAnnouncement: _openAnnouncement,
+                error: transactionsState.error,
+                onRetry: _refresh,
               ),
             ],
           ),

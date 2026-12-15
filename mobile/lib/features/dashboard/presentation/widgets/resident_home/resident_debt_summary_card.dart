@@ -7,6 +7,7 @@ import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/strings.g.dart';
 import '../../../../../shared/theme/dashboard_screen_style.dart';
+import '../../../../../shared/widgets/async_error_widget.dart';
 import '../../../../dues/domain/entities/due_entity.dart';
 import '../../../../dues/domain/resident_debt_summary.dart';
 import '../../../../dues/presentation/utils/dues_ui_helpers.dart';
@@ -17,10 +18,16 @@ class ResidentDebtSummaryCard extends StatelessWidget {
     super.key,
     required this.dues,
     required this.isLoading,
+    this.error,
+    this.onRetry,
   });
 
   final List<DueEntity> dues;
   final bool isLoading;
+
+  /// Aidatlar yüklenemediyse "borcunuz yok" yerine hata + yeniden dene. [UX-22]
+  final String? error;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +37,12 @@ class ResidentDebtSummaryCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSizes.spacingXL),
           child: Center(child: CircularProgressIndicator()),
         ),
+      );
+    }
+
+    if (error != null && dues.isEmpty && onRetry != null) {
+      return _CardShell(
+        child: AsyncErrorWidget(message: error!, onRetry: onRetry!),
       );
     }
 

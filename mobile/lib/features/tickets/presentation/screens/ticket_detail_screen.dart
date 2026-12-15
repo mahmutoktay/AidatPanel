@@ -20,6 +20,7 @@ import '../widgets/ticket_detail_manager_actions.dart';
 import '../widgets/ticket_detail_resident_info_card.dart';
 import '../widgets/ticket_detail_timeline.dart';
 import '../widgets/ticket_status_stepper.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class TicketDetailScreen extends ConsumerStatefulWidget {
   final String ticketId;
@@ -170,21 +171,9 @@ class _TicketDetailScreenState extends ConsumerState<TicketDetailScreen> {
             },
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: AppSizes.screenBodyScrollPadding,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(userFacingError(e), textAlign: TextAlign.center),
-                const SizedBox(height: AppSizes.spacingM),
-                FilledButton(
-                  onPressed: _reload,
-                  child: Text(context.t.common.tryAgain),
-                ),
-              ],
-            ),
-          ),
+        error: (e, _) => AsyncErrorWidget(
+          message: userFacingError(e),
+          onRetry: _reload,
         ),
         data: (ticket) => RefreshIndicator(
           onRefresh: _reload,

@@ -105,7 +105,7 @@ class _ResidentTicketsTabState extends ConsumerState<ResidentTicketsTab> {
 
                 // An API error must not render as the empty state. [UX-01]
                 if (ticketsState.error != null && tickets.isEmpty) {
-                  if (index == 0) {
+                  if (ticketIndex == 0) {
                     return AsyncErrorWidget(
                       message: ticketsState.error!,
                       onRetry: () => ref

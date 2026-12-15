@@ -168,7 +168,8 @@ class _ManagerDekontsScreenState extends ConsumerState<ManagerDekontsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final buildings = ref.watch(buildingsStoreProvider).value ?? [];
+    final buildingsAsync = ref.watch(buildingsStoreProvider);
+    final buildings = buildingsAsync.value ?? [];
     final state = ref.watch(managerDekontsNotifierProvider);
     final t = context.t.features.dekont;
     final buildingId = _filterScope.buildingId;
@@ -201,7 +202,28 @@ class _ManagerDekontsScreenState extends ConsumerState<ManagerDekontsScreen> {
               ),
         list: RefreshIndicator(
           onRefresh: _loadCurrentBuilding,
-          child: buildings.isEmpty
+          child: buildings.isEmpty && buildingsAsync.isLoading
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 200),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                )
+              // Bina listesi yüklenemediyse "henüz binanız yok" deme. [UX-22]
+              : buildings.isEmpty && buildingsAsync.hasError
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    AsyncErrorWidget(
+                      message: userFacingError(buildingsAsync.error!),
+                      onRetry: () => ref
+                          .read(buildingsStoreProvider.notifier)
+                          .loadBuildings(),
+                    ),
+                  ],
+                )
+              : buildings.isEmpty
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [

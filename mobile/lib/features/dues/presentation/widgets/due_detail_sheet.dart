@@ -16,6 +16,8 @@ import '../providers/due_payment_detail_provider.dart';
 import '../utils/dues_ui_helpers.dart';
 import 'due_breakdown_section.dart';
 import 'due_transaction_status_chip.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
+import '../../../../core/utils/user_error_message.dart';
 
 class DueDetailSheet extends ConsumerWidget {
   const DueDetailSheet({
@@ -155,7 +157,18 @@ class DueDetailSheet extends ConsumerWidget {
                   ),
                 ),
               ),
-              error: (_, _) => const SizedBox.shrink(),
+              error: (error, _) => Padding(
+                padding: const EdgeInsets.only(top: AppSizes.spacingM),
+                child: AsyncErrorWidget(
+                  message: userFacingError(error),
+                  onRetry: () => ref.invalidate(
+                    duePaymentDetailProvider((
+                      buildingId: buildingId!,
+                      dueId: due.id,
+                    )),
+                  ),
+                ),
+              ),
               data: (transaction) {
                 if (transaction == null) return const SizedBox.shrink();
                 return Padding(
