@@ -662,18 +662,22 @@ class _ProfileHero extends StatelessWidget {
                     userName: userName,
                     onTap: onAvatarTap,
                   ),
-                  Material(
-                    color: ProfileSettingsUi.ink,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      onTap: onAvatarTap,
-                      customBorder: const CircleBorder(),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.photo_camera_outlined,
-                          size: 14,
-                          color: AppColors.actionButtonForeground,
+                  // Rozet 26dp idi; 36dp + etiket (avatarın kendisi de dokunulabilir). [UX-29]
+                  Tooltip(
+                    message: t.features.profile.avatarChooseSource,
+                    child: Material(
+                      color: ProfileSettingsUi.ink,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        onTap: onAvatarTap,
+                        customBorder: const CircleBorder(),
+                        child: Padding(
+                          padding: const EdgeInsets.all(9),
+                          child: Icon(
+                            Icons.photo_camera_outlined,
+                            size: 18,
+                            color: AppColors.actionButtonForeground,
+                          ),
                         ),
                       ),
                     ),

@@ -227,7 +227,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
         children: [
           _buildFileIcon(
             isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
-            isPdf ? Colors.red[700]! : AppColors.brand,
+            isPdf ? AppColors.error : AppColors.brand,
           ),
           const SizedBox(width: AppSizes.spacingM),
           Expanded(

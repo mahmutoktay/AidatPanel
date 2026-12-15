@@ -201,7 +201,10 @@ class _OccupiedResidentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (showSelection) ...[
-                  SizedBox(
+                  // Seçim durumu ekran okuyucuya da bildirilir. [UX-29]
+                  Semantics(
+                    checked: selected,
+                    child: SizedBox(
                     width: AppSizes.minTouchTarget,
                     height: AppSizes.minTouchTarget,
                     child: Icon(
@@ -213,6 +216,7 @@ class _OccupiedResidentCard extends StatelessWidget {
                           : AppColors.textSecondary,
                       size: 28,
                     ),
+                  ),
                   ),
                   const SizedBox(width: AppSizes.spacingS),
                 ],

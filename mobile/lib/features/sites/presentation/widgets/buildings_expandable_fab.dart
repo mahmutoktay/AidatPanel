@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../l10n/strings.g.dart';
+import '../../../../core/theme/app_typography.dart';
 
 /// Sekme bağlamına göre Yeni Site / Yeni Bina seçeneklerini açan FAB.
 class BuildingsExpandableFab extends StatefulWidget {
@@ -190,7 +191,11 @@ class _MiniFabAction extends StatelessWidget {
         child: InkWell(
           onTap: action.onTap,
           borderRadius: BorderRadius.circular(16),
-          child: Padding(
+          // 40dp idi; en az 48dp yükseklik. [UX-29]
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: AppSizes.minTouchTarget,
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 10,
@@ -206,9 +211,8 @@ class _MiniFabAction extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   action.label,
-                  style: TextStyle(
+                  style: AppTypography.label.copyWith(
                     fontWeight: FontWeight.w600,
-                    fontSize: 14,
                     color: AppColors.actionButtonForeground,
                   ),
                 ),

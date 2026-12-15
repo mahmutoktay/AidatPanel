@@ -118,7 +118,13 @@ class _SlidingSegmentTapTarget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    // Ekran okuyucu: seçenek düğmesi + seçili durumu. [UX-29]
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      inMutuallyExclusiveGroup: true,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: enabled ? onTap : null,
       child: SizedBox(
@@ -130,13 +136,14 @@ class _SlidingSegmentTapTarget extends StatelessWidget {
             style: AppTypography.body2.copyWith(
               color: selected
                   ? AppColors.textPrimary
-                  : AppColors.textSecondary.withValues(alpha: 0.75),
+                  : AppColors.textSecondary,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
               fontSize: fontSize,
               height: 1.2,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              // 4 segmentte etiket kırpılıyordu: yatay boşluk azaltıldı. [UX-29]
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
                 label,
                 maxLines: 2,
@@ -146,6 +153,7 @@ class _SlidingSegmentTapTarget extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

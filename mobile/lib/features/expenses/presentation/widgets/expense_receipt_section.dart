@@ -177,7 +177,7 @@ class ExpenseReceiptSection extends StatelessWidget {
                 ),
               )
             else if (ext == 'pdf')
-              _buildFileIcon(Icons.picture_as_pdf_outlined, Colors.red[700]!)
+              _buildFileIcon(Icons.picture_as_pdf_outlined, AppColors.error)
             else
               _buildFileIcon(Icons.description_outlined, AppColors.brand),
             const SizedBox(width: AppSizes.spacingM),
@@ -208,17 +208,20 @@ class ExpenseReceiptSection extends StatelessWidget {
                 ),
               ),
             ),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: enabled ? () => _removeFile(file) : null,
-                child: Container(
-                  width: AppSizes.minTouchTarget,
-                  height: 64,
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.delete_outline,
-                    color: AppColors.error,
+            Tooltip(
+              message: context.t.features.expenses.receiptRemove,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: enabled ? () => _removeFile(file) : null,
+                  child: Container(
+                    width: AppSizes.minTouchTarget,
+                    height: 64,
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.delete_outline,
+                      color: AppColors.error,
+                    ),
                   ),
                 ),
               ),
@@ -242,7 +245,7 @@ class ExpenseReceiptSection extends StatelessWidget {
           children: [
             _buildFileIcon(
               isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
-              isPdf ? Colors.red[700]! : AppColors.brand,
+              isPdf ? AppColors.error : AppColors.brand,
             ),
             const SizedBox(width: AppSizes.spacingM),
             Expanded(

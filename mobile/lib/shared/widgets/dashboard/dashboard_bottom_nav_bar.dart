@@ -132,7 +132,15 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    // Ekran okuyucu: sekme düğmesi + seçili durumu. [UX-29]
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: destination.label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: TweenAnimationBuilder<double>(
@@ -182,6 +190,7 @@ class _NavItem extends StatelessWidget {
             ),
           );
         },
+      ),
       ),
     );
   }

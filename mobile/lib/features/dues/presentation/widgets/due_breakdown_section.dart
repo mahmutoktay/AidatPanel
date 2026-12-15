@@ -48,8 +48,11 @@ class _DueBreakdownSectionState extends State<DueBreakdownSection> {
         InkWell(
           onTap: () => setState(() => _expanded = !_expanded),
           borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+          // 28dp yerine en az 48dp dokunma alanı. [UX-29]
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSizes.minTouchTarget,
+            ),
             child: Row(
               children: [
                 Text(
