@@ -951,8 +951,8 @@ class _InviteStatusBadge extends StatelessWidget {
     if (isOccupied) {
       return (
         context.t.common.occupiedBadge,
-        AppColors.warning,
-        AppColors.warning.withValues(alpha: 0.12),
+        AppColors.warningText,
+        AppColors.warningBg,
       );
     }
     return (

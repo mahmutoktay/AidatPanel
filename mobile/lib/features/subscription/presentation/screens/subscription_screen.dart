@@ -337,7 +337,7 @@ class _InfoCallout extends StatelessWidget {
         child: Text(
           text,
           style: AppTypography.body1.copyWith(
-            color: isWarning ? AppColors.warning : AppColors.textSecondary,
+            color: isWarning ? AppColors.warningText : AppColors.textSecondary,
             fontWeight: isWarning ? FontWeight.w600 : FontWeight.w400,
             height: 1.35,
           ),
@@ -454,18 +454,17 @@ class _PlanHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.access_time_rounded,
                     size: 18,
-                    color: AppColors.warning,
+                    color: AppColors.warningText,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     t.daysLeft.replaceAll('{count}', daysLeft!.toString()),
                     style: AppTypography.caption.copyWith(
-                      fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.warning,
+                      color: AppColors.warningText,
                     ),
                   ),
                 ],

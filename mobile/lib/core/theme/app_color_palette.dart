@@ -29,6 +29,7 @@ class AppColorPalette {
     required this.successBg,
     required this.errorBg,
     required this.warningBg,
+    required this.warningText,
     required this.infoBg,
     required this.expenseAccentBg,
     required this.systemMuted,
@@ -88,6 +89,10 @@ class AppColorPalette {
   final Color successBg;
   final Color errorBg;
   final Color warningBg;
+
+  /// Uyarı rengi METİN için ([warningBg] üstünde okunur, ≥4.5:1).
+  /// `AppColors.warning` (#F59E0B) yalnız ikon/kenarlık/dolgu içindir.
+  final Color warningText;
   final Color infoBg;
   final Color expenseAccentBg;
   final Color systemMuted;
@@ -135,6 +140,7 @@ class AppColorPalette {
     successBg: Color(0xFFDCFCE7),
     errorBg: Color(0xFFFEE2E2),
     warningBg: Color(0xFFFEF3C7),
+    warningText: Color(0xFF92400E),
     infoBg: Color(0xFFDBEAFE),
     expenseAccentBg: Color(0xFFF3E8FF),
     systemMuted: Color(0xFF64748B),
@@ -170,6 +176,7 @@ class AppColorPalette {
     successBg: Color(0x3316A34A),
     errorBg: Color(0x33DC2626),
     warningBg: Color(0x33F59E0B),
+    warningText: Color(0xFFFCD34D),
     infoBg: Color(0x332563EB),
     expenseAccentBg: Color(0x339333EA),
     systemMuted: Color(0xFF94A3B8),

@@ -452,15 +452,15 @@ class _DataWarningBanner extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.warning_amber_rounded,
-              size: 20, color: AppColors.statusAmber),
+              size: 20, color: AppColors.warningText),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               context.t.features.dashboard.dataWarningBanner
                   .replaceAll('{count}', '$errorCount'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.statusAmber,
-                  ),
+              style: AppTypography.label.copyWith(
+                color: AppColors.warningText,
+              ),
             ),
           ),
         ],

@@ -79,6 +79,9 @@ class AppColors {
   static Color get successBg => _palette.successBg;
   static Color get errorBg => _palette.errorBg;
   static Color get warningBg => _palette.warningBg;
+
+  /// Uyarı metni (koyu amber açıkta, açık amber koyuda). Metinde [warning] değil bunu kullanın.
+  static Color get warningText => _palette.warningText;
   static Color get infoBg => _palette.infoBg;
 
   static const Color expenseAccent = Color(0xFF9333EA);

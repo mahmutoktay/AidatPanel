@@ -7,7 +7,7 @@ import '../../domain/entities/ticket_entity.dart';
 Color ticketStatusColor(TicketStatus status) {
   switch (status) {
     case TicketStatus.open:
-      return AppColors.warning;
+      return AppColors.warningText;
     case TicketStatus.inProgress:
       return AppColors.info;
     case TicketStatus.resolved:

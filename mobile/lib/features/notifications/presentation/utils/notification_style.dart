@@ -20,7 +20,7 @@ NotificationVisual notificationVisual(NotificationType type) {
     case NotificationType.dueReminder:
       return NotificationVisual(
         icon: Icons.schedule_rounded,
-        color: AppColors.warning,
+        color: AppColors.warningText,
         background: AppColors.warningBg,
       );
     case NotificationType.duePaid:
@@ -51,7 +51,7 @@ NotificationVisual notificationVisual(NotificationType type) {
     case NotificationType.dekontNeedsReview:
       return NotificationVisual(
         icon: Icons.rate_review_outlined,
-        color: AppColors.warning,
+        color: AppColors.warningText,
         background: AppColors.warningBg,
       );
     case NotificationType.dekontMatched:

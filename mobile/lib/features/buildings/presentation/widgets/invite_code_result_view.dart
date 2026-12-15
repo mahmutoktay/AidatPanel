@@ -170,14 +170,13 @@ class InviteCodeResultView extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.schedule, size: 16, color: AppColors.warning),
+                Icon(Icons.schedule, size: 16, color: AppColors.warningText),
                 const SizedBox(width: 6),
                 Text(
                   context.t.features.buildings.validFor7Days,
                   style: AppTypography.caption.copyWith(
-                    color: AppColors.warning,
+                    color: AppColors.warningText,
                     fontWeight: FontWeight.w700,
-                    fontSize: 14,
                   ),
                 ),
               ],

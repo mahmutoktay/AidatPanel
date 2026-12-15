@@ -47,7 +47,7 @@ DuesStatusVisual duesStatusVisual(BuildContext context, DueStatus status) {
     case DueStatus.pending:
       return DuesStatusVisual(
         label: context.t.common.pendingStatus,
-        fg: AppColors.statusAmber,
+        fg: AppColors.warningText,
         bg: AppColors.statusAmberBg,
         icon: Icons.schedule_rounded,
       );
@@ -82,7 +82,7 @@ DuesStatusVisual residentDuesStatusVisual(BuildContext context, DueStatus status
     case DueStatus.pending:
       return DuesStatusVisual(
         label: r.pendingStatus,
-        fg: AppColors.statusAmber,
+        fg: AppColors.warningText,
         bg: AppColors.statusAmberBg,
         icon: Icons.schedule_rounded,
       );
@@ -312,7 +312,7 @@ DuesStatusVisual residentDueLedgerStatusVisual(
     case DueStatus.pending:
       return DuesStatusVisual(
         label: r.badgePending,
-        fg: AppColors.statusAmber,
+        fg: AppColors.warningText,
         bg: AppColors.statusAmberBg,
         icon: Icons.schedule_rounded,
       );

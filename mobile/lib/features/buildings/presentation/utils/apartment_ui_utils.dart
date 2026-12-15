@@ -58,8 +58,8 @@ class ApartmentUiUtils {
       case PaymentStatus.pending:
         return StatusInfo(
           label: context.t.common.pendingStatus,
-          color: AppColors.warning,
-          bgColor: AppColors.warning.withValues(alpha: 0.12),
+          color: AppColors.warningText,
+          bgColor: AppColors.warningBg,
         );
       case PaymentStatus.overdue:
         return StatusInfo(

@@ -24,7 +24,7 @@ class TicketModerationBadges extends StatelessWidget {
       runSpacing: 4,
       children: [
         if (isReported) _badge(t.badgeReported, AppColors.statusRed),
-        if (needsReview) _badge(t.badgeNeedsReview, AppColors.statusAmber),
+        if (needsReview) _badge(t.badgeNeedsReview, AppColors.warningText),
       ],
     );
   }
