@@ -183,7 +183,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
 - **Sorun:** Backend uçları mevcut (`127fcf0`), ama mobil karşılıkları `d2ceebe` commit'inde silinmiş. Uygulamada içerik bildirme, yöneticinin sakini kısıtlaması ve sakinin kısıtlama gerekçesini görmesi yok.
 - **Neden önemli:** Kullanıcı içeriği (talep metni, notlar) olan uygulamalarda uygulama içi bildirme ve engelleme Play UGC politikasının beklentisi. Kısıtlanan sakin neden talep açamadığını göremiyor.
 - **Öneri:** `features/tickets` altına "Bildir" aksiyonu, yönetici kısıtlama sheet'i (gerekçe zorunlu) ve sakin kısıtlama banner'ı eklemek (`git show d2ceebe` ile silinen dosyalar referans alınabilir).
-- **Efor:** L · **Köklü:** evet (kullanıcıya görünen özellik geri ekleniyor) · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** L · **Köklü:** evet (kullanıcıya görünen özellik geri ekleniyor) · **Durum:** çözüldü (9d5ea7b; cihazda görsel kontrol gerekir)
 
 ### OPS-01 — Yerel Flutter 3.50 projenin Gradle 8.14 / AGP 8.13.2 / Kotlin 2.2.20 sürümlerini reddediyor
 - **Önem:** P1 · **Alan:** Operasyon (yayın)
@@ -311,7 +311,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 
 | ID | Önem | Başlık | Konum | Öneri | Efor | Köklü | Durum |
 |---|---|---|---|---|---|---|---|
-| ARC-08 | P2 | Kısıtlama spec boşlukları: gerekçe opsiyonel, sakine bildirim yok, EXPIRED audit kaydı job'a bağlı, jenerik 403 | `backend/src/services/ticketModerationService.js`, `backend/src/validators/moderationSchemas.js:17-21`, `backend/src/jobs/ticketRestrictionExpiryJob.js:9-13` | `note` zorunlu, bildirim, 403 + `{reason, expiresAt}` | M | evet | onaylandı (2026-12-11), uygulanmadı |
+| ARC-08 | P2 | Kısıtlama spec boşlukları: gerekçe opsiyonel, sakine bildirim yok, EXPIRED audit kaydı job'a bağlı, jenerik 403 | `backend/src/services/ticketModerationService.js`, `backend/src/validators/moderationSchemas.js:17-21`, `backend/src/jobs/ticketRestrictionExpiryJob.js:9-13` | `note` zorunlu, bildirim, 403 + `{reason, expiresAt}` | M | evet | çözüldü (9d5ea7b) |
 | ARC-09 | P2 | Şikayet akışının çözümleme adımı yok; NULL `ticketUpdateId` unique'i işlemiyor | `ticketModerationService.js:76-142`, `schema.prisma:426-438` | Rapor durumu + admin aksiyonları | L | evet | onay bekliyor |
 | ARC-10 | P2 | Dekont `@@unique([buildingId, referenceNumber])` P2002 → EXTRACT_FAILED + ham Prisma mesajı | `backend/src/services/dekontVerificationService.js:117-197`, `schema.prisma:567` | Kısmi unique indeks; P2002'yi `duplicate_reference`'a çevirmek | M | evet | onay bekliyor |
 | ARC-11 | P2 | Parser güvenilirliği: `parseTrAmount("1.000")=1`, `rawtext_scan` IBAN'ı her yerde arıyor, ilk eşleşen profil kazanıyor, sabit güven skoru | `backend/src/utils/parseTrAmount.js:25-30`, `backend/src/utils/iban.js:84-89`, `bankReceiptProfiles.js:344-369`, `ocrService.js:93-117` | Binlik desen tanıma; alıcı etiketi yakınında eşleşme | M | hayır | kısmen düzeltildi (a986365; yalnız parseTrAmount binlik noktası) |
