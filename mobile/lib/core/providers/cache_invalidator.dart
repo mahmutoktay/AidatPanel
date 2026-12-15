@@ -1,3 +1,4 @@
+import '../network/auth_image_cache.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/buildings/data/buildings_store.dart';
@@ -71,5 +72,6 @@ Future<void> clearDekontPreviewsOnUserSwitch(WidgetRef ref) async {
 /// Oturum kapanırken tüm önbellek + dekont dosya önizlemesini temizler.
 Future<void> invalidateCachesOnLogout(WidgetRef ref) async {
   invalidateAllCachedProviders(ref);
+  AuthImageCache.clear(); // avatar/talep eki görselleri başka kullanıcıya kalmasın [SEC-06]
   await _clearDekontFilePreviews(ref);
 }

@@ -53,7 +53,10 @@ export async function removeBuildingFiles(buildingId, { storedPaths, ticketAttac
       });
   }
   // Boş kalan Binalar/{buildingId} klasörünü temizle (dosyalar silindiyse boştur).
-  const dir = path.join(DEKONT_UPLOAD_DIR, "Binalar", path.basename(String(buildingId)));
-  await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  const safeId = path.basename(String(buildingId ?? ""));
+  if (safeId && safeId !== "." && safeId !== "..") {
+    const dir = path.join(DEKONT_UPLOAD_DIR, "Binalar", safeId);
+    await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+  }
   return { failed };
 }

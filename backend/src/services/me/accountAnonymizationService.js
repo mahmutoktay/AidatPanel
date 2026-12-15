@@ -3,6 +3,7 @@ import path from "node:path";
 import bcrypt from "bcryptjs";
 import { logger } from "../../config/logger.js";
 import { getAuth, isFirebaseReady } from "../../config/firebase.js";
+import { publishForceLogout } from "../sessionService.js";
 
 const AVATAR_DIR = "uploads/avatars";
 const TICKET_ATTACHMENT_DIR = "uploads/tickets";
@@ -47,6 +48,10 @@ export async function anonymizeUserInTx(tx, user) {
 
   await tx.notification.deleteMany({ where: { userId } });
   await tx.passwordResetToken.deleteMany({ where: { userId } });
+  const sessions = await tx.userSession.findMany({
+    where: { userId },
+    select: { id: true },
+  });
   await tx.userSession.deleteMany({ where: { userId } });
 
   await tx.user.update({
@@ -69,6 +74,8 @@ export async function anonymizeUserInTx(tx, user) {
     avatar: user.profilePicture ?? null,
     ticketAttachments: tickets.map((t) => t.attachmentPath),
     firebaseUid: user.firebaseUid ?? null,
+    userId,
+    sessionIds: sessions.map((s) => s.id),
   };
 }
 
@@ -76,8 +83,23 @@ export async function anonymizeUserInTx(tx, user) {
  * Commit sonrası: diskteki dosyaları ve Firebase kullanıcısını sil. Hatalar loglanır,
  * silme işlemini geri almaz (kayıt anonim; artık dosya/hesap en kötü ihtimalle elle temizlenir).
  */
-export async function finalizeAnonymization({ avatar, ticketAttachments, firebaseUid }) {
+export async function finalizeAnonymization({
+  avatar,
+  ticketAttachments,
+  firebaseUid,
+  userId = null,
+  sessionIds = [],
+}) {
   const warn = (type, err) => logger.warn({ type, err: err?.message });
+
+  // Açık WebSocket bağlantıları anında düşsün (oturum satırları silindi).
+  for (const sid of sessionIds) {
+    try {
+      publishForceLogout(userId, sid);
+    } catch (e) {
+      warn("account_delete_force_logout_failed", e);
+    }
+  }
 
   if (avatar) {
     await fs

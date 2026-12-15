@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const deleteFirebaseUser = jest.fn();
+const publishForceLogout = jest.fn();
+jest.unstable_mockModule("../src/services/sessionService.js", () => ({ publishForceLogout }));
 let firebaseReady = true;
 jest.unstable_mockModule("../src/config/firebase.js", () => ({
   isFirebaseReady: () => firebaseReady,
@@ -28,6 +30,7 @@ function makeTx(tickets = []) {
     user: m(),
   };
   tx.ticket.findMany.mockResolvedValue(tickets);
+  tx.userSession.findMany = jest.fn().mockResolvedValue([{ id: "s1" }, { id: "s2" }]);
   return tx;
 }
 
@@ -61,7 +64,13 @@ describe("anonymizeUserInTx [SEC-07]", () => {
     });
     expect(data.deletedAt).toBeInstanceOf(Date);
     expect(data.passwordHash).toBeTruthy();
-    expect(out).toEqual({ avatar: "av.jpg", ticketAttachments: ["t1.jpg"], firebaseUid: "fb-1" });
+    expect(out).toEqual({
+      avatar: "av.jpg",
+      ticketAttachments: ["t1.jpg"],
+      firebaseUid: "fb-1",
+      userId: "u1",
+      sessionIds: ["s1", "s2"],
+    });
   });
 
   test("oturum, bildirim, sıfırlama jetonu silinir; dekont ham metni, talep eki ve ad kopyası temizlenir", async () => {
@@ -94,6 +103,19 @@ describe("anonymizeUserInTx [SEC-07]", () => {
 });
 
 describe("finalizeAnonymization [SEC-07]", () => {
+  test("açık oturumlara force_logout yayınlanır", async () => {
+    publishForceLogout.mockReset();
+    await finalizeAnonymization({
+      avatar: null,
+      ticketAttachments: [],
+      firebaseUid: null,
+      userId: "u1",
+      sessionIds: ["s1", "s2"],
+    });
+    expect(publishForceLogout).toHaveBeenCalledWith("u1", "s1");
+    expect(publishForceLogout).toHaveBeenCalledWith("u1", "s2");
+  });
+
   test("avatar ve talep eki dosyalarını siler, Firebase kullanıcısını siler", async () => {
     fs.mkdirSync("uploads/avatars", { recursive: true });
     fs.mkdirSync("uploads/tickets", { recursive: true });
