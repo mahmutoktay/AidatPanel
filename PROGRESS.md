@@ -6,6 +6,8 @@
 
 ## Şu an
 
+**2026-12-16 gece oturumu (plan: `~/.claude/plans/t-m-proje-kodlar-n-ve-jiggly-possum-*.md`):** kullanıcı bu oturum için push/merge/deploy/ssh yetkisi verdi. Bitti: Aşama 0 (Flutter 3.47.9 `~/src/flutter-3.47.9`, JDK 21 `~/.local/jdk-21`), Aşama 1 denetim, Aşama 3 çoklu admin backend (eec2434, ADM-01), Aşama 4 istatistik uçları (c1f6382, ADM-02). Sürüyor: mobil düzeltmeler (alt ajan, UX-20+). Sıradaki: Aşama 5 admin panel yeniden tasarımı.
+
 `/iyilestir` ile üç tur yapıldı (üçüncü: ARC-22, SEC-07, SEC-06, verifier kabul): kullanıcı talimatı "sakin girişi dokümanlarda e-posta/şifre olarak yazılmayacak" (DOC-01 bu yönde düzeltilmez). Backend 315/315, mobil 36/36 test geçiyor, `flutter analyze` 0 hata. Birinci tur (SEC-18/ARC-11/SEC-05/SEC-13 dahil 14 bulgu) verifier'dan geçti; ikinci tur (aşağıdaki "2. tur") verifier'dan geçti: 23 bulgudan 17 kabul, 5 kısmi, SEC-11 reddedildi (8 admin formunda CSRF alanı `action` içine düşmüştü) ve düzeltildi (0413df3, `adminpanel/tests/csrf-forms.test.js`); NEW-2..5 küçük kalıntılar da kapandı (1c7c7a8). Karar kaydı: DECISIONS #6. Dal merge ve deploy bekliyor. **Deploy öncesi "Senin yapman gerekenler" ilk üç maddesi şart** (aksi hâlde API açılmaz).
 
 ## 2. tur (verifier'a verilen aralık 53958e4..HEAD)
