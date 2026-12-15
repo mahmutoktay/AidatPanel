@@ -1,6 +1,6 @@
 # backend/ — AidatPanel API
 
-Node 20+ ESM (`"type": "module"`), Express 5, Prisma 7 (adapter-pg / adapter-neon), PostgreSQL, zod, pino, jest + supertest.
+Node 24 LTS (CI; engines >=22) ESM (`"type": "module"`), Express 5, Prisma 7 (adapter-pg / adapter-neon), PostgreSQL, zod, pino, jest + supertest.
 
 ## Commands (run in backend/)
 

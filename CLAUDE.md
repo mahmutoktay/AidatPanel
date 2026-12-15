@@ -32,7 +32,7 @@ Flutter mobile app + Node/Express/Prisma API, plus an EJS admin panel and a stat
 
 ## Layout
 
-- `backend/`: Node 20+ ESM, Express 5, Prisma 7 (PostgreSQL), REST `/api/v1` + WebSocket `/api/v1/realtime`. See `backend/CLAUDE.md`.
+- `backend/`: Node 24 LTS (>=22) ESM, Express 5, Prisma 7 (PostgreSQL), REST `/api/v1` + WebSocket `/api/v1/realtime`. See `backend/CLAUDE.md`.
 - `mobile/`: Flutter app, Riverpod 3, go_router, slang i18n, Firebase. See `mobile/CLAUDE.md`.
 - `adminpanel/`: Express + EJS UI that proxies backend `/api/v1/admin` (no DB access). Spec: `adminpanel/ADMINPANEL.md`.
 - `web/`: static landing, legal pages (gizlilik, kvkk, hesap-silme), `/join` invite page, `.well-known/` (App Links / AASA).

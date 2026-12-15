@@ -157,7 +157,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   1. Mevcut mükerrerleri bulan bir rapor sorgusu (insan çalıştırır).
   2. Migration ile unique indeksler.
   3. `skipDuplicates`.
-- **Efor:** M · **Köklü:** evet (migration) · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** M · **Köklü:** evet (migration) · **Durum:** düzeltildi, uygulanmadı (migration 20261216120000 hazır; önce node scripts/report-duplicates.js, sonra migrate deploy)
 
 ### ARC-05 — Gider paylaşımında kuruş artığı dağıtılmıyor; bölen boş daireleri de sayıyor
 - **Önem:** P1 · **Alan:** Mimari (para)

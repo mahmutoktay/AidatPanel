@@ -9,14 +9,14 @@ Türkiye'deki apartman ve site yöneticileri için aidat, gider, dekont tahsilat
 | Klasör | Ne | Teknoloji |
 |---|---|---|
 | `mobile/` | Yönetici ve sakin mobil uygulaması (Android + iOS) | Flutter (Dart ^3.11.5), Riverpod 3, go_router, Dio, Slang (TR/EN) |
-| `backend/` | REST API + WebSocket + zamanlanmış işler + OCR | Node 20+ (ESM), Express 5, Prisma 7, PostgreSQL |
+| `backend/` | REST API + WebSocket + zamanlanmış işler + OCR | Node 24 LTS (ESM), Express 5, Prisma 7, PostgreSQL |
 | `adminpanel/` | Platform yöneticisi paneli (backend `/api/v1/admin` üzerinden) | Express 5 + EJS, Playwright testleri |
 | `web/` | Landing, fiyat, gizlilik/KVKK, hesap silme, davet (`join/`) sayfaları | Statik HTML/CSS/JS |
 | `resources/` | Görseller ve eski kaynak dokümanlar | |
 
 ## Gereksinimler
 
-- Node.js 20+ ve npm
+- Node.js 24 LTS (en az 22) ve npm
 - PostgreSQL 15+ (yerel veya Neon)
 - Flutter SDK (Dart ^3.11.5; `mobile/pubspec.yaml`)
 - Opsiyonel (dekont/makbuz OCR): `tesseract` (`tur+eng`), `poppler-utils`

@@ -51,7 +51,7 @@ aidatpanel/
 ## 🖥️ Backend
 
 ### Stack
-- **Runtime:** Node.js 20+ (ES Modules)
+- **Runtime:** Node.js 24 LTS (CI), `engines` >=22 (ES Modules)
 - **Framework:** Express.js 5
 - **ORM:** Prisma 7 (`@prisma/adapter-pg` / Neon adapter)
 - **Auth:** JWT — access ~15dk (`JWT_SECRET`), refresh ~30gün (`REFRESH_TOKEN_SECRET`) + `refreshTokenVersion` / `UserSession` SHA-256 replay koruması
