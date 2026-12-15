@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import '../../../../shared/widgets/premium_filter_picker.dart';
 import '../../../../shared/widgets/premium_filter_sheet.dart';
 import '../providers/dekont_provider.dart';
 import '../widgets/dekont_list_card.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class MyDekontsScreen extends ConsumerStatefulWidget {
   const MyDekontsScreen({super.key});
@@ -160,15 +163,10 @@ class _MyDekontsScreenState extends ConsumerState<MyDekontsScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.sizeOf(context).height * 0.15),
-          Center(
-            child: Padding(
-              padding: AppSizes.screenBodyScrollPadding,
-              child: Text(
-                userFacingError(state.error!),
-                textAlign: TextAlign.center,
-              ),
-            ),
+          SizedBox(height: MediaQuery.sizeOf(context).height * 0.1),
+          AsyncErrorWidget(
+            message: userFacingError(state.error!),
+            onRetry: () => unawaited(_load()),
           ),
         ],
       );

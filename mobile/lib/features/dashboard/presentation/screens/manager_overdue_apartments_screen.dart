@@ -7,6 +7,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/app_currency_format.dart';
 import '../../../dues/presentation/utils/dues_ui_helpers.dart';
 import '../../../../l10n/strings.g.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 import '../../../../shared/widgets/dashboard_building_selector.dart';
 import '../../../../shared/widgets/dashboard_secondary_scaffold.dart';
 import '../../../buildings/data/buildings_store.dart';
@@ -71,17 +72,9 @@ class _ManagerOverdueApartmentsScreenState
       showNotificationAction: true,
       body: allDuesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(
-          child: Padding(
-            padding: AppSizes.screenBodyScrollPadding,
-            child: Text(
-              context.t.common.api.genericError,
-              style: AppTypography.body2.copyWith(
-                color: AppColors.textSecondary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
+        error: (_, _) => AsyncErrorWidget(
+          message: context.t.common.api.genericError,
+          onRetry: () => ref.invalidate(allBuildingsDuesProvider),
         ),
         data: (allDues) {
           final now = DateTime.now();
