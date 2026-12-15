@@ -71,6 +71,7 @@ Kararlar 2026-12-11 (DECISIONS #5). Uygulananlar DECISIONS #6'da.
 ## Oturum günlüğü
 
 ### 2026-12-16
+- Üçüncü tur verifier: ARC-22/SEC-07 kabul, SEC-06 kısmi → d380626 ile kapandı (hesap silmede `force_logout`, çıkışta `AuthImageCache.clear()`). Açık not: testler gerçek `backend/uploads/*` dizinine geçici dosya yazıyor (NEW-4, düşük).
 - SEC-06 (6b0852d): `GET /me/avatars/:filename`, `GET /tickets/:id/attachment`; statik /uploads kapalı (`LEGACY_PUBLIC_UPLOADS` geçiş anahtarı); mobil `AuthNetworkImage`. `cached_network_image` bağımlılığı artık kullanılmıyor, `pubspec` temizliği Flutter 3.47.9 ile `pub get` sonrası yapılacak.
 - ARC-22 (4b03f7d): bina silince dekont/makbuz/talep ekleri commit sonrası diskten silinir. SEC-07: ortak `accountAnonymizationService` (avatar, firebaseUid + Firebase kullanıcısı, oturum/bildirim, talep eki, dekont ham metni/gönderen IBAN, Due ad kopyası); dekont dosyaları ve talep metinleri anonim kayıt olarak kalır.
 - Birinci tur (8606be0..53958e4): SEC-19/21/25/13/16/04/05/18, ARC-18/15/23/06/11, TST-07 → verifier kabul (SEC-18/ARC-11/SEC-05/SEC-13 kısmi); takip düzeltmeleri 49de866.
