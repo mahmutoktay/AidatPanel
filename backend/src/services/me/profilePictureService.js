@@ -42,32 +42,38 @@ export async function uploadProfilePictureService(userId, file) {
     throw new HttpError(404, "Kullanıcı bulunamadı.");
   }
 
-  // Delete old avatar if it exists
-  if (user.profilePicture) {
-    const oldPath = path.join(AVATAR_DIR, user.profilePicture);
-    await fs.unlink(oldPath).catch(() => {
-      // Ignore error if file doesn't exist on disk
-    });
-  }
-
   // Define unique filename
   const extension = file.mimetype === "image/gif" ? "gif" : "jpg";
   const filename = `avatar-${userId}-${Date.now()}.${extension}`;
   const destPath = path.join(AVATAR_DIR, filename);
 
-  // Process and save the file
-  if (file.mimetype === "image/gif") {
-    // Keep GIF as-is to preserve animation
-    await fs.writeFile(destPath, file.buffer);
-  } else {
-    // Resize and optimize JPG/PNG to 512x512 JPEG
-    await sharp(file.buffer)
-      .resize(512, 512, {
-        fit: "cover",
-        withoutEnlargement: true,
-      })
-      .jpeg({ quality: 85 })
-      .toFile(destPath);
+  // Gerçek görüntü çözümlemesi: istemcinin bildirdiği MIME'a güvenmeyiz [SEC-19].
+  // Her biçim sharp ile yeniden kodlanır; görüntü olmayan içerik 400 ile reddedilir.
+  try {
+    if (file.mimetype === "image/gif") {
+      // Animasyonu koruyarak yeniden kodla
+      await sharp(file.buffer, { animated: true }).gif().toFile(destPath);
+    } else {
+      // Resize and optimize JPG/PNG to 512x512 JPEG
+      await sharp(file.buffer)
+        .resize(512, 512, {
+          fit: "cover",
+          withoutEnlargement: true,
+        })
+        .jpeg({ quality: 85 })
+        .toFile(destPath);
+    }
+  } catch {
+    await fs.unlink(destPath).catch(() => {});
+    throw new HttpError(400, "Geçersiz görsel dosyası. Lütfen JPG, PNG veya GIF yükleyin.");
+  }
+
+  // Delete old avatar only after the new one is safely written
+  if (user.profilePicture) {
+    const oldPath = path.join(AVATAR_DIR, user.profilePicture);
+    await fs.unlink(oldPath).catch(() => {
+      // Ignore error if file doesn't exist on disk
+    });
   }
 
   // Update DB

@@ -407,22 +407,28 @@ export async function uploadTicketAttachmentService(ticketId, userId, file) {
 
   await fs.mkdir(TICKET_ATTACHMENT_DIR, { recursive: true });
 
+  const filename = `ticket-${ticketId}-${Date.now()}.jpg`;
+  const destPath = path.join(TICKET_ATTACHMENT_DIR, filename);
+
+  try {
+    await sharp(file.buffer)
+      .rotate()
+      .resize(2048, 2048, {
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality: 85 })
+      .toFile(destPath);
+  } catch {
+    // Görüntü olmayan içerik MIME'ı taklit etmiş olabilir [SEC-19]
+    await fs.unlink(destPath).catch(() => {});
+    throw new HttpError(400, "Geçersiz görsel dosyası. Lütfen JPG veya PNG yükleyin.");
+  }
+
   if (ticket.attachmentPath) {
     const oldPath = path.join(TICKET_ATTACHMENT_DIR, ticket.attachmentPath);
     await fs.unlink(oldPath).catch(() => {});
   }
-
-  const filename = `ticket-${ticketId}-${Date.now()}.jpg`;
-  const destPath = path.join(TICKET_ATTACHMENT_DIR, filename);
-
-  await sharp(file.buffer)
-    .rotate()
-    .resize(2048, 2048, {
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({ quality: 85 })
-    .toFile(destPath);
 
   const updated = await prisma.ticket.update({
     where: { id: ticketId },
