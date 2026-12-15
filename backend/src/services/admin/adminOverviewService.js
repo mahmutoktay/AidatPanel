@@ -492,7 +492,7 @@ export async function getManagerHealthService(managerId) {
   const timeline = [
     { at: manager.createdAt, type: "signup", label: "Kayıt oldu" },
     ...(sub ? [{ at: sub.currentPeriodEnd, type: "subscription", label: `Abonelik dönemi ${sub.currentPeriodEnd > now ? "bitecek" : "bitti"}` }] : []),
-    ...promos.map((p) => ({ at: p.createdAt, type: "promo", label: `Promosyon: ${p.type}${p.durationDays ? ` · ${p.durationDays} gün` : ""}`, by: p.grantedBy?.name })),
+    ...promos.map((p) => ({ at: p.createdAt, type: "promo", label: `Promosyon: ${p.type === "DISCOUNT_PERCENT" ? "indirim" : "ücretsiz süre"}${p.durationDays ? `, ${p.durationDays} gün` : ""}`, by: p.grantedBy?.name })),
     ...auditEvents.map((a) => ({ at: a.createdAt, type: "admin", label: a.action, by: a.admin?.name })),
   ].sort((a, b) => new Date(b.at) - new Date(a.at));
 
