@@ -41,7 +41,6 @@
 -keep class com.google.flutter.recaptcha.RecaptchaEnterprisePlugin { <init>(); }
 -keep class dev.fluttercommunity.plus.device_info.DeviceInfoPlusPlugin { <init>(); }
 -keep class com.tekartik.sqflite.SqflitePlugin { <init>(); }
--keep class io.flutter.plugins.urllauncher.UrlLauncherPlugin { <init>(); }
 
 # flutter_local_notifications — arka plan/receiver (consumer rules yoksa yedek)
 -keep class com.dexterous.flutterlocalnotifications.FlutterLocalNotificationsPlugin { *; }

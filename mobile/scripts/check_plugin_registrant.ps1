@@ -39,7 +39,6 @@ $symbolByPlugin = @{
     "receive_sharing_intent"        = "ReceiveSharingIntentPlugin"
     "share_plus"                    = "share.SharePlusPlugin"
     "sqflite_android"               = "sqflite.SqflitePlugin"
-    "url_launcher_android"          = "urllauncher.UrlLauncherPlugin"
 }
 
 $failed = @()
