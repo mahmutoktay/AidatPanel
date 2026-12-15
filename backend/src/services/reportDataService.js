@@ -54,6 +54,7 @@ async function loadDuesForPeriod(buildingId, month, year) {
       year: parseInt(String(year), 10),
     },
     include: {
+      payments: { select: { amount: true } },
       apartment: {
         select: {
           id: true,
@@ -297,6 +298,7 @@ export async function getAnnualReportData(buildingId, managerId, { year }) {
     prisma.due.findMany({
       where: { apartment: { buildingId }, year: y },
       include: {
+        payments: { select: { amount: true } },
         apartment: {
           select: {
             id: true,
@@ -468,6 +470,7 @@ async function loadSiteDuesForPeriod(siteId, month, year) {
   const dues = await prisma.due.findMany({
     where,
     include: {
+      payments: { select: { amount: true } },
       apartment: {
         select: {
           id: true,

@@ -666,7 +666,7 @@ PUT    /api/v1/buildings/:id
 DELETE /api/v1/buildings/:id
 PATCH  /api/v1/buildings/:id/collection     # collectionIban?, collectionAccountTitle?, collectionIbanLabel?, paymentReferenceTemplate?
 GET    /api/v1/buildings/collection-presets # bina + site IBAN önerileri (+ label, buildingCount, siteCount)
-GET    /api/v1/buildings/:id/dashboard-summary
+GET    /api/v1/buildings/:id/dashboard-summary  # data.collectedAmount = bu ay DuePayment toplamı (kısmi ödemeler dahil)
 POST   /api/v1/buildings/dashboard-summary/batch
 GET    /api/v1/buildings/:id/dekonts
 POST   /api/v1/buildings/:id/announcements  # body: { body } — başlık sistemde "Duyuru"

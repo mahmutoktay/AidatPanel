@@ -19,6 +19,7 @@ export async function getBuildingDashboardCounts(buildingId, now = new Date()) {
     expensesThisMonth,
     openTickets,
     pendingDekonts,
+    collectedAgg,
   ] = await Promise.all([
     prisma.apartment.count({ where: { buildingId } }),
     prisma.apartment.count({ where: { buildingId, resident: { isNot: null } } }),
@@ -39,6 +40,11 @@ export async function getBuildingDashboardCounts(buildingId, now = new Date()) {
     prisma.dekont.count({
       where: { buildingId, status: { in: PENDING_DEKONT_STATUSES } },
     }),
+    // Tahsilat, aidat durumundan değil gerçek ödeme kayıtlarından (kısmi ödemeler dahil) [ARC-06]
+    prisma.duePayment.aggregate({
+      where: { due: { apartment: { buildingId }, month: currentMonth, year: currentYear } },
+      _sum: { amount: true },
+    }),
   ]);
 
   const dues = {};
@@ -52,6 +58,7 @@ export async function getBuildingDashboardCounts(buildingId, now = new Date()) {
   return {
     apartments: { total: totalApartments, occupied: occupiedApartments },
     dues,
+    collectedAmount: Number(collectedAgg._sum.amount ?? 0),
     expenses: {
       total: Number(expensesThisMonth._sum.amount ?? 0),
       count: expensesThisMonth._count,
