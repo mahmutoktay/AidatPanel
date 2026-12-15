@@ -564,7 +564,8 @@
       "downloadFallbackShare": "Share screen opened.",
       "downloadError": "An error occurred while downloading the file.",
       "galleryPermissionDenied": "Gallery access permission was denied."
-    }
+    },
+    "clearField": "Clear"
   },
   "validation": {
     "emailRequired": "Email address cannot be empty",
@@ -1069,7 +1070,7 @@
       "paymentMethodEft": "Bank transfer",
       "paymentMethodDekont": "Upload receipt",
       "paymentCardComingSoon": "Card payments coming soon.",
-      "uploadReceiptHint": "Upload receipt (jpg, png, webp, PDF — max 5 MB).",
+      "uploadReceiptHint": "Upload receipt (jpg, png, webp, PDF — max 10 MB).",
       "myDekontsTitle": "My Receipts",
       "managerTitle": "Receipt Review",
       "reviewAction": "Review receipt",
@@ -1235,7 +1236,9 @@
       "bankAkbank": "Akbank",
       "bankQnb": "QNB Finansbank",
       "bankGeneric": "Bank (generic)",
-      "bankUnknown": "Bank could not be read"
+      "bankUnknown": "Bank could not be read",
+      "submitReceipt": "Send receipt",
+      "removeFile": "Remove file"
     },
     "expenses": {
       "title": "Expenses",

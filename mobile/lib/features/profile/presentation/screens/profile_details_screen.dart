@@ -1034,7 +1034,7 @@ class _InlineField extends StatelessWidget {
                     suffixIcon:
                         showClearSuffix && enabled && controller.text.isNotEmpty
                         ? IconButton(
-                            tooltip: context.t.common.close,
+                            tooltip: context.t.common.clearField,
                             icon: const Icon(Icons.close, size: 18),
                             color: ProfileSettingsUi.muted,
                             padding: EdgeInsets.zero,

@@ -1284,6 +1284,9 @@ class Translations$common$en {
 	String get kNew => 'New';
 
 	late final Translations$common$errorKeys$en errorKeys = Translations$common$errorKeys$en._(_root);
+
+	/// en: 'Clear'
+	String get clearField => 'Clear';
 }
 
 // Path: validation
@@ -2851,8 +2854,8 @@ class Translations$features$dekont$en {
 	/// en: 'Card payments coming soon.'
 	String get paymentCardComingSoon => 'Card payments coming soon.';
 
-	/// en: 'Upload receipt (jpg, png, webp, PDF — max 5 MB).'
-	String get uploadReceiptHint => 'Upload receipt (jpg, png, webp, PDF — max 5 MB).';
+	/// en: 'Upload receipt (jpg, png, webp, PDF — max 10 MB).'
+	String get uploadReceiptHint => 'Upload receipt (jpg, png, webp, PDF — max 10 MB).';
 
 	/// en: 'My Receipts'
 	String get myDekontsTitle => 'My Receipts';
@@ -3252,6 +3255,12 @@ class Translations$features$dekont$en {
 
 	/// en: 'Bank could not be read'
 	String get bankUnknown => 'Bank could not be read';
+
+	/// en: 'Send receipt'
+	String get submitReceipt => 'Send receipt';
+
+	/// en: 'Remove file'
+	String get removeFile => 'Remove file';
 }
 
 // Path: features.expenses
@@ -6149,6 +6158,7 @@ extension on Translations {
 			'common.errorKeys.downloadFallbackShare' => 'Share screen opened.',
 			'common.errorKeys.downloadError' => 'An error occurred while downloading the file.',
 			'common.errorKeys.galleryPermissionDenied' => 'Gallery access permission was denied.',
+			'common.clearField' => 'Clear',
 			'validation.emailRequired' => 'Email address cannot be empty',
 			'validation.emailInvalid' => 'Please enter a valid email address',
 			'validation.emailTooLong' => 'Email address is too long',
@@ -6618,9 +6628,9 @@ extension on Translations {
 			'features.tickets.restrictionManageAction' => 'Restriction',
 			'features.tickets.restrictionLiftAction' => 'Lift restriction',
 			'features.tickets.restrictionApplied' => 'Request submission restricted',
-			'features.tickets.restrictionLifted' => 'Restriction lifted',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.restrictionLifted' => 'Restriction lifted',
 			'features.tickets.restrictionActiveTitle' => 'Active restriction',
 			'features.tickets.restrictionQuotedTicket' => 'Quoted request',
 			'features.tickets.restrictionManagerNote' => 'Manager note',
@@ -6634,7 +6644,7 @@ extension on Translations {
 			'features.dekont.paymentMethodEft' => 'Bank transfer',
 			'features.dekont.paymentMethodDekont' => 'Upload receipt',
 			'features.dekont.paymentCardComingSoon' => 'Card payments coming soon.',
-			'features.dekont.uploadReceiptHint' => 'Upload receipt (jpg, png, webp, PDF — max 5 MB).',
+			'features.dekont.uploadReceiptHint' => 'Upload receipt (jpg, png, webp, PDF — max 10 MB).',
 			'features.dekont.myDekontsTitle' => 'My Receipts',
 			'features.dekont.managerTitle' => 'Receipt Review',
 			'features.dekont.reviewAction' => 'Review receipt',
@@ -6797,6 +6807,8 @@ extension on Translations {
 			'features.dekont.bankQnb' => 'QNB Finansbank',
 			'features.dekont.bankGeneric' => 'Bank (generic)',
 			'features.dekont.bankUnknown' => 'Bank could not be read',
+			'features.dekont.submitReceipt' => 'Send receipt',
+			'features.dekont.removeFile' => 'Remove file',
 			'features.expenses.title' => 'Expenses',
 			'features.expenses.createTitle' => 'Add expense',
 			'features.expenses.fieldTitle' => 'Title',
@@ -7130,11 +7142,11 @@ extension on Translations {
 			'features.dashboard.overduePayments' => 'Overdue Payments',
 			'features.dashboard.openTicketRequests' => 'Open Requests',
 			'features.dashboard.monthTotalExpense' => 'This Month\'s Expenses',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.pendingDekonts' => 'Pending Receipts',
 			'features.dashboard.duesCollectionStatus' => 'Dues Collection Status',
 			'features.dashboard.financeTrendTitle' => 'Last 6 Months',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.incomeExpenseComparison' => 'Income / Expense Comparison',
 			'features.dashboard.last6Months' => 'Last 6 Months',
 			'features.dashboard.collectedDues' => 'Collected Dues',

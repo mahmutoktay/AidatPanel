@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +12,7 @@ import '../../../../l10n/strings.g.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
 
-class CopyPaymentField extends ConsumerWidget {
+class CopyPaymentField extends ConsumerStatefulWidget {
   final String label;
   final String? value;
   final bool monospace;
@@ -23,8 +25,36 @@ class CopyPaymentField extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CopyPaymentField> createState() => _CopyPaymentFieldState();
+}
+
+class _CopyPaymentFieldState extends ConsumerState<CopyPaymentField> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  void _copy(String copyValue, String message) {
+    Clipboard.setData(ClipboardData(text: copyValue));
+    ref.read(toastProvider.notifier).show(message, type: ToastType.success);
+    // Düğmenin kendisinde de geri bildirim (onay ikonu). [UX-28]
+    setState(() => _copied = true);
+    _resetTimer?.cancel();
+    _resetTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.t.features.dekont;
+    final label = widget.label;
+    final value = widget.value;
+    final monospace = widget.monospace;
     final display = value?.trim().isNotEmpty == true ? value!.trim() : '—';
     final copyValue = value?.trim().isNotEmpty == true
         ? (monospace ? IbanUtils.normalize(value!) : value!.trim())
@@ -68,34 +98,25 @@ class CopyPaymentField extends ConsumerWidget {
           ),
           if (copyValue != null) ...[
             const SizedBox(width: AppSizes.spacingS),
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  Clipboard.setData(ClipboardData(text: copyValue));
-                  ref.read(toastProvider.notifier).show(
-                        t.copied,
-                        type: ToastType.success,
-                      );
-                },
-                borderRadius:
-                    BorderRadius.circular(DashboardScreenStyle.iconBoxRadius),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.fill,
-                    borderRadius: BorderRadius.circular(
-                      DashboardScreenStyle.iconBoxRadius,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.copy_outlined,
-                    color: AppColors.textPrimary,
-                    size: 20,
+            IconButton(
+              tooltip: '${t.copy}: $label',
+              onPressed: () => _copy(copyValue, t.copied),
+              constraints: const BoxConstraints(
+                minWidth: AppSizes.minTouchTarget,
+                minHeight: AppSizes.minTouchTarget,
+              ),
+              style: IconButton.styleFrom(
+                backgroundColor: AppColors.fill,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    DashboardScreenStyle.iconBoxRadius,
                   ),
                 ),
+              ),
+              icon: Icon(
+                _copied ? Icons.check_rounded : Icons.copy_outlined,
+                color: _copied ? AppColors.success : AppColors.textPrimary,
+                size: 22,
               ),
             ),
           ],

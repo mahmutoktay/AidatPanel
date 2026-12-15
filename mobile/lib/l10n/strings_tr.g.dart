@@ -463,6 +463,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get select => 'Seç';
 	@override String get kNew => 'Yeni';
 	@override late final _Translations$common$errorKeys$tr errorKeys = _Translations$common$errorKeys$tr._(_root);
+	@override String get clearField => 'Temizle';
 }
 
 // Path: validation
@@ -1087,7 +1088,7 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get paymentMethodEft => 'Havale / EFT';
 	@override String get paymentMethodDekont => 'Dekont Yükle';
 	@override String get paymentCardComingSoon => 'Kart ile ödeme yakında eklenecek.';
-	@override String get uploadReceiptHint => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 5 MB).';
+	@override String get uploadReceiptHint => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 10 MB).';
 	@override String get myDekontsTitle => 'Dekontlarım';
 	@override String get managerTitle => 'Dekont İnceleme';
 	@override String get reviewAction => 'Dekont İncele';
@@ -1222,6 +1223,8 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get bankQnb => 'QNB Finansbank';
 	@override String get bankGeneric => 'Banka (genel)';
 	@override String get bankUnknown => 'Banka bilgisi okunamadı';
+	@override String get submitReceipt => 'Dekontu Gönder';
+	@override String get removeFile => 'Dosyayı kaldır';
 }
 
 // Path: features.expenses
@@ -2687,6 +2690,7 @@ extension on TranslationsTr {
 			'common.errorKeys.downloadFallbackShare' => 'Paylaşım ekranı açıldı.',
 			'common.errorKeys.downloadError' => 'Dosya indirilirken bir hata oluştu.',
 			'common.errorKeys.galleryPermissionDenied' => 'Galeriye erişim izni reddedildi.',
+			'common.clearField' => 'Temizle',
 			'validation.emailRequired' => 'E-posta adresi boş bırakılamaz',
 			'validation.emailInvalid' => 'Geçerli bir e-posta adresi giriniz',
 			'validation.emailTooLong' => 'E-posta adresi çok uzun',
@@ -3156,9 +3160,9 @@ extension on TranslationsTr {
 			'features.tickets.restrictionManageAction' => 'Kısıtlama',
 			'features.tickets.restrictionLiftAction' => 'Kısıtlamayı kaldır',
 			'features.tickets.restrictionApplied' => 'Talep gönderimi kısıtlandı',
-			'features.tickets.restrictionLifted' => 'Kısıtlama kaldırıldı',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.restrictionLifted' => 'Kısıtlama kaldırıldı',
 			'features.tickets.restrictionActiveTitle' => 'Aktif kısıt',
 			'features.tickets.restrictionQuotedTicket' => 'Alıntılanan talep',
 			'features.tickets.restrictionManagerNote' => 'Yönetici notu',
@@ -3172,7 +3176,7 @@ extension on TranslationsTr {
 			'features.dekont.paymentMethodEft' => 'Havale / EFT',
 			'features.dekont.paymentMethodDekont' => 'Dekont Yükle',
 			'features.dekont.paymentCardComingSoon' => 'Kart ile ödeme yakında eklenecek.',
-			'features.dekont.uploadReceiptHint' => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 5 MB).',
+			'features.dekont.uploadReceiptHint' => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 10 MB).',
 			'features.dekont.myDekontsTitle' => 'Dekontlarım',
 			'features.dekont.managerTitle' => 'Dekont İnceleme',
 			'features.dekont.reviewAction' => 'Dekont İncele',
@@ -3335,6 +3339,8 @@ extension on TranslationsTr {
 			'features.dekont.bankQnb' => 'QNB Finansbank',
 			'features.dekont.bankGeneric' => 'Banka (genel)',
 			'features.dekont.bankUnknown' => 'Banka bilgisi okunamadı',
+			'features.dekont.submitReceipt' => 'Dekontu Gönder',
+			'features.dekont.removeFile' => 'Dosyayı kaldır',
 			'features.expenses.title' => 'Giderler',
 			'features.expenses.createTitle' => 'Gider Ekle',
 			'features.expenses.fieldTitle' => 'Başlık',
@@ -3668,11 +3674,11 @@ extension on TranslationsTr {
 			'features.dashboard.overduePayments' => 'Geciken Ödeme',
 			'features.dashboard.openTicketRequests' => 'Açık Talep',
 			'features.dashboard.monthTotalExpense' => 'Bu Ay Toplam Gider',
+			_ => null,
+		} ?? switch (path) {
 			'features.dashboard.pendingDekonts' => 'Bekleyen Dekont',
 			'features.dashboard.duesCollectionStatus' => 'Aidat Tahsilat Durumu',
 			'features.dashboard.financeTrendTitle' => 'Son 6 Ay',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.incomeExpenseComparison' => 'Gelir / Gider Karşılaştırması',
 			'features.dashboard.last6Months' => 'Son 6 Ay',
 			'features.dashboard.collectedDues' => 'Toplanan Aidat',

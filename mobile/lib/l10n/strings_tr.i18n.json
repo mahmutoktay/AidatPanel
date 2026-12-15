@@ -564,7 +564,8 @@
       "downloadFallbackShare": "Paylaşım ekranı açıldı.",
       "downloadError": "Dosya indirilirken bir hata oluştu.",
       "galleryPermissionDenied": "Galeriye erişim izni reddedildi."
-    }
+    },
+    "clearField": "Temizle"
   },
   "validation": {
     "emailRequired": "E-posta adresi boş bırakılamaz",
@@ -1069,7 +1070,7 @@
       "paymentMethodEft": "Havale / EFT",
       "paymentMethodDekont": "Dekont Yükle",
       "paymentCardComingSoon": "Kart ile ödeme yakında eklenecek.",
-      "uploadReceiptHint": "Dekont yükleyin (jpg, png, webp, PDF — en fazla 5 MB).",
+      "uploadReceiptHint": "Dekont yükleyin (jpg, png, webp, PDF — en fazla 10 MB).",
       "myDekontsTitle": "Dekontlarım",
       "managerTitle": "Dekont İnceleme",
       "reviewAction": "Dekont İncele",
@@ -1235,7 +1236,9 @@
       "bankAkbank": "Akbank",
       "bankQnb": "QNB Finansbank",
       "bankGeneric": "Banka (genel)",
-      "bankUnknown": "Banka bilgisi okunamadı"
+      "bankUnknown": "Banka bilgisi okunamadı",
+      "submitReceipt": "Dekontu Gönder",
+      "removeFile": "Dosyayı kaldır"
     },
     "expenses": {
       "title": "Giderler",

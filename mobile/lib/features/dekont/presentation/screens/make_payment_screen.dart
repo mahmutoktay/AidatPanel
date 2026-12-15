@@ -341,8 +341,7 @@ class _MakePaymentScreenState extends ConsumerState<MakePaymentScreen> {
                         : () => _openPickedPreview(paymentState),
                   ),
                 FormStepActions(
-                  primaryLabel:
-                      context.t.features.auth.onboarding.continueButton,
+                  primaryLabel: t.submitReceipt,
                   onPrimary: !busy && canSubmit ? _upload : null,
                   isLoading: busy,
                 ),
@@ -595,7 +594,7 @@ class _FilePickCard extends StatelessWidget {
                   ),
                 if (onClear != null)
                   IconButton(
-                    tooltip: context.t.common.close,
+                    tooltip: t.removeFile,
                     onPressed: onClear,
                     icon: const Icon(Icons.close_rounded),
                     color: AppColors.mutedText,
