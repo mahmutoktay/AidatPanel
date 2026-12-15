@@ -130,7 +130,7 @@ SEC-01, ARC-01, ARC-02, SEC-02, SEC-03, SEC-08, ARC-03, TST-01, TST-02, DEP-03, 
   Bina silindiğinde diskteki dosyalar da kalıyor.
 - **Neden önemli:** Yayınlanmış silme beyanı koddan farklı (Play Data Safety ve KVKK riski).
 - **Öneri:** Tam anonimleştirme + dosya temizliği + Firebase `deleteUser`; ya da beyanı gerçeğe uydurmak.
-- **Efor:** L · **Köklü:** evet · **Durum:** onaylandı (2026-12-11), uygulanmadı
+- **Efor:** L · **Köklü:** evet · **Durum:** çözüldü (dfd602e; dekont dosyası ve talep metni anonim kayıt olarak kalır; web sayfası deploy bekliyor)
 
 ### SEC-08 — `/auth/otp/send` ve şifre sıfırlama SMS'inde IP başına sınır yok (SMS pompalama)
 - **Önem:** P1 · **Alan:** Güvenlik
