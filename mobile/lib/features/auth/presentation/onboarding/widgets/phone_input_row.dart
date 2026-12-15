@@ -117,7 +117,7 @@ class _PhoneInputRowState extends State<PhoneInputRow> {
       decoration: InputDecoration(
         hintText: '(5XX) XXX XX XX',
         hintStyle: AppTypography.body1.copyWith(
-          color: AppColors.textSecondary.withValues(alpha: 0.45),
+          color: AppColors.textSecondary.withValues(alpha: 0.7), // [UX-34]
           letterSpacing: 0.4,
         ),
         prefixIcon: Padding(

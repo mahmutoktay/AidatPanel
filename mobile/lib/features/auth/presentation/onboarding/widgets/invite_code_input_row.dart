@@ -209,23 +209,25 @@ class _InviteCodeInputRowState extends State<InviteCodeInputRow> {
               ),
               inputFormatters: [
                 // `AP` öneki + hex; `P` sabit önekte zorunlu (bkz. _sanitize).
+                // Uzunluk sınırı yok: yapıştırılan kod kırpılmadan
+                // _onChanged ile üç kutuya dağıtılır. [UX-34]
                 FilteringTextInputFormatter.allow(_allowedChars),
-                LengthLimitingTextInputFormatter(_lengths[i]),
                 _UpperCaseTextFormatter(),
               ],
               decoration: InputDecoration(
                 counterText: '',
                 isCollapsed: true,
                 contentPadding: EdgeInsets.zero,
+                // Gerçek kod gibi görünen örnek yerine yer tutucu. [UX-34]
                 hintText: i == 0
-                    ? 'AP3'
+                    ? 'AP•'
                     : i == 1
-                        ? 'B12'
-                        : 'A9F0',
+                        ? '•••'
+                        : '••••',
                 hintStyle: AppTypography.body2.copyWith(
                   height: 1.0,
                   leadingDistribution: TextLeadingDistribution.even,
-                  color: AppColors.textSecondary.withValues(alpha: 0.45),
+                  color: AppColors.textSecondary,
                   letterSpacing: 1,
                 ),
                 border: InputBorder.none,

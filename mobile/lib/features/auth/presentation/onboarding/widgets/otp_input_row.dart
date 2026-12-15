@@ -89,8 +89,21 @@ class _OtpInputRowState extends State<OtpInputRow> {
   }
 
   void _onChanged(int index, String value) {
-    if (value.length > 1) {
+    // maxLength: 1 yapıştırılan kodu ilk haneye kırpıyordu; artık uzun
+    // değer yapıştırma sayılır, dolu hücreye yazılan ikinci hane ise
+    // hücrede kalır ve sonraki hücreye geçilir. [UX-34]
+    if (value.length >= _length) {
       _fillFromPaste(value);
+      return;
+    }
+    if (value.length > 1) {
+      final last = value.substring(value.length - 1);
+      _controllers[index].value = TextEditingValue(
+        text: last,
+        selection: const TextSelection.collapsed(offset: 1),
+      );
+      if (index < _length - 1) _focusNodes[index + 1].requestFocus();
+      _notify();
       return;
     }
     if (value.isNotEmpty && index < _length - 1) {
@@ -141,7 +154,8 @@ class _OtpInputRowState extends State<OtpInputRow> {
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
                 textAlignVertical: TextAlignVertical.center,
-                maxLength: 1,
+                autofillHints:
+                    i == 0 ? const [AutofillHints.oneTimeCode] : null,
                 cursorHeight: fontSize,
                 style: AppTypography.h3.copyWith(
                   fontSize: fontSize,
