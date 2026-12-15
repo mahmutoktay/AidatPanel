@@ -131,13 +131,13 @@ class TicketListCard extends StatelessWidget {
                           Icon(
                             Icons.schedule_outlined,
                             size: 14,
-                            color: AppColors.textDisabled,
+                            color: AppColors.textSecondary,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             date,
                             style: AppTypography.caption.copyWith(
-                              color: AppColors.textDisabled,
+                              color: AppColors.textSecondary, // [UX-36]
                             ),
                           ),
                         ],

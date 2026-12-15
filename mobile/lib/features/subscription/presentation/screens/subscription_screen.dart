@@ -764,8 +764,7 @@ class _StatusItem extends StatelessWidget {
           Text(
             label,
             style: AppTypography.caption.copyWith(
-              fontSize: 14,
-              color: AppColors.textDisabled,
+              color: AppColors.textSecondary, // [UX-36]
               letterSpacing: 0.3,
             ),
           ),
@@ -869,7 +868,7 @@ class _ToggleChip extends StatelessWidget {
               label,
               style: AppTypography.body1.copyWith(
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.onAction : AppColors.textDisabled,
+                color: selected ? AppColors.onAction : AppColors.textSecondary,
               ),
             ),
           ),
@@ -1083,7 +1082,7 @@ class _ComparePlanCard extends StatelessWidget {
                 onPressed: ctaEnabled ? onBuy : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentBusiness
-                      ? AppColors.accent
+                      ? AppColors.accentFill
                       : AppColors.action,
                   foregroundColor: AppColors.onAction,
                   disabledBackgroundColor:
@@ -1134,9 +1133,8 @@ class _KdvNote extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppTypography.body1.copyWith(
-          color: AppColors.textDisabled,
-          fontSize: 14,
+        style: AppTypography.caption.copyWith(
+          color: AppColors.textSecondary,
         ),
       ),
     );
@@ -1228,6 +1226,10 @@ String _resolveMessage(BuildContext context, String key) {
     case 'purchase_failed':
       return t.features.subscription.purchaseFailed;
     default:
+      // Bilinmeyen ham anahtar ('xyz_failed') kullanıcıya gösterilmez. [UX-36]
+      if (RegExp(r'^[a-z0-9_]+$').hasMatch(key)) {
+        return t.common.api.genericError;
+      }
       return key;
   }
 }

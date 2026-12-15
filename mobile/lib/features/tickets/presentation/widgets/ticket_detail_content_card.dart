@@ -73,7 +73,7 @@ class TicketDetailContentCard extends StatelessWidget {
               Text(
                 date,
                 style: AppTypography.caption.copyWith(
-                  color: AppColors.textDisabled,
+                  color: AppColors.textSecondary, // okunur tarih [UX-36]
                   fontWeight: FontWeight.w600,
                 ),
               ),

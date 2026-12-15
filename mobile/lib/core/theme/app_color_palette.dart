@@ -58,6 +58,10 @@ class AppColorPalette {
   /// Logo turuncu — tek kaynak.
   static const Color brandOrange = Color(0xFFF86000);
 
+  /// Beyaz metinli turuncu dolgu (CTA). [brandOrange] + beyaz ~3.1:1 idi;
+  /// bu ton beyazla ≥4.5:1. [UX-36]
+  static const Color brandOrangeFill = Color(0xFFC2410C);
+
   /// Koyu temada marka hissi (lacivert tint).
   static const Color brandOnDark = Color(0xFF8BA3C7);
 
@@ -163,7 +167,7 @@ class AppColorPalette {
     brandSoft: Color(0xFFB8C9E8),
     ink: Color(0xFFE8EEF8),
     accent: brandOrange,
-    action: brandOrange,
+    action: brandOrangeFill,
     onAction: Color(0xFFFFFFFF),
     background: Color(0xFF121A2A),
     surface: Color(0xFF121A2A),

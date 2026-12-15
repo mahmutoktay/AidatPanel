@@ -25,6 +25,9 @@ class AppColors {
   static const Color brandNavy = AppColorPalette.brandNavy;
   static const Color brandOrange = AppColorPalette.brandOrange;
 
+  /// Beyaz metin taşıyan turuncu dolgu (accent CTA). [UX-36]
+  static const Color accentFill = AppColorPalette.brandOrangeFill;
+
   // Semantik marka
   static Color get brand => _palette.brand;
   static Color get brandSoft => _palette.brandSoft;
