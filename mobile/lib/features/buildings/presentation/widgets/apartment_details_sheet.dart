@@ -19,6 +19,7 @@ import 'apartment_account_summary_list.dart';
 import 'apartment_details_bottom_toolbar.dart';
 import '../../../tickets/presentation/providers/ticket_restriction_provider.dart';
 import '../../../tickets/presentation/widgets/ticket_restriction_sheet.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 class ApartmentDetailsSheet {
   static void _afterApartmentSheetClosed(
@@ -320,7 +321,7 @@ class _PhoneInfoRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.t.features.auth.phone.toUpperCase(),
+                  context.t.features.auth.phone.toUpperCaseUi(),
                   style: AppTypography.caption.copyWith(
                     color: AppColors.mutedText,
                     fontWeight: FontWeight.w700,

@@ -25,6 +25,7 @@ import '../theme/profile_settings_ui.dart';
 import '../widgets/delete_account_sheet.dart';
 import '../widgets/logout_all_devices_tile.dart';
 import '../widgets/phone_change_otp_sheet.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 /// Ayarlar → Profil bilgileri.
 ///
@@ -801,7 +802,7 @@ class _ProfileHeroMeta extends StatelessWidget {
     return formatted.replaceRange(
       0,
       1,
-      formatted.substring(0, 1).toUpperCase(),
+      formatted.substring(0, 1).toUpperCaseUi(),
     );
   }
 

@@ -7,6 +7,7 @@ import '../../features/profile/presentation/theme/profile_settings_ui.dart';
 import 'action_chevron.dart';
 import 'app_back_button.dart';
 import '../../l10n/strings.g.dart';
+import '../../core/utils/tr_text_case.dart';
 
 /// Bölüm başlığı — uppercase gri, geniş letter-spacing.
 class MinimalSectionLabel extends StatelessWidget {
@@ -20,7 +21,7 @@ class MinimalSectionLabel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title.toUpperCase(), style: ProfileSettingsUi.fieldLabelUppercase),
+        Text(title.toUpperCaseUi(), style: ProfileSettingsUi.fieldLabelUppercase),
         if (subtitle != null) ...[
           const SizedBox(height: AppSizes.spacingXS),
           Text(
@@ -111,8 +112,8 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
   }
 
   String get _displayLabel => widget.required
-      ? '${widget.label.toUpperCase()} *'
-      : widget.label.toUpperCase();
+      ? '${widget.label.toUpperCaseUi()} *'
+      : widget.label.toUpperCaseUi();
 
   double get _fieldLabelSlotHeight {
     final style = ProfileSettingsUi.fieldLabelUppercase;
@@ -295,8 +296,8 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
   }
 
   String get _displayLabel => widget.required
-      ? '${widget.label.toUpperCase()} *'
-      : widget.label.toUpperCase();
+      ? '${widget.label.toUpperCaseUi()} *'
+      : widget.label.toUpperCaseUi();
 
   @override
   Widget build(BuildContext context) {
@@ -446,8 +447,8 @@ class MinimalPickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasValue = value != null && value!.isNotEmpty;
     final displayLabel = required
-        ? '${label.toUpperCase()} *'
-        : label.toUpperCase();
+        ? '${label.toUpperCaseUi()} *'
+        : label.toUpperCaseUi();
 
     final content = Material(
       color: Colors.transparent,

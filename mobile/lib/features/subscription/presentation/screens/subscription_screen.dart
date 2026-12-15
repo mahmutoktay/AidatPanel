@@ -11,6 +11,7 @@ import '../../../../shared/widgets/dashboard_secondary_scaffold.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
 import '../../domain/entities/subscription_entity.dart';
 import '../providers/subscription_provider.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   final VoidCallback onBuyBasicMonthly;
@@ -702,7 +703,7 @@ class _StatusStrip extends StatelessWidget {
             Expanded(
               child: _StatusItem(
                 label: hasReal && subscription!.isAdminGrant
-                    ? t.validUntilLabel.toUpperCase()
+                    ? t.validUntilLabel.toUpperCaseUi()
                     : t.renewalLabel,
                 value: renewalValue,
                 valueColor: AppColors.textPrimary,

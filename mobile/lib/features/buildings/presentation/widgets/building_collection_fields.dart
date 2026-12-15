@@ -15,6 +15,7 @@ import '../../data/buildings_store.dart';
 import '../../domain/entities/collection_preset_entity.dart';
 import '../utils/collection_preset_display.dart';
 import '../utils/collection_usage_label.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 enum _IbanEntryMode { saved, manual }
 
@@ -434,7 +435,7 @@ class _CollectionPresetPickerSheetState
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSizes.spacingL),
                 child: Text(
-                  t.savedListSectionLabel.toUpperCase(),
+                  t.savedListSectionLabel.toUpperCaseUi(),
                   style: ProfileSettingsUi.fieldLabelUppercase,
                 ),
               ),

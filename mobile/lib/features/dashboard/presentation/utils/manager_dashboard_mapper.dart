@@ -3,6 +3,7 @@ import '../../../buildings/domain/entities/building_entity.dart';
 import '../../../dues/domain/entities/due_entity.dart';
 import '../../../tickets/domain/entities/ticket_entity.dart';
 import '../../domain/entities/manager_dashboard_entities.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 /// Gerçek domain verisinden dashboard modellerine dönüşüm.
 abstract final class ManagerDashboardMapper {
@@ -286,6 +287,6 @@ abstract final class ManagerDashboardMapper {
 
   static String _capitalize(String value) {
     if (value.isEmpty) return value;
-    return '${value[0].toUpperCase()}${value.substring(1)}';
+    return '${value[0].toUpperCaseUi()}${value.substring(1)}';
   }
 }

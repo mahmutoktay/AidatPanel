@@ -9,6 +9,7 @@ import '../../domain/entities/ticket_entity.dart';
 import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
 import '../../../../l10n/strings.g.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 /// Talep eki API'ye göreli, erişim kontrollü bir yoldur; Authorization başlığıyla
 /// [AuthNetworkImage] üzerinden indirilir [SEC-06].
@@ -91,7 +92,7 @@ class TicketDetailContentCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    ticket.status.label(context).toUpperCase(),
+                    ticket.status.label(context).toUpperCaseUi(),
                     style: AppTypography.caption.copyWith(
                       color: statusColor,
                       fontWeight: FontWeight.w900,

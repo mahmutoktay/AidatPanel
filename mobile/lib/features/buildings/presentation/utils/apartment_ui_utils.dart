@@ -3,6 +3,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../apartments/domain/entities/apartment_entity.dart';
 import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 class StatusInfo {
   final String label;
@@ -96,9 +97,9 @@ class ApartmentUiUtils {
   static String initialsFromName(String name) {
     final parts = name.trim().split(' ').where((p) => p.isNotEmpty).toList();
     if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCaseTr();
     }
-    return parts.isNotEmpty ? parts[0][0].toUpperCase() : '?';
+    return parts.isNotEmpty ? parts[0][0].toUpperCaseTr() : '?';
   }
 
   static String formatShortDate(DateTime d) {

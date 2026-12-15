@@ -6,13 +6,14 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_typography.dart';
 import 'auth_network_image.dart';
+import '../../core/utils/tr_text_case.dart';
 
 String _initialsFromName(String name) {
   final parts = name.trim().split(' ').where((p) => p.isNotEmpty).toList();
   if (parts.length >= 2) {
-    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCaseTr();
   }
-  return parts.isNotEmpty ? parts[0][0].toUpperCase() : '?';
+  return parts.isNotEmpty ? parts[0][0].toUpperCaseTr() : '?';
 }
 
 /// Kullanıcıya özel profil fotoğrafı veya baş harfler — sakin listesi vb.

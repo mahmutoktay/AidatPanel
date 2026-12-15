@@ -5,6 +5,7 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_typography.dart';
 import '../../features/profile/presentation/theme/profile_settings_ui.dart';
 import 'minimal_form_widgets.dart';
+import '../../core/utils/tr_text_case.dart';
 
 /// Premium bottom sheet kabuğu — tüm modal sheet'ler için ortak iskelet.
 class PremiumBottomSheetScaffold extends StatelessWidget {
@@ -357,7 +358,7 @@ class PremiumSheetMetaRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                label.toUpperCase(),
+                label.toUpperCaseUi(),
                 style: ProfileSettingsUi.fieldLabelUppercase.copyWith(
                   fontSize: 14,
                   letterSpacing: 0.8,
@@ -534,7 +535,7 @@ class PremiumInfoCard extends StatelessWidget {
                 const SizedBox(width: AppSizes.spacingXS),
               ],
               Text(
-                title!.toUpperCase(),
+                title!.toUpperCaseUi(),
                 style: ProfileSettingsUi.fieldLabelUppercase,
               ),
             ],

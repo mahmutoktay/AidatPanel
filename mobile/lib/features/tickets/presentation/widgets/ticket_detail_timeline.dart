@@ -7,6 +7,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/ticket_update_entity.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 class TicketDetailUpdatesTimeline extends StatelessWidget {
   final List<TicketUpdateEntity> updates;
@@ -153,7 +154,7 @@ class TicketDetailTimelineEntry extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            roleText.toUpperCase(),
+                            roleText.toUpperCaseUi(),
                             style: AppTypography.body2.copyWith(
                               color: themeColor,
                               fontWeight: FontWeight.w900,
