@@ -315,6 +315,8 @@ model Due {
   dekontAllocations    DekontDueAllocation[]
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
+
+  @@unique([apartmentId, year, month])   // ARC-04 (migration 20261216120000)
 }
 
 enum DueStatus { PENDING PAID OVERDUE WAIVED }
@@ -328,6 +330,8 @@ model DuePayment {
   currency  String   @default("TRY")
   note      String?
   createdAt DateTime @default(now())
+
+  @@unique([dekontId, dueId])   // ARC-04; dekontId NULL (manuel) satırlar birbirinden farklı sayılır
 }
 
 model Expense {
