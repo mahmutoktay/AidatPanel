@@ -20,6 +20,15 @@ export async function verifyAccessTokenToUserId(token) {
       select: { deletedAt: true },
     });
     if (!row || row.deletedAt) return null;
+
+    // Oturum iptal edilmişse (çıkış, "tüm cihazlardan çık") bağlantı kurulamaz [SEC-13]
+    if (decoded.sid) {
+      const session = await prisma.userSession.findFirst({
+        where: { id: decoded.sid, userId: id, revokedAt: null },
+        select: { id: true },
+      });
+      if (!session) return null;
+    }
     return id;
   } catch {
     return null;

@@ -6,6 +6,10 @@ import { logger } from "../config/logger.js";
 /** Mobil [NotificationDeliveryConfig.webSocketPath] ile aynı */
 export const REALTIME_WS_PATH = "/api/v1/realtime";
 
+/** İstemciden mesaj beklenmez; büyük çerçeveler bellek tüketmesin diye küçük sınır [SEC-13] */
+export const WS_MAX_PAYLOAD_BYTES = 4096;
+const WS_HEARTBEAT_MS = 30_000;
+
 /**
  * HTTP sunucusuna WebSocket — JWT query `?token=` ile auth.
  * @param {import('http').Server} httpServer
@@ -15,7 +19,7 @@ export function attachWebSocketServer(httpServer) {
     return null;
   }
 
-  const wss = new WebSocketServer({ noServer: true });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: WS_MAX_PAYLOAD_BYTES });
 
   httpServer.on("upgrade", async (request, socket, head) => {
     try {
@@ -59,12 +63,30 @@ export function attachWebSocketServer(httpServer) {
 
     ws.on("close", () => unsubscribe());
     ws.on("error", () => unsubscribe());
+    ws.isAlive = true;
+    ws.on("pong", () => {
+      ws.isAlive = true;
+    });
   });
+
+  // Yanıt vermeyen (yarı açık) bağlantıları temizle [SEC-13]
+  const heartbeat = setInterval(() => {
+    for (const client of wss.clients) {
+      if (client.isAlive === false) {
+        client.terminate();
+        continue;
+      }
+      client.isAlive = false;
+      client.ping();
+    }
+  }, WS_HEARTBEAT_MS);
+  heartbeat.unref();
 
   logger.info({ type: "realtime_ws_listening", path: REALTIME_WS_PATH });
 
   return {
     close: () => {
+      clearInterval(heartbeat);
       // wss.close() does not close open client sockets; they would keep
       // server.close() waiting during shutdown. [ARC-16]
       for (const client of wss.clients) {
