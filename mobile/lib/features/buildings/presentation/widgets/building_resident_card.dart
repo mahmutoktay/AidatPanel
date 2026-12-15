@@ -300,7 +300,6 @@ class _OccupiedResidentCard extends StatelessWidget {
                           style: AppTypography.caption.copyWith(
                             color: AppColors.mutedText,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

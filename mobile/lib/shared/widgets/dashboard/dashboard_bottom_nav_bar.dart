@@ -179,7 +179,6 @@ class _NavItem extends StatelessWidget {
                     style: AppTypography.caption.copyWith(
                       color: color,
                       fontWeight: fontWeight,
-                      fontSize: 14,
                       height: 1,
                     ),
                     maxLines: 1,

@@ -300,7 +300,6 @@ class _StatusPill extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: visual.color,
           fontWeight: FontWeight.w800,
-          fontSize: 14,
         ),
       ),
     );

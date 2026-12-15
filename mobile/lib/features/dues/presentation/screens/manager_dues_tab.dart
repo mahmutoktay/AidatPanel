@@ -286,7 +286,6 @@ class _ManagerDuesTabState extends ConsumerState<ManagerDuesTab> {
             style: AppTypography.caption.copyWith(
               color: AppColors.mutedText,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
             ),
           ),
         ),

@@ -128,7 +128,6 @@ class InviteCodeResultView extends StatelessWidget {
               color: AppColors.textSecondary,
               letterSpacing: 2,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
             ),
           ),
           const SizedBox(height: AppSizes.spacingS),

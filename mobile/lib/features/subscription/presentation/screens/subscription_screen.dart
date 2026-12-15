@@ -603,7 +603,6 @@ class _BuildingProgressBar extends StatelessWidget {
                         child: Text(
                           '∞',
                           style: AppTypography.caption.copyWith(
-                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: AppColors.brand,
                             height: 1,

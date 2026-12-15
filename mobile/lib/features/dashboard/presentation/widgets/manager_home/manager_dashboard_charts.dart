@@ -78,7 +78,6 @@ class ManagerFinanceBarChart extends StatelessWidget {
                             CompactNumberFormat.number(value),
                             style: AppTypography.caption.copyWith(
                               color: AppColors.textSecondary,
-                              fontSize: 14,
                             ),
                           );
                         },
