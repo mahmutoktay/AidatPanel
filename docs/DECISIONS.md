@@ -2,6 +2,23 @@
 
 > Kısa karar kayıtları (ADR). En yeni en üstte. Bir karar değişirse eskisini silme, "Yerini aldı: #N" ekle.
 
+## #6: Onaylı köklü işlerin uygulanması (2026-12-16)
+
+- **Tarih:** 2026-12-16
+- **Durum:** kabul edildi (DECISIONS #5 onayları kapsamında)
+- **Bağlam:** `/iyilestir` oturumunda #5'te onaylanan köklü işlerin bir kısmı uygulandı. Dal merge edilmedi, hiçbir şey push/deploy/migrate edilmedi.
+- **Karar:**
+  - **SEC-04/05:** `POST /auth/check-identifier` artık `name` döndürmez (`{ exists }`); yeni limiter'lar `/check-identifier`, `/join`, `/invite/validate`, `/rejoin`, `/otp/complete-resident-join` üzerinde. Mobil `name` alanını kullanmıyordu.
+  - **SEC-16:** Üretimde `ADMIN_JWT_SECRET` (≥32 karakter, JWT secret'lardan farklı) zorunlu; eksikse API açılmaz. Eski admin token'ları geçersiz olur.
+  - **SEC-11:** Admin panelde çift gönderim (double-submit) CSRF; CDN betikleri sürüme sabitlendi + SRI.
+  - **ARC-04:** `Due(apartmentId, year, month)` ve `DuePayment(dekontId, dueId)` unique. Migration `20261216120000_unique_due_and_payment` yazıldı, uygulanmadı; mükerrer kayıt varsa kendi kendine durur. Önce `node backend/scripts/report-duplicates.js`.
+  - **OPS-01:** Flutter 3.47.9'a sabitlendi (`.fvmrc`, CI). Gradle 8.14/AGP 8.13.2/KGP 2.2.20 bu sürümde kabul ediliyor; AGP 9 yükseltmesi yapılmadı.
+  - **DEP-05:** CI Node 24, `engines >=22`.
+  - **ARC-07/ARC-08:** Mobilde içerik bildirme ve kısıtlama arayüzü `d2ceebe` öncesi hâline geri getirildi; kısıtlamada gerekçe (`note`) zorunlu, sakine bildirim gider, 403 yanıtı `{reason, expiresAt}` taşır.
+  - **ARC-14:** Para matematiği için `backend/src/utils/money.js` (kuruş tamsayı).
+- **Sonuçlar:** Deploy öncesi insan adımları PROGRESS.md "Senin yapman gerekenler" içinde. SEC-06/SEC-07/ARC-05/ARC-22 henüz yapılmadı.
+- **İlgili:** #5, SEC-04, SEC-05, SEC-11, SEC-16, ARC-04, ARC-07, ARC-08, ARC-14, OPS-01, DEP-05
+
 ## #5: Denetimdeki köklü değişiklikler için onaylar
 
 - **Tarih:** 2026-12-11
