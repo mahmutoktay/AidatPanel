@@ -8,6 +8,7 @@ import '../../../buildings/presentation/utils/apartment_ui_utils.dart';
 import '../../domain/entities/due_entity.dart';
 import '../utils/dues_ui_helpers.dart';
 import 'dues_screen_style.dart';
+import 'due_status_badge.dart';
 
 class DuesListItemCard extends StatelessWidget {
   final DueEntity due;
@@ -74,16 +75,15 @@ class DuesListItemCard extends StatelessWidget {
                         style: AppTypography.body1.copyWith(
                           color: AppColors.inkDark,
                           fontWeight: FontWeight.w700,
-                          fontSize: 15,
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: AppTypography.body2.copyWith(
+                        style: AppTypography.caption.copyWith(
                           color: AppColors.mutedText,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -92,8 +92,13 @@ class DuesListItemCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Wrap(
+                // Rozetler sınırsız genişleyip başlığı eziyordu. [UX-31]
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 140),
+                  child: Wrap(
                   spacing: 6,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.end,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (due.status == DueStatus.paid &&
@@ -116,29 +121,12 @@ class DuesListItemCard extends StatelessWidget {
                           style: AppTypography.caption.copyWith(
                             color: AppColors.mutedText,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
                           ),
                         ),
                       ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: visual.bg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        visual.label,
-                        style: AppTypography.caption.copyWith(
-                          color: visual.fg,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
+                    DueStatusBadge.fromVisual(visual),
                   ],
+                  ),
                 ),
               ],
             ),

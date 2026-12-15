@@ -9,6 +9,7 @@ import '../../../../l10n/strings.g.dart';
 import '../../domain/entities/due_entity.dart';
 import '../utils/dues_ui_helpers.dart';
 import 'due_detail_sheet.dart';
+import 'due_status_badge.dart';
 
 /// Defter tarzı aidat dönem satırı — kart değil, ince ayraçlı liste satırı.
 class ResidentDueLedgerRow extends StatelessWidget {
@@ -101,23 +102,7 @@ class ResidentDueLedgerRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: visual.bg,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          visual.label,
-                          style: AppTypography.body2.copyWith(
-                            color: visual.fg,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
+                      DueStatusBadge.fromVisual(visual),
                       if (canPay) ...[
                         const SizedBox(height: 4),
                         _PayLink(

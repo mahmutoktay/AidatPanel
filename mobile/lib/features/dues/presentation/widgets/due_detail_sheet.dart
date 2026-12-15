@@ -18,6 +18,7 @@ import 'due_breakdown_section.dart';
 import 'due_transaction_status_chip.dart';
 import '../../../../shared/widgets/async_error_widget.dart';
 import '../../../../core/utils/user_error_message.dart';
+import 'due_status_badge.dart';
 
 class DueDetailSheet extends ConsumerWidget {
   const DueDetailSheet({
@@ -118,23 +119,7 @@ class DueDetailSheet extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: visual.bg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  visual.label,
-                  style: AppTypography.caption.copyWith(
-                    color: visual.fg,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              DueStatusBadge.fromVisual(visual),
             ],
           ),
           if (_isPaid && due.paidAt != null) ...[

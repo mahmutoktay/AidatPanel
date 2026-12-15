@@ -9,6 +9,7 @@ import '../../../apartments/domain/entities/apartment_entity.dart';
 import '../utils/apartment_ui_utils.dart';
 import 'building_summary_card.dart';
 import '../../../../core/utils/app_currency_format.dart';
+import '../../../dues/presentation/widgets/due_status_badge.dart';
 
 class BuildingResidentCard extends StatelessWidget {
   final ApartmentEntity apt;
@@ -254,10 +255,11 @@ class _OccupiedResidentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _StatusChip(
+                DueStatusBadge(
                   label: duesStatus.label,
-                  color: duesStatus.color,
-                  backgroundColor: duesStatus.bgColor,
+                  foreground: duesStatus.color,
+                  background: duesStatus.bgColor,
+                  maxWidth: 120,
                 ),
               ],
             ),
@@ -340,42 +342,6 @@ class _OccupiedResidentCard extends StatelessWidget {
         borderRadius: tileRadius,
         onTap: onShowDetails,
         child: card,
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({
-    required this.label,
-    required this.color,
-    required this.backgroundColor,
-  });
-
-  final String label;
-  final Color color;
-  final Color backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 120),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.caption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-          height: 1.2,
-        ),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
       ),
     );
   }
