@@ -87,14 +87,12 @@ class _BannerShell extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: AppTypography.body2.copyWith(
+              // Uzun durum metni 2 satırda kesiliyordu. [UX-33]
+              style: AppTypography.label.copyWith(
                 color: foreground,
                 fontWeight: FontWeight.w600,
-                fontSize: 14,
                 height: 1.35,
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

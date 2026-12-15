@@ -26,27 +26,6 @@ class ExpenseListItemCard extends StatelessWidget {
     this.onTap,
   });
 
-  IconData _categoryIcon(ExpenseCategory category) {
-    switch (category) {
-      case ExpenseCategory.cleaning:
-        return Icons.cleaning_services_outlined;
-      case ExpenseCategory.elevator:
-        return Icons.elevator_outlined;
-      case ExpenseCategory.electricity:
-        return Icons.bolt_outlined;
-      case ExpenseCategory.water:
-        return Icons.water_drop_outlined;
-      case ExpenseCategory.insurance:
-        return Icons.shield_outlined;
-      case ExpenseCategory.repair:
-        return Icons.build_outlined;
-      case ExpenseCategory.garden:
-        return Icons.yard_outlined;
-      case ExpenseCategory.other:
-        return Icons.receipt_long_outlined;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final date =
@@ -79,7 +58,7 @@ class ExpenseListItemCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
-                    _categoryIcon(expense.category),
+                    expense.category.icon,
                     color: categoryColor,
                     size: 24,
                   ),

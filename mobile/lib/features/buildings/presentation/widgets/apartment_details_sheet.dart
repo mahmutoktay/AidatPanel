@@ -266,9 +266,25 @@ class _OccupiedApartmentSheet extends ConsumerWidget {
             ),
           ),
         ),
+        // Kısıt yüklenirken Düzenle/Sakini çıkar no-op idi; kısıttan bağımsız
+        // oldukları için hata durumundaki gibi çalışırlar. [UX-33]
         loading: () => ApartmentDetailsBottomToolbar(
-          onEdit: () {},
-          onRemoveResident: () {},
+          onEdit: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
+            pageContext,
+            context,
+            () => EditApartmentBottomSheet.show(
+              pageContext,
+              apartment: apt,
+            ),
+          ),
+          onRemoveResident: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
+            pageContext,
+            context,
+            () => RemoveResidentDialog.show(
+              pageContext,
+              apartment: apt,
+            ),
+          ),
         ),
         error: (_, __) => ApartmentDetailsBottomToolbar(
           onEdit: () => ApartmentDetailsSheet._afterApartmentSheetClosed(

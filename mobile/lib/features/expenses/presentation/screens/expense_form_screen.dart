@@ -49,6 +49,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   late int _targetMonth;
   late int _targetYear;
   bool _submitting = false;
+  /// Makbuz uyarısı ilk gönderim denemesinden önce kırmızı gösterilmez. [UX-33]
+  bool _submitAttempted = false;
   List<PlatformFile> _receiptFiles = [];
 
   bool get _isEdit => widget.expense != null;
@@ -330,7 +332,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         child: Text(
                           t.receiptRequired,
                           style: AppTypography.caption.copyWith(
-                            color: AppColors.error,
+                            color: _submitAttempted
+                                ? AppColors.error
+                                : AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -384,7 +388,12 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         _receiptFiles.map((f) => f.path).whereType<String>().toList();
 
     if (!_isEdit && receiptPaths.isEmpty) {
-      setState(() {});
+      // Sessiz kalmasın: uyarıyı kırmızıya çevir ve toast göster. [UX-33]
+      setState(() => _submitAttempted = true);
+      ref.read(toastProvider.notifier).show(
+            context.t.features.expenses.receiptRequired,
+            type: ToastType.error,
+          );
       return;
     }
 

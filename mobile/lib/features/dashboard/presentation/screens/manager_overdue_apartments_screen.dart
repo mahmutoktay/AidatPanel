@@ -106,12 +106,10 @@ class _ManagerOverdueApartmentsScreenState
                     ),
                     const SizedBox(height: AppSizes.spacingM),
                   ],
+                  // Başlık AppBar'da zaten var; burada yalnız sayı. [UX-33]
                   ManagerDashboardSectionHeader(
-                    title: t.overdueApartments,
-                    trailing: ManagerDashboardPill(
-                      label: t.apartmentCountBadge
-                          .replaceAll('{count}', '${items.length}'),
-                    ),
+                    title: t.apartmentCountBadge
+                        .replaceAll('{count}', '${items.length}'),
                   ),
                   if (items.isNotEmpty) ...[
                     const SizedBox(height: AppSizes.spacingM),
