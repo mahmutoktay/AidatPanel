@@ -6,8 +6,14 @@ import jwt from "jsonwebtoken";
 const ADMIN_ACCESS_EXPIRES = process.env.ADMIN_JWT_EXPIRES_IN || "15m";
 const ADMIN_REFRESH_EXPIRES = process.env.ADMIN_REFRESH_EXPIRES_IN || "8h";
 
-function getAdminSecret() {
-  const secret = process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET;
+/**
+ * Admin JWT secret'ı. Üretimde ADMIN_JWT_SECRET zorunludur (JWT_SECRET'a geri düşülmez) [SEC-16].
+ */
+export function getAdminSecret() {
+  const secret =
+    process.env.NODE_ENV === "production"
+      ? process.env.ADMIN_JWT_SECRET
+      : process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {
     throw new Error("ADMIN_JWT_SECRET en az 32 karakter olmalıdır.");
   }

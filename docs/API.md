@@ -107,6 +107,7 @@ DEKONT_PIPELINE_MAX_RETRIES=1
 REVENUECAT_WEBHOOK_SECRET=...
 
 # Admin panel (mobil JWT ile paylaşılmaz)
+# Üretimde zorunlu: ≥32 karakter, JWT_SECRET/REFRESH_TOKEN_SECRET'tan farklı (yoksa API açılmaz) [SEC-16]
 ADMIN_JWT_SECRET=...
 # ADMIN_JWT_EXPIRES_IN=15m
 # ADMIN_REFRESH_EXPIRES_IN=8h

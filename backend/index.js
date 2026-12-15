@@ -26,6 +26,7 @@ import cookieParser from "cookie-parser";
 import { apiLimiter } from "./src/middlewares/rateLimitMiddleware.js";
 import { errorHandler, notFoundHandler } from "./src/middlewares/errorHandler.js";
 import { logger, requestLogger } from "./src/config/logger.js";
+import { assertEnv } from "./src/config/env.js";
 import { e2eProductionWarning } from "./src/config/e2e.js";
 import { recoverStuckDekontPipelines } from "./src/services/dekontVerificationService.js";
 import { attachWebSocketServer } from "./src/realtime/wsGateway.js";
@@ -120,6 +121,7 @@ let server;
 let realtime;
 
 async function bootstrap() {
+  assertEnv();
   await connectDB();
 
   // Preflight: kritik migration'ların uygulandığını doğrula

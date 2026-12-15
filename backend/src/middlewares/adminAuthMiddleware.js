@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { prisma } from "../config/db.js";
 import { HttpError } from "../utils/httpError.js";
+import { getAdminSecret } from "../utils/adminTokens.js";
 
 function extractAdminToken(req) {
   if (req.headers.authorization?.startsWith("Bearer ")) {
@@ -19,8 +20,7 @@ export const adminAuthMiddleware = async (req, res, next) => {
   }
 
   try {
-    const secret = process.env.ADMIN_JWT_SECRET || process.env.JWT_SECRET;
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, getAdminSecret());
     if (decoded.type !== "admin") {
       return res.status(401).json({ success: false, message: "Geçersiz admin oturumu." });
     }
