@@ -8,6 +8,7 @@ import '../../../../shared/widgets/user_profile_avatar.dart';
 import '../../../apartments/domain/entities/apartment_entity.dart';
 import '../utils/apartment_ui_utils.dart';
 import 'building_summary_card.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class BuildingResidentCard extends StatelessWidget {
   final ApartmentEntity apt;
@@ -174,7 +175,7 @@ class _OccupiedResidentCard extends StatelessWidget {
         ApartmentUiUtils.getDuesStatusInfo(context, apt.paymentStatus);
     final apartmentLabel =
         ApartmentUiUtils.formatApartmentLabel(context, apt.apartmentNumber);
-    final duesText = '₺${apt.monthlyDues.toStringAsFixed(0)}';
+    final duesText = AppCurrencyFormat.formatAuto(apt.monthlyDues);
 
     const tileRadius = BorderRadius.all(Radius.circular(20));
 

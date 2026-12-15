@@ -17,6 +17,7 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../domain/entities/site_expense_entity.dart';
 import '../providers/site_expenses_provider.dart';
 import '../widgets/site_expense_list_item_card.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class SiteExpensesScreen extends ConsumerStatefulWidget {
   final String siteId;
@@ -136,7 +137,7 @@ class _SiteExpensesScreenState extends ConsumerState<SiteExpensesScreen> {
                   Text(
                     t.totalExpenses.replaceAll(
                       '{amount}',
-                      '${state.summary!.totalAmount.toStringAsFixed(0)} ₺',
+                      AppCurrencyFormat.formatWithCode(state.summary!.totalAmount, null, decimalDigits: 0),
                     ),
                     style: AppTypography.body2.copyWith(
                       color: AppColors.mutedText,

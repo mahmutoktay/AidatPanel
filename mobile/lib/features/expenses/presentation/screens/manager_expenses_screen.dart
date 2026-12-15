@@ -402,7 +402,7 @@ class _SummaryCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    '${c.category.label(context)}: ${c.amount.toStringAsFixed(0)} ₺ (${c.count})',
+                    '${c.category.label(context)}: ${AppCurrencyFormat.formatWithCode(c.amount, null, decimalDigits: 0)} (${c.count})',
                     style: AppTypography.caption.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w600,

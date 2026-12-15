@@ -22,6 +22,7 @@ import '../../domain/entities/expense_entity.dart';
 import '../providers/expenses_provider.dart';
 import '../utils/expense_labels.dart';
 import '../widgets/expense_receipt_section.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 enum _TargetMonthMode { thisMonth, nextMonth, specific }
 
@@ -301,7 +302,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     enabled: !_submitting,
                     caption: t.amountFromReceiptsHint,
                     amountLabel: _isEdit && expense?.amount != null
-                        ? '${expense!.amount!.toStringAsFixed(2)} ₺'
+                        ? AppCurrencyFormat.formatWithCode(expense!.amount!, null)
                         : null,
                     onChanged: (files) =>
                         setState(() => _receiptFiles = files),

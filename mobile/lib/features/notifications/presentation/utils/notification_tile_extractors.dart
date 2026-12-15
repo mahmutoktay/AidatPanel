@@ -1,4 +1,5 @@
 import '../../domain/entities/notification_entity.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 /// Bildirim kartı için daire etiketi — önce payload, sonra gövde metni.
 String? notificationTileApartmentLabel(NotificationEntity notification) {
@@ -48,10 +49,7 @@ String? notificationTileAmount(NotificationEntity notification) {
 
 String? _formatAmountValue(Object value) {
   if (value is num) {
-    final text = value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(2);
-    return '₺$text';
+    return AppCurrencyFormat.formatAuto(value);
   }
   final raw = value.toString().trim();
   if (raw.isEmpty) return null;

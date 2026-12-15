@@ -9,6 +9,7 @@ import '../../../../l10n/strings.g.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/expense_entity.dart';
 import '../utils/expense_labels.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class ExpenseListItemCard extends StatelessWidget {
   final ExpenseEntity expense;
@@ -116,7 +117,7 @@ class ExpenseListItemCard extends StatelessWidget {
                       const SizedBox(height: AppSizes.spacingS),
                       Text(
                         expense.amount != null
-                            ? '${expense.amount!.toStringAsFixed(2)} ₺'
+                            ? AppCurrencyFormat.formatWithCode(expense.amount!, null)
                             : context.t.features.expenses.amountPending,
                         style: AppTypography.body1.copyWith(
                           fontWeight: FontWeight.w700,
@@ -126,7 +127,7 @@ class ExpenseListItemCard extends StatelessWidget {
                       if (expense.parsedAmount != null &&
                           expense.parsedAmount != expense.amount)
                         Text(
-                          '(OCR: ${expense.parsedAmount!.toStringAsFixed(2)} ₺)',
+                          '(OCR: ${AppCurrencyFormat.formatWithCode(expense.parsedAmount!, null)})',
                           style: AppTypography.caption.copyWith(
                             color: AppColors.brand,
                           ),

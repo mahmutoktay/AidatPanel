@@ -5,6 +5,7 @@ import '../../../../core/utils/app_intl_locale.dart';
 import '../../../../core/utils/iban_utils.dart';
 import '../../domain/entities/dekont_entity.dart';
 import '../../domain/entities/dekont_status.dart';
+import '../../../../core/utils/app_currency_format.dart';
 class DekontParsedFields {
   DekontParsedFields._();
 
@@ -71,7 +72,7 @@ class DekontParsedFields {
     final map = _parsedMap(dekont);
     final amount = map?['amount'];
     if (amount is num) {
-      return '${amount.toStringAsFixed(2)} ₺';
+      return AppCurrencyFormat.formatWithCode(amount, null);
     }
     final parsed = dekont.parsedAmount?.trim();
     if (parsed == null || parsed.isEmpty) return null;

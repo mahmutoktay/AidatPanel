@@ -36,14 +36,32 @@ abstract final class AppCurrencyFormat {
         decimalDigits: decimalDigits,
       ).format(value);
 
-  /// `1250.50 TRY` benzeri ham metinleri `₺` ile birleştirir.
+  /// Tam tutarsa kuruşsuz (`₺1.250`), kuruşu varsa iki ondalıkla (`₺1.250,50`).
+  /// Liste satırı ve rozetlerde `toStringAsFixed(0)` kuruşu sessizce atıyordu. [ARC-21]
+  static String formatAuto(
+    num value, {
+    String? languageCode,
+    String? symbol,
+  }) {
+    final isWhole = (value * 100).round() % 100 == 0;
+    return NumberFormat.currency(
+      locale: AppIntlLocale.resolve(languageCode),
+      symbol: symbol ?? AppCurrencyFormat.symbol,
+      decimalDigits: isWhole ? 0 : 2,
+    ).format(value);
+  }
+
+  /// `1.250,50 ₺` — para birimi kodu sonda, binlik ayraçlı. [UX-05]
   static String formatWithCode(
     num value,
     String? currencyCode, {
     String? languageCode,
     int decimalDigits = 2,
   }) {
-    final formatted = value.toStringAsFixed(decimalDigits);
+    final formatted = NumberFormat.decimalPatternDigits(
+      locale: AppIntlLocale.resolve(languageCode),
+      decimalDigits: decimalDigits,
+    ).format(value);
     return '$formatted ${displaySymbol(currencyCode)}';
   }
 }
