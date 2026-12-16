@@ -96,9 +96,9 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get themeDark => 'Koyu';
 	@override String get themeSystem => 'Sistem';
 	@override String get themeSheetDescription => 'Uygulamanın görünümünü buradan değiştirebilirsiniz.';
-	@override String get themeLightSubtitle => 'Light';
-	@override String get themeDarkSubtitle => 'Dark';
-	@override String get themeSystemSubtitle => 'System';
+	@override String get themeLightSubtitle => 'Açık tema';
+	@override String get themeDarkSubtitle => 'Koyu tema';
+	@override String get themeSystemSubtitle => 'Cihaz ayarı';
 	@override String get turkish => 'Türkçe';
 	@override String get notifications => 'Bildirimler';
 	@override String get info => 'Bilgi';
@@ -113,7 +113,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get manager => 'Yönetici';
 	@override String get resident => 'Sakin';
 	@override String get tokenExpiryTest => 'Token Süresi Kontrol (Test)';
-	@override String get tokenExpired => 'Token süresi DOLMUŞ! Login ekranına atılıyorsunuz.';
+	@override String get tokenExpired => 'Oturumunuz sona erdi. Giriş ekranına yönlendiriliyorsunuz.';
 	@override String get tokenActive => 'Token aktif! Kalan süre';
 	@override String get pressBackAgainToExit => 'Çıkmak için geri tuşuna tekrar basın';
 	@override String get loading => 'Yükleniyor…';
@@ -121,7 +121,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get loadFailed => 'Yüklenemedi';
 	@override String get unexpectedError => 'İşlem tamamlanamadı. Tekrar deneyin.';
 	@override late final _Translations$common$api$tr api = _Translations$common$api$tr._(_root);
-	@override String get rateLimitHint => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.';
+	@override String get rateLimitHint => 'Kısa sürede çok fazla istek oluştu. Bilgiler biraz sonra yeniden yüklenecek.';
 	@override String get tryAgain => 'Tekrar Dene';
 	@override late final _Translations$common$documentPreview$tr documentPreview = _Translations$common$documentPreview$tr._(_root);
 	@override late final _Translations$common$filePick$tr filePick = _Translations$common$filePick$tr._(_root);
@@ -479,7 +479,7 @@ class _Translations$validation$tr implements Translations$validation$en {
 	@override String get emailInvalid => 'Geçerli bir e-posta adresi giriniz';
 	@override String get emailTooLong => 'E-posta adresi çok uzun';
 	@override String get phoneRequired => 'Telefon numarası boş bırakılamaz';
-	@override String get phoneInvalid => 'Telefon numarası 10 haneli olmalıdır';
+	@override String get phoneInvalid => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.';
 	@override String get passwordRequired => 'Şifre boş bırakılamaz';
 	@override String get passwordTooShort => 'Şifre en az 6 karakter olmalıdır';
 	@override String get passwordTooLong => 'Şifre çok uzun';
@@ -588,11 +588,11 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 
 	// Translations
 	@override String get networkError => 'İnternet bağlantınızı kontrol edip tekrar deneyin.';
-	@override String get serverError => 'Sunucuya ulaşılamadı. Biraz sonra tekrar deneyin.';
+	@override String get serverError => 'Bir sorun oluştu. Biraz sonra tekrar deneyin; sürerse destek ile iletişime geçin.';
 	@override String get validationError => 'Girdiğiniz bilgileri kontrol edin.';
 	@override String get notFound => 'İstenen kayıt bulunamadı.';
 	@override String get unauthorized => 'Oturumunuz sona erdi. Tekrar giriş yapın.';
-	@override String get rateLimit => 'Çok fazla deneme yaptınız. Lütfen kısa süre bekleyip tekrar deneyin.';
+	@override String get rateLimit => 'Çok fazla deneme yaptınız. Güvenlik için bir süre beklemeniz gerekiyor (en fazla 1 saat). Sonra tekrar deneyin.';
 	@override String get forbidden => 'Bu işlem için yetkiniz yok.';
 	@override String get genericError => 'İşlem tamamlanamadı. Tekrar deneyin.';
 	@override String get invalidCredentials => 'E-posta, telefon veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.';
@@ -692,8 +692,8 @@ class _Translations$common$friendlyError$tr implements Translations$common$frien
 	@override String get networkTitle => 'İnternet bağlantısı yok';
 	@override String get networkMessage => 'Telefonunuzun internete bağlı olduğundan emin olup tekrar deneyin.';
 	@override String get unauthorizedTitle => 'Oturum sona erdi';
-	@override String get unauthorizedMessage => 'Lütfen uygulamayı kapatıp tekrar giriş yapın.';
-	@override String get serverTitle => 'Sunucuya ulaşılamıyor';
+	@override String get unauthorizedMessage => 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.';
+	@override String get serverTitle => 'İşlem şu an yapılamıyor';
 	@override String get serverMessage => 'Biraz sonra tekrar deneyebilir misiniz?';
 	@override String get genericTitle => 'Bu sayfa açılamadı';
 	@override String get genericMessage => 'Lütfen uygulamayı kapatıp tekrar açın.';
@@ -799,6 +799,11 @@ class _Translations$common$errorKeys$tr implements Translations$common$errorKeys
 	@override String get downloadFallbackShare => 'Paylaşım ekranı açıldı.';
 	@override String get downloadError => 'Dosya indirilirken bir hata oluştu.';
 	@override String get galleryPermissionDenied => 'Galeriye erişim izni reddedildi.';
+	@override String get otpVerifyFailed => 'Telefon doğrulanamadı. Yeni kod isteyip tekrar deneyin.';
+	@override String get ticketReportFailed => 'Uygunsuz içerik bildirimi gönderilemedi. Tekrar deneyin.';
+	@override String get ticketRestrictionFetchFailed => 'Talep kısıtlaması bilgisi alınamadı. Tekrar deneyin.';
+	@override String get ticketRestrictionCreateFailed => 'Talep kısıtlaması uygulanamadı. Tekrar deneyin.';
+	@override String get ticketRestrictionLiftFailed => 'Talep kısıtlaması kaldırılamadı. Tekrar deneyin.';
 }
 
 // Path: features.buildings
@@ -929,7 +934,7 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get loginSuccessWelcomeBackNamed => 'Tekrar hoş geldiniz, {name}!';
 	@override String get appTitle => 'AidatPanel';
 	@override String get appSubtitle => 'Apartman Yönetim Sistemi';
-	@override String get splashConnectionError => 'Sunucuya bağlanılamadı';
+	@override String get splashConnectionError => 'Bağlantı kurulamadı';
 	@override String get splashConnectionHint => 'İnternet bağlantını kontrol edip tekrar dene.';
 	@override String get skipToLogin => 'Giriş ekranına git';
 	@override String get phone => 'Telefon';
@@ -1151,7 +1156,7 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get uploadFailed => 'Dekont yüklenemedi';
 	@override String get errorUploadDuplicate => 'Bu dekontu daha önce yüklemişsiniz. Dekontlarım bölümünden kontrol edebilirsiniz.';
 	@override String get errorUploadRateLimit => 'Kısa sürede çok fazla dekont yüklediniz. Lütfen bir süre bekleyin.';
-	@override String get errorUploadServer => 'Dekont sunucuya kaydedilemedi. Biraz sonra tekrar deneyin.';
+	@override String get errorUploadServer => 'Dekont kaydedilemedi. Biraz sonra tekrar deneyin.';
 	@override String get errorUploadFileRequired => 'Lütfen bir dosya seçin.';
 	@override String get errorPaymentInfo => 'Havale bilgileri alınamadı. Tekrar deneyin.';
 	@override String get errorListLoad => 'Dekont listesi yüklenemedi. Tekrar deneyin.';
@@ -1162,7 +1167,7 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get errorReviewNeedDue => 'Onaylamak için bir aidat seçmelisiniz.';
 	@override String get errorReviewNeedAmount => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.';
 	@override String get reviewAmountLabel => 'Onaylanacak tutar (₺)';
-	@override String get reviewAmountRequiredHint => 'Bu dekonttan tutar okunamadı. Kalan borcun tamamını kapatmak istemiyorsanız tutarı elle girin.';
+	@override String get reviewAmountRequiredHint => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.';
 	@override String get reviewApplyAmount => 'Uygulanacak tutar: {amount}';
 	@override String get reviewRemainingAmount => 'Onay sonrası kalan: {amount}';
 	@override String get errorReviewStatus => 'Bu dekont şu an onaylanamaz veya reddedilemez. Biraz sonra tekrar deneyin.';
@@ -1322,7 +1327,7 @@ class _Translations$features$expenses$tr implements Translations$features$expens
 	@override String get receiptPendingBackend => 'Makbuz daha sonra yüklenecek.';
 	@override String get receiptUploadFailed => 'Dosya yüklenemedi. Gider kaydı oluşturuldu.';
 	@override String get receiptPickFailed => 'Dosya seçilemedi';
-	@override String get receiptStoredOnServer => 'Sunucuda kayıtlı dosya';
+	@override String get receiptStoredOnServer => 'Kayıtlı makbuz dosyası';
 	@override String get detailTitle => 'Gider Detayı';
 	@override String get fieldCreatedAt => 'Eklenme zamanı';
 	@override String get viewReceipt => 'Dosyayı gör';
@@ -1946,7 +1951,7 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get managerIdentifierHint => 'ornek@mail.com veya 05321234567';
 	@override String get managerIdentifierPhoneNote => 'Telefon numarasını 0 ile başlayarak 11 hane girin.';
 	@override String get identifierRequired => 'E-posta veya telefon giriniz';
-	@override String get phoneInvalidElevenDigits => 'Telefon numarasını 0 ile başlayarak 11 hane giriniz';
+	@override String get phoneInvalidElevenDigits => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.';
 	@override String get managerLoginPasswordTitle => 'Şifrenizi girin';
 	@override String get managerLoginWelcomeTitle => 'Tekrar hoş geldiniz!';
 	@override String get managerLoginWelcomeNamedTitle => 'Tekrar hoş geldiniz, {name}!';
@@ -1961,7 +1966,7 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get residentReturningOption => 'Daha önce giriş yapmıştım';
 	@override String get residentInviteOption => 'Davet kodum var';
 	@override String get residentPhoneTitle => 'Telefon numaranız';
-	@override String get residentPhoneSubtitle => 'Size tek kullanımlık giriş şifresi göndereceğiz.';
+	@override String get residentPhoneSubtitle => 'Telefonunuza giriş için bir doğrulama kodu göndereceğiz.';
 	@override String get residentPhoneNote => 'Ülke kodu +90 sabittir. Numaranızı (5XX) XXX XX XX şeklinde girin.';
 	@override String get residentWelcomeTitle => 'Adınız nedir?';
 	@override String get residentWelcomeSubtitle => 'Telefon numaranız doğrulandı. Size nasıl hitap edelim?';
@@ -1981,8 +1986,8 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get step3RegisterPasswordTitle => 'Şifrenizi belirleyin';
 	@override String get step3SecureVerify => 'Güvenli doğrulama ile hesabınızı koruyoruz.';
 	@override String get step3DevOtpHint => 'Test numarası kullanıyorsanız Firebase Console\'daki test şifresini girin.';
-	@override String get residentOtpTitle => 'Tek kullanımlık şifreniz';
-	@override String get residentOtpSubtitlePhone => '{phone} numarasına gönderilen 6 haneli tek kullanımlık şifreyi giriniz.';
+	@override String get residentOtpTitle => 'Doğrulama kodunuz';
+	@override String get residentOtpSubtitlePhone => '{phone} numarasına gönderilen 6 haneli doğrulama kodunu girin.';
 	@override String get step4InviteTitle => 'Davet Kodunuzu Giriniz';
 	@override String get step4InviteSubtitle => 'Yöneticinizin size verdiği kodu buraya girin.';
 	@override String get step4InviteHint => 'Davet kodunuzu yönetimden veya yöneticinizden alabilirsiniz.';
@@ -2016,20 +2021,20 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get step6ManagerSubtitle => 'Yönetici paneline hoş geldiniz! Artık sitenizi yönetmeye başlayabilir, sakinlerinize daha iyi hizmet sunabilirsiniz.';
 	@override String get step6ResidentTitle => 'Giriş tamamlandı';
 	@override String get step6ResidentSubtitle => 'Aidat ve ödemelerinizi buradan takip edebilirsiniz.';
-	@override String get otpInvalid => 'Tek kullanımlık şifre yanlış. Tekrar deneyin.';
-	@override String get otpExpired => 'Tek kullanımlık şifrenin süresi doldu. Yeni şifre isteyin.';
-	@override String get phoneInvalid => 'Geçerli bir telefon numarası girin (5XX XXX XX XX).';
+	@override String get otpInvalid => 'Doğrulama kodu yanlış. Tekrar deneyin.';
+	@override String get otpExpired => 'Doğrulama kodunun süresi doldu. Yeni kod isteyin.';
+	@override String get phoneInvalid => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.';
 	@override String get inviteInvalid => 'Davet kodu geçersiz veya süresi dolmuş.';
-	@override String get otpSendFailed => 'Tek kullanımlık şifre gönderilemedi. Tekrar deneyin.';
+	@override String get otpSendFailed => 'Doğrulama kodu gönderilemedi. Tekrar deneyin.';
 	@override String get phoneOtpDisabledHint => 'Telefon ile giriş yakında. Şimdilik e-posta ile devam edebilirsiniz.';
 	@override String get residentLoginTitle => 'Sakin Girişi';
 	@override String get residentLoginSubtitle => 'Bilgilerinizi girerek devam edin.';
 	@override String get residentLoginWelcomeTitle => 'Tekrar hoş geldiniz!';
 	@override String get residentLoginWelcomeNamedTitle => 'Tekrar hoş geldiniz, {name}!';
-	@override String get residentLoginWelcomeSubtitle => 'Devam etmek için tek kullanımlık şifrenizi girin';
+	@override String get residentLoginWelcomeSubtitle => 'Devam etmek için doğrulama kodunu girin';
 	@override String get residentSendCodeButton => 'Şifre Gönder';
-	@override String get residentPhoneVerifyNote => 'Telefon numaranıza tek kullanımlık şifre gönderilecektir.';
-	@override String get residentOtpSubtitle => 'Telefonunuza gelen 6 haneli tek kullanımlık şifreyi girin.';
+	@override String get residentPhoneVerifyNote => 'Telefon numaranıza doğrulama kodu gönderilecektir.';
+	@override String get residentOtpSubtitle => 'Telefonunuza gelen 6 haneli doğrulama kodunu girin.';
 	@override String get residentResendPrompt => 'Şifre gelmedi mi?';
 	@override String get residentResendLink => 'Şifreyi yeniden gönder';
 	@override String get residentResendOtp => 'Şifreyi yeniden gönder ({time})';
@@ -2251,9 +2256,9 @@ extension on TranslationsTr {
 			'common.themeDark' => 'Koyu',
 			'common.themeSystem' => 'Sistem',
 			'common.themeSheetDescription' => 'Uygulamanın görünümünü buradan değiştirebilirsiniz.',
-			'common.themeLightSubtitle' => 'Light',
-			'common.themeDarkSubtitle' => 'Dark',
-			'common.themeSystemSubtitle' => 'System',
+			'common.themeLightSubtitle' => 'Açık tema',
+			'common.themeDarkSubtitle' => 'Koyu tema',
+			'common.themeSystemSubtitle' => 'Cihaz ayarı',
 			'common.turkish' => 'Türkçe',
 			'common.notifications' => 'Bildirimler',
 			'common.info' => 'Bilgi',
@@ -2268,7 +2273,7 @@ extension on TranslationsTr {
 			'common.manager' => 'Yönetici',
 			'common.resident' => 'Sakin',
 			'common.tokenExpiryTest' => 'Token Süresi Kontrol (Test)',
-			'common.tokenExpired' => 'Token süresi DOLMUŞ! Login ekranına atılıyorsunuz.',
+			'common.tokenExpired' => 'Oturumunuz sona erdi. Giriş ekranına yönlendiriliyorsunuz.',
 			'common.tokenActive' => 'Token aktif! Kalan süre',
 			'common.pressBackAgainToExit' => 'Çıkmak için geri tuşuna tekrar basın',
 			'common.loading' => 'Yükleniyor…',
@@ -2276,11 +2281,11 @@ extension on TranslationsTr {
 			'common.loadFailed' => 'Yüklenemedi',
 			'common.unexpectedError' => 'İşlem tamamlanamadı. Tekrar deneyin.',
 			'common.api.networkError' => 'İnternet bağlantınızı kontrol edip tekrar deneyin.',
-			'common.api.serverError' => 'Sunucuya ulaşılamadı. Biraz sonra tekrar deneyin.',
+			'common.api.serverError' => 'Bir sorun oluştu. Biraz sonra tekrar deneyin; sürerse destek ile iletişime geçin.',
 			'common.api.validationError' => 'Girdiğiniz bilgileri kontrol edin.',
 			'common.api.notFound' => 'İstenen kayıt bulunamadı.',
 			'common.api.unauthorized' => 'Oturumunuz sona erdi. Tekrar giriş yapın.',
-			'common.api.rateLimit' => 'Çok fazla deneme yaptınız. Lütfen kısa süre bekleyip tekrar deneyin.',
+			'common.api.rateLimit' => 'Çok fazla deneme yaptınız. Güvenlik için bir süre beklemeniz gerekiyor (en fazla 1 saat). Sonra tekrar deneyin.',
 			'common.api.forbidden' => 'Bu işlem için yetkiniz yok.',
 			'common.api.genericError' => 'İşlem tamamlanamadı. Tekrar deneyin.',
 			'common.api.invalidCredentials' => 'E-posta, telefon veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.',
@@ -2342,7 +2347,7 @@ extension on TranslationsTr {
 			'common.api.smsSendFailed' => 'SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
 			'common.api.selectDueFirst' => 'Dekont yüklemek için önce bir aidat seçin.',
 			'common.api.noApartmentLinked' => 'Henüz bir daireye bağlı değilsiniz. Yöneticinizden davet kodu isteyin.',
-			'common.rateLimitHint' => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.',
+			'common.rateLimitHint' => 'Kısa sürede çok fazla istek oluştu. Bilgiler biraz sonra yeniden yüklenecek.',
 			'common.tryAgain' => 'Tekrar Dene',
 			'common.documentPreview.title' => 'Belge görüntüle',
 			'common.documentPreview.share' => 'Paylaş',
@@ -2650,8 +2655,8 @@ extension on TranslationsTr {
 			'common.friendlyError.networkTitle' => 'İnternet bağlantısı yok',
 			'common.friendlyError.networkMessage' => 'Telefonunuzun internete bağlı olduğundan emin olup tekrar deneyin.',
 			'common.friendlyError.unauthorizedTitle' => 'Oturum sona erdi',
-			'common.friendlyError.unauthorizedMessage' => 'Lütfen uygulamayı kapatıp tekrar giriş yapın.',
-			'common.friendlyError.serverTitle' => 'Sunucuya ulaşılamıyor',
+			'common.friendlyError.unauthorizedMessage' => 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.',
+			'common.friendlyError.serverTitle' => 'İşlem şu an yapılamıyor',
 			'common.friendlyError.serverMessage' => 'Biraz sonra tekrar deneyebilir misiniz?',
 			'common.friendlyError.genericTitle' => 'Bu sayfa açılamadı',
 			'common.friendlyError.genericMessage' => 'Lütfen uygulamayı kapatıp tekrar açın.',
@@ -2791,6 +2796,11 @@ extension on TranslationsTr {
 			'common.errorKeys.downloadFallbackShare' => 'Paylaşım ekranı açıldı.',
 			'common.errorKeys.downloadError' => 'Dosya indirilirken bir hata oluştu.',
 			'common.errorKeys.galleryPermissionDenied' => 'Galeriye erişim izni reddedildi.',
+			'common.errorKeys.otpVerifyFailed' => 'Telefon doğrulanamadı. Yeni kod isteyip tekrar deneyin.',
+			'common.errorKeys.ticketReportFailed' => 'Uygunsuz içerik bildirimi gönderilemedi. Tekrar deneyin.',
+			'common.errorKeys.ticketRestrictionFetchFailed' => 'Talep kısıtlaması bilgisi alınamadı. Tekrar deneyin.',
+			'common.errorKeys.ticketRestrictionCreateFailed' => 'Talep kısıtlaması uygulanamadı. Tekrar deneyin.',
+			'common.errorKeys.ticketRestrictionLiftFailed' => 'Talep kısıtlaması kaldırılamadı. Tekrar deneyin.',
 			'common.clearField' => 'Temizle',
 			'common.subscriptionLimitTitle' => 'Abonelik gerekiyor',
 			'common.goToSubscription' => 'Aboneliğe git',
@@ -2798,7 +2808,7 @@ extension on TranslationsTr {
 			'validation.emailInvalid' => 'Geçerli bir e-posta adresi giriniz',
 			'validation.emailTooLong' => 'E-posta adresi çok uzun',
 			'validation.phoneRequired' => 'Telefon numarası boş bırakılamaz',
-			'validation.phoneInvalid' => 'Telefon numarası 10 haneli olmalıdır',
+			'validation.phoneInvalid' => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.',
 			'validation.passwordRequired' => 'Şifre boş bırakılamaz',
 			'validation.passwordTooShort' => 'Şifre en az 6 karakter olmalıdır',
 			'validation.passwordTooLong' => 'Şifre çok uzun',
@@ -3007,7 +3017,7 @@ extension on TranslationsTr {
 			'features.auth.loginSuccessWelcomeBackNamed' => 'Tekrar hoş geldiniz, {name}!',
 			'features.auth.appTitle' => 'AidatPanel',
 			'features.auth.appSubtitle' => 'Apartman Yönetim Sistemi',
-			'features.auth.splashConnectionError' => 'Sunucuya bağlanılamadı',
+			'features.auth.splashConnectionError' => 'Bağlantı kurulamadı',
 			'features.auth.splashConnectionHint' => 'İnternet bağlantını kontrol edip tekrar dene.',
 			'features.auth.skipToLogin' => 'Giriş ekranına git',
 			'features.auth.phone' => 'Telefon',
@@ -3081,7 +3091,7 @@ extension on TranslationsTr {
 			'features.auth.onboarding.managerIdentifierHint' => 'ornek@mail.com veya 05321234567',
 			'features.auth.onboarding.managerIdentifierPhoneNote' => 'Telefon numarasını 0 ile başlayarak 11 hane girin.',
 			'features.auth.onboarding.identifierRequired' => 'E-posta veya telefon giriniz',
-			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Telefon numarasını 0 ile başlayarak 11 hane giriniz',
+			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.',
 			'features.auth.onboarding.managerLoginPasswordTitle' => 'Şifrenizi girin',
 			'features.auth.onboarding.managerLoginWelcomeTitle' => 'Tekrar hoş geldiniz!',
 			'features.auth.onboarding.managerLoginWelcomeNamedTitle' => 'Tekrar hoş geldiniz, {name}!',
@@ -3096,7 +3106,7 @@ extension on TranslationsTr {
 			'features.auth.onboarding.residentReturningOption' => 'Daha önce giriş yapmıştım',
 			'features.auth.onboarding.residentInviteOption' => 'Davet kodum var',
 			'features.auth.onboarding.residentPhoneTitle' => 'Telefon numaranız',
-			'features.auth.onboarding.residentPhoneSubtitle' => 'Size tek kullanımlık giriş şifresi göndereceğiz.',
+			'features.auth.onboarding.residentPhoneSubtitle' => 'Telefonunuza giriş için bir doğrulama kodu göndereceğiz.',
 			'features.auth.onboarding.residentPhoneNote' => 'Ülke kodu +90 sabittir. Numaranızı (5XX) XXX XX XX şeklinde girin.',
 			'features.auth.onboarding.residentWelcomeTitle' => 'Adınız nedir?',
 			'features.auth.onboarding.residentWelcomeSubtitle' => 'Telefon numaranız doğrulandı. Size nasıl hitap edelim?',
@@ -3116,8 +3126,8 @@ extension on TranslationsTr {
 			'features.auth.onboarding.step3RegisterPasswordTitle' => 'Şifrenizi belirleyin',
 			'features.auth.onboarding.step3SecureVerify' => 'Güvenli doğrulama ile hesabınızı koruyoruz.',
 			'features.auth.onboarding.step3DevOtpHint' => 'Test numarası kullanıyorsanız Firebase Console\'daki test şifresini girin.',
-			'features.auth.onboarding.residentOtpTitle' => 'Tek kullanımlık şifreniz',
-			'features.auth.onboarding.residentOtpSubtitlePhone' => '{phone} numarasına gönderilen 6 haneli tek kullanımlık şifreyi giriniz.',
+			'features.auth.onboarding.residentOtpTitle' => 'Doğrulama kodunuz',
+			'features.auth.onboarding.residentOtpSubtitlePhone' => '{phone} numarasına gönderilen 6 haneli doğrulama kodunu girin.',
 			'features.auth.onboarding.step4InviteTitle' => 'Davet Kodunuzu Giriniz',
 			'features.auth.onboarding.step4InviteSubtitle' => 'Yöneticinizin size verdiği kodu buraya girin.',
 			'features.auth.onboarding.step4InviteHint' => 'Davet kodunuzu yönetimden veya yöneticinizden alabilirsiniz.',
@@ -3151,20 +3161,20 @@ extension on TranslationsTr {
 			'features.auth.onboarding.step6ManagerSubtitle' => 'Yönetici paneline hoş geldiniz! Artık sitenizi yönetmeye başlayabilir, sakinlerinize daha iyi hizmet sunabilirsiniz.',
 			'features.auth.onboarding.step6ResidentTitle' => 'Giriş tamamlandı',
 			'features.auth.onboarding.step6ResidentSubtitle' => 'Aidat ve ödemelerinizi buradan takip edebilirsiniz.',
-			'features.auth.onboarding.otpInvalid' => 'Tek kullanımlık şifre yanlış. Tekrar deneyin.',
-			'features.auth.onboarding.otpExpired' => 'Tek kullanımlık şifrenin süresi doldu. Yeni şifre isteyin.',
-			'features.auth.onboarding.phoneInvalid' => 'Geçerli bir telefon numarası girin (5XX XXX XX XX).',
+			'features.auth.onboarding.otpInvalid' => 'Doğrulama kodu yanlış. Tekrar deneyin.',
+			'features.auth.onboarding.otpExpired' => 'Doğrulama kodunun süresi doldu. Yeni kod isteyin.',
+			'features.auth.onboarding.phoneInvalid' => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.',
 			'features.auth.onboarding.inviteInvalid' => 'Davet kodu geçersiz veya süresi dolmuş.',
-			'features.auth.onboarding.otpSendFailed' => 'Tek kullanımlık şifre gönderilemedi. Tekrar deneyin.',
+			'features.auth.onboarding.otpSendFailed' => 'Doğrulama kodu gönderilemedi. Tekrar deneyin.',
 			'features.auth.onboarding.phoneOtpDisabledHint' => 'Telefon ile giriş yakında. Şimdilik e-posta ile devam edebilirsiniz.',
 			'features.auth.onboarding.residentLoginTitle' => 'Sakin Girişi',
 			'features.auth.onboarding.residentLoginSubtitle' => 'Bilgilerinizi girerek devam edin.',
 			'features.auth.onboarding.residentLoginWelcomeTitle' => 'Tekrar hoş geldiniz!',
 			'features.auth.onboarding.residentLoginWelcomeNamedTitle' => 'Tekrar hoş geldiniz, {name}!',
-			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Devam etmek için tek kullanımlık şifrenizi girin',
+			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Devam etmek için doğrulama kodunu girin',
 			'features.auth.onboarding.residentSendCodeButton' => 'Şifre Gönder',
-			'features.auth.onboarding.residentPhoneVerifyNote' => 'Telefon numaranıza tek kullanımlık şifre gönderilecektir.',
-			'features.auth.onboarding.residentOtpSubtitle' => 'Telefonunuza gelen 6 haneli tek kullanımlık şifreyi girin.',
+			'features.auth.onboarding.residentPhoneVerifyNote' => 'Telefon numaranıza doğrulama kodu gönderilecektir.',
+			'features.auth.onboarding.residentOtpSubtitle' => 'Telefonunuza gelen 6 haneli doğrulama kodunu girin.',
 			'features.auth.onboarding.residentResendPrompt' => 'Şifre gelmedi mi?',
 			'features.auth.onboarding.residentResendLink' => 'Şifreyi yeniden gönder',
 			'features.auth.onboarding.residentResendOtp' => 'Şifreyi yeniden gönder ({time})',
@@ -3227,13 +3237,13 @@ extension on TranslationsTr {
 			'features.tickets.managerTitle' => 'Bina Talepleri',
 			'features.tickets.statusLabel' => 'Durum',
 			'features.tickets.updatesTitle' => 'Güncellemeler',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.changeStatus' => 'Durum değiştir',
 			'features.tickets.managerNote' => 'Yönetici notu',
 			'features.tickets.addNote' => 'Not ekle',
 			'features.tickets.statusUpdated' => 'Durum güncellendi',
 			'features.tickets.noteAdded' => 'Not eklendi',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.undo' => 'Geri Al',
 			'features.tickets.actionApprove' => 'Onayla',
 			'features.tickets.actionReject' => 'Reddet',
@@ -3324,7 +3334,7 @@ extension on TranslationsTr {
 			'features.dekont.uploadFailed' => 'Dekont yüklenemedi',
 			'features.dekont.errorUploadDuplicate' => 'Bu dekontu daha önce yüklemişsiniz. Dekontlarım bölümünden kontrol edebilirsiniz.',
 			'features.dekont.errorUploadRateLimit' => 'Kısa sürede çok fazla dekont yüklediniz. Lütfen bir süre bekleyin.',
-			'features.dekont.errorUploadServer' => 'Dekont sunucuya kaydedilemedi. Biraz sonra tekrar deneyin.',
+			'features.dekont.errorUploadServer' => 'Dekont kaydedilemedi. Biraz sonra tekrar deneyin.',
 			'features.dekont.errorUploadFileRequired' => 'Lütfen bir dosya seçin.',
 			'features.dekont.errorPaymentInfo' => 'Havale bilgileri alınamadı. Tekrar deneyin.',
 			'features.dekont.errorListLoad' => 'Dekont listesi yüklenemedi. Tekrar deneyin.',
@@ -3335,7 +3345,7 @@ extension on TranslationsTr {
 			'features.dekont.errorReviewNeedDue' => 'Onaylamak için bir aidat seçmelisiniz.',
 			'features.dekont.errorReviewNeedAmount' => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.',
 			'features.dekont.reviewAmountLabel' => 'Onaylanacak tutar (₺)',
-			'features.dekont.reviewAmountRequiredHint' => 'Bu dekonttan tutar okunamadı. Kalan borcun tamamını kapatmak istemiyorsanız tutarı elle girin.',
+			'features.dekont.reviewAmountRequiredHint' => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.',
 			'features.dekont.reviewApplyAmount' => 'Uygulanacak tutar: {amount}',
 			'features.dekont.reviewRemainingAmount' => 'Onay sonrası kalan: {amount}',
 			'features.dekont.errorReviewStatus' => 'Bu dekont şu an onaylanamaz veya reddedilemez. Biraz sonra tekrar deneyin.',
@@ -3514,7 +3524,7 @@ extension on TranslationsTr {
 			'features.expenses.receiptPendingBackend' => 'Makbuz daha sonra yüklenecek.',
 			'features.expenses.receiptUploadFailed' => 'Dosya yüklenemedi. Gider kaydı oluşturuldu.',
 			'features.expenses.receiptPickFailed' => 'Dosya seçilemedi',
-			'features.expenses.receiptStoredOnServer' => 'Sunucuda kayıtlı dosya',
+			'features.expenses.receiptStoredOnServer' => 'Kayıtlı makbuz dosyası',
 			'features.expenses.detailTitle' => 'Gider Detayı',
 			'features.expenses.fieldCreatedAt' => 'Eklenme zamanı',
 			'features.expenses.viewReceipt' => 'Dosyayı gör',
@@ -3741,13 +3751,13 @@ extension on TranslationsTr {
 			'features.subscription.toggleMonthly' => 'Aylık',
 			'features.subscription.toggleAnnual' => 'Yıllık',
 			'features.subscription.currentPlanBadge' => 'Mevcut Planınız',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.buildingProgress' => 'Bina Kullanımı',
 			'features.subscription.planBasic' => 'Temel',
 			'features.subscription.featureBasicBuildings' => '20 binaya kadar',
 			'features.subscription.featureBasicReports' => 'Temel Raporlar',
 			'features.subscription.statusUnlimited' => 'Süresiz',
-			_ => null,
-		} ?? switch (path) {
 			'features.subscription.compareIntro' => 'Temel veya Business — toplam bina sayınıza göre seçin.',
 			'features.subscription.planBasicSubtitle' => 'Küçük ve orta portföyler için',
 			'features.subscription.planBusinessSubtitle' => 'Büyüyen portföyler için',

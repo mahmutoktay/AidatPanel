@@ -197,8 +197,16 @@ String? _mapErrorKey(Translations t, String raw) {
       return e.residentRemoveFailed;
     case 'rejoin_failed':
       return e.rejoinFailed;
+    case 'invite_invalid':
+      return c.api.invalidInviteCode;
+    case 'otp_send_failed':
+      return t.features.auth.onboarding.otpSendFailed;
+    case 'otp_verify_failed':
+      return e.otpVerifyFailed;
     case 'building_dues_fetch_failed':
       return e.buildingDuesFetchFailed;
+    case 'due_transactions_fetch_failed':
+      return e.dueTransactionsFetchFailed;
     case 'my_dues_fetch_failed':
       return e.myDuesFetchFailed;
     case 'due_status_update_failed':
@@ -219,6 +227,14 @@ String? _mapErrorKey(Translations t, String raw) {
       return e.ticketNoteAddFailed;
     case 'ticket_status_update_failed':
       return e.ticketStatusUpdateFailed;
+    case 'ticket_report_failed':
+      return e.ticketReportFailed;
+    case 'ticket_restriction_fetch_failed':
+      return e.ticketRestrictionFetchFailed;
+    case 'ticket_restriction_create_failed':
+      return e.ticketRestrictionCreateFailed;
+    case 'ticket_restriction_lift_failed':
+      return e.ticketRestrictionLiftFailed;
     case 'expenses_fetch_failed':
       return e.expensesFetchFailed;
     case 'expense_summary_fetch_failed':

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/paginated_list_result.dart';
 import '../../../../core/network/pagination_parse.dart';
@@ -169,7 +170,7 @@ class ExpenseRemoteDataSource implements ExpenseDataSource {
 
     final data = response.data['data'];
     if (data is! Map<String, dynamic>) {
-      throw StateError('invalid_expense_response');
+      throw ApiException(message: 'invalid_expense_response');
     }
 
     if (data['requiresConfirmation'] == true) {
@@ -192,7 +193,7 @@ class ExpenseRemoteDataSource implements ExpenseDataSource {
 
     final expenseJson = data['expense'] ?? data;
     if (expenseJson is! Map<String, dynamic>) {
-      throw StateError('invalid_expense_response');
+      throw ApiException(message: 'invalid_expense_response');
     }
 
     final warningsRaw = data['warnings'];

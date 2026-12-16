@@ -323,4 +323,23 @@ void main() {
       );
     });
   });
+
+  test('eksik hata anahtarları çevrilir, ham anahtar gösterilmez [ERR-17]', () {
+    const keys = [
+      'due_transactions_fetch_failed',
+      'invite_invalid',
+      'otp_send_failed',
+      'otp_verify_failed',
+      'ticket_report_failed',
+      'ticket_restriction_fetch_failed',
+      'ticket_restriction_create_failed',
+      'ticket_restriction_lift_failed',
+      'invalid_expense_response',
+    ];
+    for (final k in keys) {
+      final out = map(k);
+      expect(out, isNot(k));
+      expect(out, isNot(t.common.api.genericError), reason: k);
+    }
+  });
 }

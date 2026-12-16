@@ -190,14 +190,14 @@ class Translations$common$en {
 	/// en: 'You can change the app appearance here.'
 	String get themeSheetDescription => 'You can change the app appearance here.';
 
-	/// en: 'Light'
-	String get themeLightSubtitle => 'Light';
+	/// en: 'Light theme'
+	String get themeLightSubtitle => 'Light theme';
 
-	/// en: 'Dark'
-	String get themeDarkSubtitle => 'Dark';
+	/// en: 'Dark theme'
+	String get themeDarkSubtitle => 'Dark theme';
 
-	/// en: 'System'
-	String get themeSystemSubtitle => 'System';
+	/// en: 'Device setting'
+	String get themeSystemSubtitle => 'Device setting';
 
 	/// en: 'Turkish'
 	String get turkish => 'Turkish';
@@ -241,8 +241,8 @@ class Translations$common$en {
 	/// en: 'Token Expiry Check (Test)'
 	String get tokenExpiryTest => 'Token Expiry Check (Test)';
 
-	/// en: 'Token EXPIRED! Redirecting to login screen.'
-	String get tokenExpired => 'Token EXPIRED! Redirecting to login screen.';
+	/// en: 'Your session has ended. Taking you to the sign-in screen.'
+	String get tokenExpired => 'Your session has ended. Taking you to the sign-in screen.';
 
 	/// en: 'Token active! Remaining time'
 	String get tokenActive => 'Token active! Remaining time';
@@ -264,8 +264,8 @@ class Translations$common$en {
 
 	late final Translations$common$api$en api = Translations$common$api$en._(_root);
 
-	/// en: 'The server is currently busy. We'll retry shortly.'
-	String get rateLimitHint => 'The server is currently busy. We\'ll retry shortly.';
+	/// en: 'Too many requests in a short time. The information will reload in a moment.'
+	String get rateLimitHint => 'Too many requests in a short time. The information will reload in a moment.';
 
 	/// en: 'Try Again'
 	String get tryAgain => 'Try Again';
@@ -1315,8 +1315,8 @@ class Translations$validation$en {
 	/// en: 'Phone number cannot be empty'
 	String get phoneRequired => 'Phone number cannot be empty';
 
-	/// en: 'Phone number must be 10 digits'
-	String get phoneInvalid => 'Phone number must be 10 digits';
+	/// en: 'Enter the phone number as 5XX XXX XX XX.'
+	String get phoneInvalid => 'Enter the phone number as 5XX XXX XX XX.';
 
 	/// en: 'Password cannot be empty'
 	String get passwordRequired => 'Password cannot be empty';
@@ -1538,8 +1538,8 @@ class Translations$common$api$en {
 	/// en: 'Check your internet connection and try again.'
 	String get networkError => 'Check your internet connection and try again.';
 
-	/// en: 'Could not reach the server. Try again later.'
-	String get serverError => 'Could not reach the server. Try again later.';
+	/// en: 'Something went wrong. Try again in a little while; if it continues, contact support.'
+	String get serverError => 'Something went wrong. Try again in a little while; if it continues, contact support.';
 
 	/// en: 'Please check the information you entered.'
 	String get validationError => 'Please check the information you entered.';
@@ -1550,8 +1550,8 @@ class Translations$common$api$en {
 	/// en: 'Your session has ended. Sign in again.'
 	String get unauthorized => 'Your session has ended. Sign in again.';
 
-	/// en: 'Too many attempts. Please wait a moment and try again.'
-	String get rateLimit => 'Too many attempts. Please wait a moment and try again.';
+	/// en: 'Too many attempts. For security, please wait a while (up to 1 hour), then try again.'
+	String get rateLimit => 'Too many attempts. For security, please wait a while (up to 1 hour), then try again.';
 
 	/// en: 'You do not have permission for this action.'
 	String get forbidden => 'You do not have permission for this action.';
@@ -1796,11 +1796,11 @@ class Translations$common$friendlyError$en {
 	/// en: 'Session ended'
 	String get unauthorizedTitle => 'Session ended';
 
-	/// en: 'Please close the app and sign in again.'
-	String get unauthorizedMessage => 'Please close the app and sign in again.';
+	/// en: 'Your session has ended. Please sign in again.'
+	String get unauthorizedMessage => 'Your session has ended. Please sign in again.';
 
-	/// en: 'Cannot reach the server'
-	String get serverTitle => 'Cannot reach the server';
+	/// en: 'This can't be done right now'
+	String get serverTitle => 'This can\'t be done right now';
 
 	/// en: 'Please try again in a moment.'
 	String get serverMessage => 'Please try again in a moment.';
@@ -2098,6 +2098,21 @@ class Translations$common$errorKeys$en {
 
 	/// en: 'Gallery access permission was denied.'
 	String get galleryPermissionDenied => 'Gallery access permission was denied.';
+
+	/// en: 'Phone could not be verified. Request a new code and try again.'
+	String get otpVerifyFailed => 'Phone could not be verified. Request a new code and try again.';
+
+	/// en: 'Could not send the inappropriate content report. Try again.'
+	String get ticketReportFailed => 'Could not send the inappropriate content report. Try again.';
+
+	/// en: 'Could not load the request restriction. Try again.'
+	String get ticketRestrictionFetchFailed => 'Could not load the request restriction. Try again.';
+
+	/// en: 'Could not apply the request restriction. Try again.'
+	String get ticketRestrictionCreateFailed => 'Could not apply the request restriction. Try again.';
+
+	/// en: 'Could not lift the request restriction. Try again.'
+	String get ticketRestrictionLiftFailed => 'Could not lift the request restriction. Try again.';
 }
 
 // Path: features.buildings
@@ -2428,8 +2443,8 @@ class Translations$features$auth$en {
 	/// en: 'Apartment Management System'
 	String get appSubtitle => 'Apartment Management System';
 
-	/// en: 'Could not connect to server'
-	String get splashConnectionError => 'Could not connect to server';
+	/// en: 'Could not connect'
+	String get splashConnectionError => 'Could not connect';
 
 	/// en: 'Check your connection and try again.'
 	String get splashConnectionHint => 'Check your connection and try again.';
@@ -3039,8 +3054,8 @@ class Translations$features$dekont$en {
 	/// en: 'You uploaded too many receipts in a short time. Please wait.'
 	String get errorUploadRateLimit => 'You uploaded too many receipts in a short time. Please wait.';
 
-	/// en: 'Receipt could not be saved on the server. Try again later.'
-	String get errorUploadServer => 'Receipt could not be saved on the server. Try again later.';
+	/// en: 'The receipt could not be saved. Try again in a little while.'
+	String get errorUploadServer => 'The receipt could not be saved. Try again in a little while.';
 
 	/// en: 'Please select a file.'
 	String get errorUploadFileRequired => 'Please select a file.';
@@ -3072,8 +3087,8 @@ class Translations$features$dekont$en {
 	/// en: 'Amount to approve (₺)'
 	String get reviewAmountLabel => 'Amount to approve (₺)';
 
-	/// en: 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.'
-	String get reviewAmountRequiredHint => 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.';
+	/// en: 'The amount could not be read from this receipt. Enter the paid amount to approve.'
+	String get reviewAmountRequiredHint => 'The amount could not be read from this receipt. Enter the paid amount to approve.';
 
 	/// en: 'Amount to apply: {amount}'
 	String get reviewApplyAmount => 'Amount to apply: {amount}';
@@ -3531,8 +3546,8 @@ class Translations$features$expenses$en {
 	/// en: 'Could not pick a file'
 	String get receiptPickFailed => 'Could not pick a file';
 
-	/// en: 'File stored on server'
-	String get receiptStoredOnServer => 'File stored on server';
+	/// en: 'Saved receipt file'
+	String get receiptStoredOnServer => 'Saved receipt file';
 
 	/// en: 'Expense Detail'
 	String get detailTitle => 'Expense Detail';
@@ -5145,8 +5160,8 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Enter your email or phone'
 	String get identifierRequired => 'Enter your email or phone';
 
-	/// en: 'Enter an 11-digit phone number starting with 0'
-	String get phoneInvalidElevenDigits => 'Enter an 11-digit phone number starting with 0';
+	/// en: 'Enter the phone number as 5XX XXX XX XX.'
+	String get phoneInvalidElevenDigits => 'Enter the phone number as 5XX XXX XX XX.';
 
 	/// en: 'Enter your password'
 	String get managerLoginPasswordTitle => 'Enter your password';
@@ -5190,8 +5205,8 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Your phone number'
 	String get residentPhoneTitle => 'Your phone number';
 
-	/// en: 'We will send you a one-time sign-in password.'
-	String get residentPhoneSubtitle => 'We will send you a one-time sign-in password.';
+	/// en: 'We will send a verification code to your phone to sign you in.'
+	String get residentPhoneSubtitle => 'We will send a verification code to your phone to sign you in.';
 
 	/// en: 'Country code +90 is fixed. Enter your number as (5XX) XXX XX XX.'
 	String get residentPhoneNote => 'Country code +90 is fixed. Enter your number as (5XX) XXX XX XX.';
@@ -5250,11 +5265,11 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'If using a test number, enter the one-time password from Firebase Console.'
 	String get step3DevOtpHint => 'If using a test number, enter the one-time password from Firebase Console.';
 
-	/// en: 'Your one-time password'
-	String get residentOtpTitle => 'Your one-time password';
+	/// en: 'Your verification code'
+	String get residentOtpTitle => 'Your verification code';
 
-	/// en: 'Enter the 6-digit one-time password sent to {phone}.'
-	String get residentOtpSubtitlePhone => 'Enter the 6-digit one-time password sent to {phone}.';
+	/// en: 'Enter the 6-digit verification code sent to {phone}.'
+	String get residentOtpSubtitlePhone => 'Enter the 6-digit verification code sent to {phone}.';
 
 	/// en: 'Enter Your Invite Code'
 	String get step4InviteTitle => 'Enter Your Invite Code';
@@ -5355,20 +5370,20 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Track your dues and payments from here.'
 	String get step6ResidentSubtitle => 'Track your dues and payments from here.';
 
-	/// en: 'Wrong one-time password. Try again.'
-	String get otpInvalid => 'Wrong one-time password. Try again.';
+	/// en: 'Wrong verification code. Try again.'
+	String get otpInvalid => 'Wrong verification code. Try again.';
 
-	/// en: 'One-time password expired. Request a new one.'
-	String get otpExpired => 'One-time password expired. Request a new one.';
+	/// en: 'The verification code has expired. Request a new one.'
+	String get otpExpired => 'The verification code has expired. Request a new one.';
 
-	/// en: 'Enter a valid phone number (5XX XXX XX XX).'
-	String get phoneInvalid => 'Enter a valid phone number (5XX XXX XX XX).';
+	/// en: 'Enter the phone number as 5XX XXX XX XX.'
+	String get phoneInvalid => 'Enter the phone number as 5XX XXX XX XX.';
 
 	/// en: 'Invite code is invalid or expired.'
 	String get inviteInvalid => 'Invite code is invalid or expired.';
 
-	/// en: 'Could not send the one-time password. Try again.'
-	String get otpSendFailed => 'Could not send the one-time password. Try again.';
+	/// en: 'Could not send the verification code. Try again.'
+	String get otpSendFailed => 'Could not send the verification code. Try again.';
 
 	/// en: 'Phone sign-in coming soon. You can use email for now.'
 	String get phoneOtpDisabledHint => 'Phone sign-in coming soon. You can use email for now.';
@@ -5385,17 +5400,17 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Welcome back, {name}!'
 	String get residentLoginWelcomeNamedTitle => 'Welcome back, {name}!';
 
-	/// en: 'Enter your one-time password to continue'
-	String get residentLoginWelcomeSubtitle => 'Enter your one-time password to continue';
+	/// en: 'Enter the verification code to continue'
+	String get residentLoginWelcomeSubtitle => 'Enter the verification code to continue';
 
 	/// en: 'Send Password'
 	String get residentSendCodeButton => 'Send Password';
 
-	/// en: 'A one-time password will be sent to your phone number.'
-	String get residentPhoneVerifyNote => 'A one-time password will be sent to your phone number.';
+	/// en: 'A verification code will be sent to your phone number.'
+	String get residentPhoneVerifyNote => 'A verification code will be sent to your phone number.';
 
-	/// en: 'Enter the 6-digit one-time password sent to your phone.'
-	String get residentOtpSubtitle => 'Enter the 6-digit one-time password sent to your phone.';
+	/// en: 'Enter the 6-digit verification code sent to your phone.'
+	String get residentOtpSubtitle => 'Enter the 6-digit verification code sent to your phone.';
 
 	/// en: 'Didn't get the password?'
 	String get residentResendPrompt => 'Didn\'t get the password?';
@@ -5823,9 +5838,9 @@ extension on Translations {
 			'common.themeDark' => 'Dark',
 			'common.themeSystem' => 'System',
 			'common.themeSheetDescription' => 'You can change the app appearance here.',
-			'common.themeLightSubtitle' => 'Light',
-			'common.themeDarkSubtitle' => 'Dark',
-			'common.themeSystemSubtitle' => 'System',
+			'common.themeLightSubtitle' => 'Light theme',
+			'common.themeDarkSubtitle' => 'Dark theme',
+			'common.themeSystemSubtitle' => 'Device setting',
 			'common.turkish' => 'Turkish',
 			'common.notifications' => 'Notifications',
 			'common.info' => 'Info',
@@ -5840,7 +5855,7 @@ extension on Translations {
 			'common.manager' => 'Manager',
 			'common.resident' => 'Resident',
 			'common.tokenExpiryTest' => 'Token Expiry Check (Test)',
-			'common.tokenExpired' => 'Token EXPIRED! Redirecting to login screen.',
+			'common.tokenExpired' => 'Your session has ended. Taking you to the sign-in screen.',
 			'common.tokenActive' => 'Token active! Remaining time',
 			'common.pressBackAgainToExit' => 'Press back again to exit',
 			'common.loading' => 'Loading…',
@@ -5848,11 +5863,11 @@ extension on Translations {
 			'common.loadFailed' => 'Failed to load',
 			'common.unexpectedError' => 'Something went wrong. Try again.',
 			'common.api.networkError' => 'Check your internet connection and try again.',
-			'common.api.serverError' => 'Could not reach the server. Try again later.',
+			'common.api.serverError' => 'Something went wrong. Try again in a little while; if it continues, contact support.',
 			'common.api.validationError' => 'Please check the information you entered.',
 			'common.api.notFound' => 'The requested record was not found.',
 			'common.api.unauthorized' => 'Your session has ended. Sign in again.',
-			'common.api.rateLimit' => 'Too many attempts. Please wait a moment and try again.',
+			'common.api.rateLimit' => 'Too many attempts. For security, please wait a while (up to 1 hour), then try again.',
 			'common.api.forbidden' => 'You do not have permission for this action.',
 			'common.api.genericError' => 'Something went wrong. Try again.',
 			'common.api.invalidCredentials' => 'Email, phone, or password is incorrect. Please check and try again.',
@@ -5914,7 +5929,7 @@ extension on Translations {
 			'common.api.smsSendFailed' => 'The SMS could not be sent. Please try again in a little while.',
 			'common.api.selectDueFirst' => 'Select a due before uploading a receipt.',
 			'common.api.noApartmentLinked' => 'You are not linked to an apartment yet. Ask your manager for an invite code.',
-			'common.rateLimitHint' => 'The server is currently busy. We\'ll retry shortly.',
+			'common.rateLimitHint' => 'Too many requests in a short time. The information will reload in a moment.',
 			'common.tryAgain' => 'Try Again',
 			'common.documentPreview.title' => 'View document',
 			'common.documentPreview.share' => 'Share',
@@ -6222,8 +6237,8 @@ extension on Translations {
 			'common.friendlyError.networkTitle' => 'No internet connection',
 			'common.friendlyError.networkMessage' => 'Please make sure your phone is connected to the internet and try again.',
 			'common.friendlyError.unauthorizedTitle' => 'Session ended',
-			'common.friendlyError.unauthorizedMessage' => 'Please close the app and sign in again.',
-			'common.friendlyError.serverTitle' => 'Cannot reach the server',
+			'common.friendlyError.unauthorizedMessage' => 'Your session has ended. Please sign in again.',
+			'common.friendlyError.serverTitle' => 'This can\'t be done right now',
 			'common.friendlyError.serverMessage' => 'Please try again in a moment.',
 			'common.friendlyError.genericTitle' => 'This page could not be opened',
 			'common.friendlyError.genericMessage' => 'Please close and reopen the app.',
@@ -6363,6 +6378,11 @@ extension on Translations {
 			'common.errorKeys.downloadFallbackShare' => 'Share screen opened.',
 			'common.errorKeys.downloadError' => 'An error occurred while downloading the file.',
 			'common.errorKeys.galleryPermissionDenied' => 'Gallery access permission was denied.',
+			'common.errorKeys.otpVerifyFailed' => 'Phone could not be verified. Request a new code and try again.',
+			'common.errorKeys.ticketReportFailed' => 'Could not send the inappropriate content report. Try again.',
+			'common.errorKeys.ticketRestrictionFetchFailed' => 'Could not load the request restriction. Try again.',
+			'common.errorKeys.ticketRestrictionCreateFailed' => 'Could not apply the request restriction. Try again.',
+			'common.errorKeys.ticketRestrictionLiftFailed' => 'Could not lift the request restriction. Try again.',
 			'common.clearField' => 'Clear',
 			'common.subscriptionLimitTitle' => 'Subscription needed',
 			'common.goToSubscription' => 'Go to subscription',
@@ -6370,7 +6390,7 @@ extension on Translations {
 			'validation.emailInvalid' => 'Please enter a valid email address',
 			'validation.emailTooLong' => 'Email address is too long',
 			'validation.phoneRequired' => 'Phone number cannot be empty',
-			'validation.phoneInvalid' => 'Phone number must be 10 digits',
+			'validation.phoneInvalid' => 'Enter the phone number as 5XX XXX XX XX.',
 			'validation.passwordRequired' => 'Password cannot be empty',
 			'validation.passwordTooShort' => 'Password must be at least 6 characters',
 			'validation.passwordTooLong' => 'Password is too long',
@@ -6579,7 +6599,7 @@ extension on Translations {
 			'features.auth.loginSuccessWelcomeBackNamed' => 'Welcome back, {name}!',
 			'features.auth.appTitle' => 'AidatPanel',
 			'features.auth.appSubtitle' => 'Apartment Management System',
-			'features.auth.splashConnectionError' => 'Could not connect to server',
+			'features.auth.splashConnectionError' => 'Could not connect',
 			'features.auth.splashConnectionHint' => 'Check your connection and try again.',
 			'features.auth.skipToLogin' => 'Go to login',
 			'features.auth.phone' => 'Phone',
@@ -6653,7 +6673,7 @@ extension on Translations {
 			'features.auth.onboarding.managerIdentifierHint' => 'example@mail.com or 05321234567',
 			'features.auth.onboarding.managerIdentifierPhoneNote' => 'For phone, enter 11 digits starting with 0.',
 			'features.auth.onboarding.identifierRequired' => 'Enter your email or phone',
-			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Enter an 11-digit phone number starting with 0',
+			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Enter the phone number as 5XX XXX XX XX.',
 			'features.auth.onboarding.managerLoginPasswordTitle' => 'Enter your password',
 			'features.auth.onboarding.managerLoginWelcomeTitle' => 'Welcome back!',
 			'features.auth.onboarding.managerLoginWelcomeNamedTitle' => 'Welcome back, {name}!',
@@ -6668,7 +6688,7 @@ extension on Translations {
 			'features.auth.onboarding.residentReturningOption' => 'I have signed in before',
 			'features.auth.onboarding.residentInviteOption' => 'I have an invite code',
 			'features.auth.onboarding.residentPhoneTitle' => 'Your phone number',
-			'features.auth.onboarding.residentPhoneSubtitle' => 'We will send you a one-time sign-in password.',
+			'features.auth.onboarding.residentPhoneSubtitle' => 'We will send a verification code to your phone to sign you in.',
 			'features.auth.onboarding.residentPhoneNote' => 'Country code +90 is fixed. Enter your number as (5XX) XXX XX XX.',
 			'features.auth.onboarding.residentWelcomeTitle' => 'What is your name?',
 			'features.auth.onboarding.residentWelcomeSubtitle' => 'Your phone is verified. How should we address you?',
@@ -6688,8 +6708,8 @@ extension on Translations {
 			'features.auth.onboarding.step3RegisterPasswordTitle' => 'Create your password',
 			'features.auth.onboarding.step3SecureVerify' => 'We protect your account with secure verification.',
 			'features.auth.onboarding.step3DevOtpHint' => 'If using a test number, enter the one-time password from Firebase Console.',
-			'features.auth.onboarding.residentOtpTitle' => 'Your one-time password',
-			'features.auth.onboarding.residentOtpSubtitlePhone' => 'Enter the 6-digit one-time password sent to {phone}.',
+			'features.auth.onboarding.residentOtpTitle' => 'Your verification code',
+			'features.auth.onboarding.residentOtpSubtitlePhone' => 'Enter the 6-digit verification code sent to {phone}.',
 			'features.auth.onboarding.step4InviteTitle' => 'Enter Your Invite Code',
 			'features.auth.onboarding.step4InviteSubtitle' => 'Enter the code from your manager.',
 			'features.auth.onboarding.step4InviteHint' => 'You can get your invite code from management or your manager.',
@@ -6723,20 +6743,20 @@ extension on Translations {
 			'features.auth.onboarding.step6ManagerSubtitle' => 'Welcome to the manager panel! You can now start managing your site and serving your residents better.',
 			'features.auth.onboarding.step6ResidentTitle' => 'Sign-in complete',
 			'features.auth.onboarding.step6ResidentSubtitle' => 'Track your dues and payments from here.',
-			'features.auth.onboarding.otpInvalid' => 'Wrong one-time password. Try again.',
-			'features.auth.onboarding.otpExpired' => 'One-time password expired. Request a new one.',
-			'features.auth.onboarding.phoneInvalid' => 'Enter a valid phone number (5XX XXX XX XX).',
+			'features.auth.onboarding.otpInvalid' => 'Wrong verification code. Try again.',
+			'features.auth.onboarding.otpExpired' => 'The verification code has expired. Request a new one.',
+			'features.auth.onboarding.phoneInvalid' => 'Enter the phone number as 5XX XXX XX XX.',
 			'features.auth.onboarding.inviteInvalid' => 'Invite code is invalid or expired.',
-			'features.auth.onboarding.otpSendFailed' => 'Could not send the one-time password. Try again.',
+			'features.auth.onboarding.otpSendFailed' => 'Could not send the verification code. Try again.',
 			'features.auth.onboarding.phoneOtpDisabledHint' => 'Phone sign-in coming soon. You can use email for now.',
 			'features.auth.onboarding.residentLoginTitle' => 'Resident Sign In',
 			'features.auth.onboarding.residentLoginSubtitle' => 'Enter your details to continue.',
 			'features.auth.onboarding.residentLoginWelcomeTitle' => 'Welcome back!',
 			'features.auth.onboarding.residentLoginWelcomeNamedTitle' => 'Welcome back, {name}!',
-			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Enter your one-time password to continue',
+			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Enter the verification code to continue',
 			'features.auth.onboarding.residentSendCodeButton' => 'Send Password',
-			'features.auth.onboarding.residentPhoneVerifyNote' => 'A one-time password will be sent to your phone number.',
-			'features.auth.onboarding.residentOtpSubtitle' => 'Enter the 6-digit one-time password sent to your phone.',
+			'features.auth.onboarding.residentPhoneVerifyNote' => 'A verification code will be sent to your phone number.',
+			'features.auth.onboarding.residentOtpSubtitle' => 'Enter the 6-digit verification code sent to your phone.',
 			'features.auth.onboarding.residentResendPrompt' => 'Didn\'t get the password?',
 			'features.auth.onboarding.residentResendLink' => 'Resend password',
 			'features.auth.onboarding.residentResendOtp' => 'Resend password ({time})',
@@ -6799,13 +6819,13 @@ extension on Translations {
 			'features.tickets.managerTitle' => 'Building requests',
 			'features.tickets.statusLabel' => 'Status',
 			'features.tickets.updatesTitle' => 'Updates',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.changeStatus' => 'Change status',
 			'features.tickets.managerNote' => 'Manager note',
 			'features.tickets.addNote' => 'Add note',
 			'features.tickets.statusUpdated' => 'Status updated',
 			'features.tickets.noteAdded' => 'Note added',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.undo' => 'Undo',
 			'features.tickets.actionApprove' => 'Approve',
 			'features.tickets.actionReject' => 'Reject',
@@ -6896,7 +6916,7 @@ extension on Translations {
 			'features.dekont.uploadFailed' => 'Upload failed',
 			'features.dekont.errorUploadDuplicate' => 'You have already uploaded this receipt. Check My Receipts.',
 			'features.dekont.errorUploadRateLimit' => 'You uploaded too many receipts in a short time. Please wait.',
-			'features.dekont.errorUploadServer' => 'Receipt could not be saved on the server. Try again later.',
+			'features.dekont.errorUploadServer' => 'The receipt could not be saved. Try again in a little while.',
 			'features.dekont.errorUploadFileRequired' => 'Please select a file.',
 			'features.dekont.errorPaymentInfo' => 'Payment details could not be loaded. Try again.',
 			'features.dekont.errorListLoad' => 'Receipt list could not be loaded. Try again.',
@@ -6907,7 +6927,7 @@ extension on Translations {
 			'features.dekont.errorReviewNeedDue' => 'Select a due to approve.',
 			'features.dekont.errorReviewNeedAmount' => 'The amount could not be read from this receipt. Enter the paid amount to approve.',
 			'features.dekont.reviewAmountLabel' => 'Amount to approve (₺)',
-			'features.dekont.reviewAmountRequiredHint' => 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.',
+			'features.dekont.reviewAmountRequiredHint' => 'The amount could not be read from this receipt. Enter the paid amount to approve.',
 			'features.dekont.reviewApplyAmount' => 'Amount to apply: {amount}',
 			'features.dekont.reviewRemainingAmount' => 'Remaining after approval: {amount}',
 			'features.dekont.errorReviewStatus' => 'This receipt cannot be approved or rejected right now. Try again later.',
@@ -7086,7 +7106,7 @@ extension on Translations {
 			'features.expenses.receiptPendingBackend' => 'Receipt will upload later.',
 			'features.expenses.receiptUploadFailed' => 'File upload failed. The expense was saved.',
 			'features.expenses.receiptPickFailed' => 'Could not pick a file',
-			'features.expenses.receiptStoredOnServer' => 'File stored on server',
+			'features.expenses.receiptStoredOnServer' => 'Saved receipt file',
 			'features.expenses.detailTitle' => 'Expense Detail',
 			'features.expenses.fieldCreatedAt' => 'Created at',
 			'features.expenses.viewReceipt' => 'View file',
@@ -7313,13 +7333,13 @@ extension on Translations {
 			'features.subscription.toggleMonthly' => 'Monthly',
 			'features.subscription.toggleAnnual' => 'Annual',
 			'features.subscription.currentPlanBadge' => 'Your Current Plan',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.buildingProgress' => 'Building Usage',
 			'features.subscription.planBasic' => 'Basic',
 			'features.subscription.featureBasicBuildings' => 'Up to 20 buildings',
 			'features.subscription.featureBasicReports' => 'Basic Reports',
 			'features.subscription.statusUnlimited' => 'Lifetime',
-			_ => null,
-		} ?? switch (path) {
 			'features.subscription.compareIntro' => 'Basic or Business — pick by your total building count.',
 			'features.subscription.planBasicSubtitle' => 'For small and mid-size portfolios',
 			'features.subscription.planBusinessSubtitle' => 'For growing portfolios',
