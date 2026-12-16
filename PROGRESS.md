@@ -8,6 +8,8 @@
 
 **2026-12-16 gece oturumu (0.6.15):** Kullanıcı bu oturuma özel push/merge/deploy/`ssh contabo` yetkisi verdi ve soru sorulmamasını istedi (kök CLAUDE.md kuralı değişmedi). Yapılanlar: mobil arayüz düzeltmeleri (UX-20..41), hata mesajları (ERR-01..35), admin çoklu yönetici + istatistik + yeniden tasarım (ADM-01..06), dokümanlar, 0.6.15 sürüm notları (`docs/surum-notlari/0.6.15.md`). Verifier: ADM-02/04, UX, ERR kabul; ADM-01/03 kısmi → NEW-1..6 düzeltildi (4c1da3f). Kontroller: backend 374/374, admin panel 64/64, mobil analyze 0 hata + 63/63. Gerçek backend + QA DB'ye karşı admin panel uçtan uca (giriş, zorunlu TOTP, 15 sayfa, davet, rol kısıtı) geçti; emülatörde yönetici akışı açık/koyu, 1.0/1.3× yazı ölçeğinde gezildi.
 
+**Deploy (2026-12-16 ~07:30 UTC, `main` 4aac485):** önce `pg_dump` yedeği (`/root/aidatpanel-db-yedek/pre-0.6.15-*.dump`), mükerrer raporu 0/0, migration'lar `20261216120000_unique_due_and_payment` + `20261217010000_admin_team_security` uygulandı. API (`aidapanel-api`) yeniden başladı, `/health` OK, mobil giriş + bina listesi canlıda çalışıyor. Admin panel deploy öncesi **kapalıydı (502, PM2'de süreç yoktu)**; yeniden başlatıldı, `pm2-aidatpanel-admin` açılış servisi kuruldu, panel `.env`'ye `NODE_ENV=production` eklendi (çerezler `Secure`). API `.env`'ye `LEGACY_PUBLIC_UPLOADS=true`, `TICKET_RESTRICTION_JOB_ENABLED=true` eklendi. Web (`hesap-silme.html` dahil) yayında, `.well-known` korunur. Geri dönüş kopyaları: `.env.bak-pre-0615` (API ve panel), `/root/admin-pre-0615`, `/root/web-pre-0615`.
+
 **Yapılamayanlar:** İmzalı AAB/APK üretilemedi: `mobile/android/key.properties` bu makinede yok. Ayrıca makinede donanım kararsızlığı var (aşağıda). UX-40/41 düzeltmeleri testten geçti ama cihazda görülmedi (yeniden derleme durduruldu).
 
 ## ⚠️ Donanım uyarısı (önce bunu oku)
@@ -40,6 +42,7 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 - [ ] **Canlı `NODE_ENV=development`:** API üretimde development modunda çalışıyor (hız sınırları gevşek, SEC-16/IP allowlist kontrolleri kapalı, hata ayrıntısı açık). `production` yapmak davranışı geniş çapta değiştirir; ben değiştirmedim. Karar verip `.env`'de düzelt, `pm2 restart aidapanel-api`.
 - [ ] **Süper Admin ilk giriş:** panel iki adımlı doğrulama kurulumuna yönlendirir; 10 kurtarma kodunu sakla. Ekibi **Ekip → Davet** ile ekle (bağlantı panelde bir kez görünür, 72 saat).
 - [ ] **QA veritabanı:** VPS'te `aidatpanel_qa` DB ve aynı adlı rol (test verisi + 3 QA Süper Admin). İşin bitince: `sudo -u postgres dropdb aidatpanel_qa && sudo -u postgres dropuser aidatpanel_qa`.
+- [ ] **Deploy kontrolü:** admin panele gir, iki adımlı doğrulamayı kur. Sorun yoksa birkaç gün sonra `/root/*-pre-0615`, `.env.bak-pre-0615` ve eski dump'ları temizle.
 - [ ] **SEC-06 geçişi:** `LEGACY_PUBLIC_UPLOADS=true` eklendi; yeni AAB yaygınlaşınca kaldır. nginx'te `/uploads/` için ayrı `location` varsa kapat.
 - [ ] **Cihaz testi:** UX-40/41 (₺ başta, talep kartında "Daire N", 1.3× hızlı işlem kutusu, sekme etiketleri), DEP-03 (reCAPTCHA), ARC-07 ekranları.
 - [ ] **OPS-02/03/04:** assetlinks SHA-256, Firebase SHA + Play Integrity, Veri güvenliği "silme talebi = Evet".
@@ -61,3 +64,5 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 - Commitler: eec2434 (ADM-01), c1f6382/3f1840b (ADM-02), mobil 731ca22..b752bd6 (UX-20..38), hata mesajları bd6fd31..4c4f85b (ERR), 0ccb499/4aa9b2b (ADM-03), 8a9ec2c (ADM-04, E2E'de bulundu), 4c1da3f (ADM-06 = verifier NEW-1..6), 56a8ca0 (UX-40), 497b735 (UX-41).
 - Admin panel E2E (yerel backend + QA DB): hatalı şifre, zorunlu TOTP kurulumu, 10 kurtarma kodu, 15 sayfa, davet → Destek rolü (Ekip menüsü yok, Yedekler 403).
 - Ekran kontrolü: admin panel Firefox headless (açık/koyu, 1440/420); mobil emülatörde yönetici akışı.
+- Merge + push: `main` 4aac485 (dal `claude/denetim-20261211` da push edildi). Deploy: API + migration, admin panel (PM2 açılış servisi, `NODE_ENV=production`), web. Emülatör kapatıldı, yerel süreçler durduruldu.
+- Durduruldu: Android derlemesi (donanım kaynaklı dosya sistemi bozulması riski), imzalı AAB/APK (`key.properties` yok).
