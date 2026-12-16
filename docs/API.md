@@ -114,6 +114,9 @@ REVENUECAT_WEBHOOK_SECRET=...
 ADMIN_JWT_SECRET=...
 # ADMIN_JWT_EXPIRES_IN=15m
 # ADMIN_REFRESH_EXPIRES_IN=8h
+# ADMIN_PANEL_URL=https://admin.aidatpanel.com   # davet/şifre bağlantılarının adresi
+# ADMIN_TOTP_ENC_KEY=...   # TOTP anahtarlarını şifreler; yoksa ADMIN_JWT_SECRET'tan türetilir (o değişirse TOTP yeniden kurulur)
+# ADMIN_PLAN_PRICES_TRY={"monthly":99,"annual":799}   # genel bakıştaki tahmini aylık gelir için
 # ADMIN_ALLOWED_IPS=...
 # ADMIN_BACKUP_DIR=./backups/admin
 # ADMIN_BACKUP_RETENTION_DAYS=30   # 0/boş = süresi dolan yedekler silinmez
@@ -517,19 +520,52 @@ model DekontDueAllocation {
 }
 
 // --- Admin paneli (mobil User tablosundan ayrı) ---
-enum AdminRole { SUPER_ADMIN SUPPORT }
+enum AdminRole { SUPER_ADMIN OPERATIONS SUPPORT VIEWER }
 
 model AdminUser {
-  id           String    @id @default(uuid())
-  email        String    @unique
-  passwordHash String
-  name         String
-  role         AdminRole @default(SUPPORT)
-  isActive     Boolean   @default(true)
-  fcmToken     String?
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id                String    @id @default(uuid())
+  email             String    @unique
+  passwordHash      String
+  name              String
+  role              AdminRole @default(SUPPORT)
+  isActive          Boolean   @default(true)
+  fcmToken          String?
+  lastLoginAt       DateTime?
+  totpSecret        String?   // AES-256-GCM şifreli (utils/adminCrypto.js)
+  totpEnabledAt     DateTime?
+  totpRecoveryCodes String[]  // SHA-256 özetli, tek kullanımlık
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime? // 5 hatalı girişte 15 dk
+  passwordChangedAt DateTime?
+  invitedById       String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model AdminSession {        // refresh rotasyonu + uzaktan sonlandırma
+  id          String   @id @default(uuid())
+  adminId     String
+  refreshHash String
+  userAgent   String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+  lastUsedAt  DateTime @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+}
+
+model AdminInvite {         // ekip daveti; targetAdminId doluysa mevcut üyeye şifre bağlantısı
+  id            String    @id @default(uuid())
+  email         String
+  name          String?
+  role          AdminRole @default(SUPPORT)
+  tokenHash     String    @unique
+  invitedById   String
+  targetAdminId String?
+  expiresAt     DateTime  // 72 saat
+  acceptedAt    DateTime?
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
 }
 
 model AdminAuditLog {
@@ -835,12 +871,37 @@ POST   /api/v1/subscription/webhook/revenuecat   # Bearer REVENUECAT_WEBHOOK_SEC
 
 ### Admin (`/api/v1/admin` — ayrı `AdminUser` JWT)
 ```
-POST   /api/v1/admin/auth/login
-POST   /api/v1/admin/auth/refresh
-POST   /api/v1/admin/auth/logout
-GET    /api/v1/admin/auth/me
+# Giriş (herkese açık, adminAuthLimiter)
+POST   /api/v1/admin/auth/login              # TOTP açıksa { stage:"totp", challengeToken }
+POST   /api/v1/admin/auth/login/totp         # { challengeToken, code | recoveryCode }
+POST   /api/v1/admin/auth/refresh            # refresh rotasyonu, oturum kontrolü
+GET    /api/v1/admin/auth/invite/:token      # davet bilgisi (e-posta, rol)
+POST   /api/v1/admin/auth/invite/accept      # { token, name?, password }
 
-GET    /api/v1/admin/dashboard/kpis|alerts|insights|segments
+# Kendi hesabı
+POST   /api/v1/admin/auth/logout
+GET    /api/v1/admin/auth/me                 # + permissions[], requiresTotpSetup
+POST   /api/v1/admin/auth/password           # diğer oturumlar kapanır
+POST   /api/v1/admin/auth/totp/setup|enable|disable
+POST   /api/v1/admin/auth/totp/recovery-codes
+GET    /api/v1/admin/auth/sessions
+DELETE /api/v1/admin/auth/sessions/:id
+POST   /api/v1/admin/auth/sessions/revoke-others
+
+# Ekip (team.manage, yalnız SUPER_ADMIN)
+GET    /api/v1/admin/team                    # üyeler + bekleyen davetler
+POST   /api/v1/admin/team/invites            # { email, name?, role } → tek kullanımlık bağlantı
+DELETE /api/v1/admin/team/invites/:id
+PATCH  /api/v1/admin/team/:id                # { role?, isActive? } → üyenin oturumları kapanır
+POST   /api/v1/admin/team/:id/password-link|reset-totp|unlock|revoke-sessions
+
+# İstatistik
+GET    /api/v1/admin/dashboard/overview?days=7|30|90   # dönem karşılaştırmalı KPI, huni, tahsilat, dekont/talep sağlığı
+GET    /api/v1/admin/system/health                     # sürüm, yedek yaşı, zamanlanmış işler, DB boyutu, env kontrolü
+GET    /api/v1/admin/hierarchy/managers/:id/health     # müşteri sağlık puanı + zaman çizelgesi
+GET    /api/v1/admin/export/managers|subscriptions|audit   # CSV (export izni, PII maskeli, audit'e yazılır)
+GET    /api/v1/admin/dashboard/kpis|alerts|segments
+GET    /api/v1/admin/dashboard/insights      # eski; panel artık kullanmıyor
 GET    /api/v1/admin/hierarchy/managers
 GET    /api/v1/admin/hierarchy/managers/:id
 GET    /api/v1/admin/hierarchy/buildings/:id
@@ -874,6 +935,17 @@ GET    /api/v1/admin/backups
 POST   /api/v1/admin/backups/:id/download-token
 GET    /api/v1/admin/backups/:id/download
 ```
+
+**Roller ve izinler** (`backend/src/constants/adminPermissions.js`; `/auth/me` izin listesini döner):
+
+| Rol | Kapsam |
+|---|---|
+| `SUPER_ADMIN` | Her şey: ekip, yedekler, hesap kapatma (KVKK). İki adımlı doğrulama zorunlu (kurulmadan panel açılmaz). |
+| `OPERATIONS` | Müşteri görüntüleme (PII açık), abonelik tanımlama, promosyon, toplu bildirim, şifre sıfırlama, CSV. Ekip ve yedek yok. |
+| `SUPPORT` | Müşteri görüntüleme, şifre sıfırlama, abonelik tanımlama ve promosyon. Toplu bildirim yok. |
+| `VIEWER` | Yalnız görüntüleme; e-posta ve telefon maskeli. |
+
+Liste uçlarında `page`/`limit` sayıya çevrilir (`limit` ≤ 100). Benzersizlik ihlali (P2002) admin dahil tüm uçlarda **409** döner. Admin oturumunda kayıtlı IP şimdilik admin panel sunucusunun IP'sidir (SEC-12).
 
 ---
 

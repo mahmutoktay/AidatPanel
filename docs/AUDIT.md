@@ -11,6 +11,8 @@
 | P2 | 57 | 8 | 17 | 32 |
 | P3 | 15 | 2 | 3 | 10 |
 
+> 2026-12-16 ek denetimi (UI/UX, hata mesajları, admin panel) en altta ayrı bölümdedir; yukarıdaki sayılar yalnız 2026-12-11 bulgularını kapsar.
+
 > Güncelleme: 2026-12-11, `claude/denetim-20261211` dalındaki düzeltmelerden sonra. "Çözüldü" kısmen düzeltilenleri de içerir (DEP-01). Doğrulama sırasında 2 yeni bulgu eklendi (ARC-26, DEP-16).
 
 **Genel değerlendirme:** Çekirdek yetkilendirme büyük ölçüde sağlam. Yönetici→bina/site/gider sahipliği `utils/access.js` ile kontrol ediliyor, dekont dosyaları kimlik doğrulamalı, para alanları DB'de `Decimal`. En büyük riskler dört alanda toplanıyor:
@@ -387,3 +389,56 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | DOC-01 | P2 | Bağlam notu "Firebase e-posta/şifre girişine geçildi" diyor; kod Firebase Phone Auth kullanıyor (hiçbir dalda e-posta/şifreli Firebase yok) | `mobile/lib/features/auth/data/datasources/firebase_phone_auth_datasource.dart:136` | Gerçek durum CONTEXT.md'ye yazıldı; Spark plan SMS kotası kullanıcıyla netleşmeli | S | hayır | açık |
 | DOC-02 | P3 | Yasal sayfa tarihleri eski (Ağustos/Eylül 2026); `sitemap.xml`'de `hesap-silme.html` yok | `web/gizlilik.html:38`, `web/kvkk.html:38`, `web/hesap-silme.html:40`, `web/sitemap.xml` | İçerik SEC-07 ile birlikte güncellenmeli | S | hayır | açık |
 | DOC-03 | P3 | `.env.example` drift: `LOG_LEVEL`, `PRISMA_DATABASE_ADAPTER`, `TESSERACT_CMD/LANG`, `DEKONT_DEBUG` eksik; kullanılmayan `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `DEKONT_UPLOAD_RATE_MAX`, `REVENUECAT_API_KEY`, `DEKONT_AI_AUTO_THRESHOLD` | `backend/.env.example` | Senkronize etmek | S | hayır | düzeltildi (710168c) |
+
+## 2026-12-16 ek denetimi: arayüz, hata mesajları, admin panel
+
+Kapsam: mobil yönetici ve sakin ekranları (taşma, boyut/renk tutarlılığı, tekrar eden öğeler, erişilebilirlik), kullanıcıya dönen tüm hata metinleri (backend + mobil + admin panel) ve admin panelin işlev/istatistik/akış eksikleri. Hepsi `claude/denetim-20261211` dalında düzeltildi; yapılmayanlar ayrıca yazıldı.
+
+### Mobil arayüz
+
+| ID | Önem | Başlık | Durum |
+|---|---|---|---|
+| UX-20 | P2 | Türkçe büyük harf dönüşümü (`i` → `I`) yanlış | çözüldü (4555313, `core/utils/tr_text_case.dart`) |
+| UX-21 | P2 | Uyarı metni rengi açık zeminde okunmuyor | çözüldü (731ca22, `AppColors.warningText`) |
+| UX-22 | P1 | Yükleme hataları "kayıt yok" boş durumu gibi görünüyor (kalan ekranlar) | çözüldü (79514a7, b752bd6) |
+| UX-23 | P2 | Para gösterimi tek kural değil (kuruş, ₺ konumu) | çözüldü (59d2757; tam tutar kuruşsuz, değilse 2 hane; admin panel de aynı kural) |
+| UX-24 | P3 | Tarihler `gg.aa.yyyy` değil | çözüldü (c872664) |
+| UX-25 | P2 | Site raporunda hata ve önizleme dönüşü | çözüldü (fccb2f7) |
+| UX-26 | P2 | `Text.rich` yazı ölçeğini yok sayıyor; "Hatırlat" 48dp altı | çözüldü (ffc0fad) |
+| UX-27 | P3 | Ad doğrulama metni çevrilmemiş | çözüldü (333531c) |
+| UX-28 | P2 | Kopyala düğmesi 48dp altı, dosya sınırı metni yanlış | çözüldü (93b89b3) |
+| UX-29 | P2 | Semantics eksik, bildirim (toast) ekran okuyucuya duyurulmuyor | çözüldü (c6f93cf) |
+| UX-30 | P2 | Bina/site liste kartları kopya | çözüldü (1ba33fc, `shared/widgets/property_list_card.dart`) |
+| UX-31 | P2 | Aidat durum rozeti kopya ve taşıyor | çözüldü (448bfef, `due_status_badge.dart`) |
+| UX-32 | P3 | Davet metinleri sabit yazılmış, bilgi iki kez gösteriliyor | çözüldü (ae78400) |
+| UX-33 | P3 | Küçük yönetici akışı sorunları | çözüldü (ef20c99) |
+| UX-34 | P2 | OTP/davet kodu yapıştırılamıyor; telefon 11 hane | çözüldü (87728d5) |
+| UX-35 | P2 | Bildir/duyuru işlemlerinde onay yok | çözüldü (2eb2750, `showPremiumConfirmSheet`) |
+| UX-36 | P2 | Koyu temada eylem rengi kontrastı düşük; bildirimde ham anahtar | çözüldü (bd8fdf1, `AppColors.accentFill` #C2410C) |
+| UX-37 | P2 | Şifre değişikliğinde onay yok, telefon biçimi tutarsız | çözüldü (c6351f2) |
+| UX-38 | P3 | Tema dışı `fontSize` kalıntıları | çözüldü (ecc07b6) |
+| UX-39 | P3 | Yönetici grafiklerinde Semantics özeti yok; dekont kart başlığında dosya adı; "ödendi" rozeti kontrastı; form autofill | açık |
+
+### Hata mesajları
+
+Ölçüt: her mesaj ne olduğunu ve ne yapılacağını sade Türkçe söyler; teknik terim (token, ID, sunucu, validasyon, Twilio) ve iç adres sızmaz.
+
+| ID | Önem | Başlık | Durum |
+|---|---|---|---|
+| ERR-01..05 | P1 | Mobil eşleştirme bağlamsız: her 503 "dekont açılamadı", her 409 "mükerrer yükleme", telefon doğrulama hatası "şifre hatalı", bina kotası "tekrar deneyin", aidat hataları bina silme metni | çözüldü (bd6fd31) |
+| ERR-06..08, 19, 24..27 | P2/P3 | Backend: P2002 artık 409 "Bu kayıt zaten mevcut.", P2003 anlaşılır, zod varsayılanları Türkçe (`validators/zodTurkish.js`), token/ID/yol jargonu yok, "Validasyon hatası" → "Girdiğiniz bilgilerde hata var." | çözüldü (626b459) |
+| ERR-09..12, 15, 16, 18, 22, 23, 28..31 | P2/P3 | Servis metinleri yönlendirici (kısıtlama, kota, dosya boyutu/türü, şifre, hesap kapalı, SMS gönderilemedi); "Email" → "E-posta" | çözüldü (f8a4b9b, 15b86e4) |
+| ERR-13, 14, 17, 20, 21, 32..35 | P2/P3 | Mobil: eksik hata anahtarları, ters çevrilmiş TR/EN metin, üç farklı telefon uyarısı, "Tek kullanımlık şifre"/"Sunucu" jargonu, İngilizce tema alt başlıkları | çözüldü (4c4f85b) |
+| ERR-36 | P3 | Mobil eşleştirme hâlâ Türkçe alt dizgiye dayanıyor; kalıcı çözüm backend `code` alanı (API sözleşmesi değişikliği) | açık, onay gerekir |
+
+Jargon taraması testi: `backend/__tests__/errorMessages.test.js`.
+
+### Admin panel
+
+| ID | Önem | Başlık | Durum |
+|---|---|---|---|
+| ADM-01 | P1 | Tek tip yönetici: rol, davet, iki adımlı doğrulama, oturum yönetimi ve hesap kilidi yok | çözüldü (eec2434; 4 rol, TOTP Süper Admin için zorunlu, 5 hatalı girişte 15 dk kilit, oturum listesi/iptali, tek kullanımlık davet) |
+| ADM-02 | P1 | Ekibin ihtiyaç duyduğu istatistikler eksik: dönem karşılaştırmalı KPI, aktivasyon hunisi, tahsilat oranı, dekont/talep sağlığı, sistem durumu, müşteri sağlık puanı, CSV | çözüldü (c1f6382, 3f1840b) |
+| ADM-03 | P1 | Arayüz şablon görünümlü; menüler arası bağlantı zayıf, CDN bağımlılığı, tehlikeli işlemlerde onay yok, mobilde tablo taşması, koyu tema yok | çözüldü (0ccb499, 4aa9b2b; açık/koyu tema, Ctrl+K komut paleti, "Dikkat gerektirenler" şeridi, yazarak onay, tablolar dar ekranda karta dönüşür, Alpine/Chart.js/yazı tipi yerel) |
+| ADM-04 | P1 | Abonelik, promosyon, sakin ve denetim kaydı listelerinde `limit` metin olarak Prisma'ya gidip 500 veriyordu | çözüldü (8a9ec2c, E2E testinde bulundu) |
+| ADM-05 | P3 | Admin oturumlarında görünen IP admin panel sunucusunun IP'si (SEC-12 ile birlikte çözülecek) | açık |

@@ -42,7 +42,12 @@ Notifier example: `features/dues/presentation/providers/dues_provider.dart`.
 - 401 handling belongs to the Dio interceptor (`core/network/`); do not catch 401 in features. Uploads use the separate `_uploadDio` (3 min timeout).
 - Every user-visible string (toasts and errors included) comes from slang: add the key to BOTH `strings_tr.i18n.json` and `strings_en.i18n.json`, then `dart run slang`.
   Datasources and repositories return error keys (e.g. `site_load_error`); translate them in presentation.
-- Money input/display: one shared parser/formatter (`core/utils/`), Turkish format `₺1.250,50`. Never `double.tryParse` on raw user text.
+- Money input/display: one shared parser/formatter (`core/utils/`). `AppCurrencyFormat.format` shows whole amounts without kuruş (`₺1.250`)
+  and otherwise two decimals (`₺1.250,50`); the admin panel follows the same rule. Never `double.tryParse` on raw user text.
+- Shared UI pieces, reuse before writing a new one: `PropertyListCard` (`shared/widgets/`, building/site rows), `DueStatusBadge`
+  (`features/dues/presentation/widgets/`), `AsyncErrorWidget` (load errors with retry, never an empty state), `showPremiumConfirmSheet`
+  (confirmation for destructive or broadcast actions), `toUpperCaseTr()`/`toUpperCaseUi()` (`core/utils/tr_text_case.dart`, Turkish dotted i).
+  Colours: `AppColors.warningText` for warning text on light surfaces, `AppColors.accentFill` for filled action buttons in dark theme.
 - UI rules: `.claude/rules/mobile-ui.md` and `docs/TASARIM_KURALLARI.md`.
 - Android release: R8 minify + resource shrink are on for `prodRelease`; when adding a plugin that uses reflection, add a narrow keep rule to
   `android/app/proguard-rules.pro` (never a blanket `-keep class ** { *; }`). App Links: `https://aidatpanel.com/join*` must match

@@ -2,6 +2,21 @@
 
 > Kısa karar kayıtları (ADR). En yeni en üstte. Bir karar değişirse eskisini silme, "Yerini aldı: #N" ekle.
 
+## #7: Admin panel ekibi, rol modeli ve yeniden tasarım (2026-12-16)
+
+- **Tarih:** 2026-12-16
+- **Durum:** kabul edildi (kullanıcı onayı: çoklu admin seçeneklerinin dördü, açık + koyu tema eşit, Prisma migration)
+- **Bağlam:** Admin panel tek tip hesapla çalışıyordu (SUPER_ADMIN/SUPPORT, davet yok, 2FA yok, oturum listesi yok) ve görünümü şablon gibiydi. Ekip büyüyünce kimin ne yaptığı ve ne yapabileceği ayrışmalıydı.
+- **Karar:**
+  - Dört rol: `SUPER_ADMIN`, `OPERATIONS`, `SUPPORT`, `VIEWER`. İzinler kod içinde tek haritada (`adminPermissions.js`), DB'de rol saklanır. SUPPORT mevcut davranışı korur (abonelik tanımlama ve promosyon dahil); toplu bildirim ve CSV OPERATIONS ve üstü.
+  - Giriş: e-posta + şifre, ardından TOTP (RFC 6238, `node:crypto`, yeni bağımlılık yok). Süper Admin için zorunlu; kurulmadan panel açılmaz. 10 tek kullanımlık kurtarma kodu.
+  - Oturumlar `AdminSession` tablosunda; access token `sid` taşır, refresh her kullanımda döner. Rol/aktiflik değişince oturumlar kapanır. 5 hatalı girişte 15 dk kilit.
+  - Ekibe katılım yalnız tek kullanımlık davetle (72 saat). E-posta gönderimi yok; bağlantı panelde bir kez gösterilir.
+  - Arayüz EJS + Alpine olarak kaldı (mimari değişmedi); tüm CSS tek token sistemi, CDN'ler yerele alındı.
+  - Migration `20261217010000_admin_team_security` yalnız ekleme yapar (geri uyumlu).
+- **Sonuçlar:** Canlıda mevcut Süper Admin ilk girişte TOTP kurmak zorunda. `ADMIN_JWT_SECRET` (ve yoksa `ADMIN_TOTP_ENC_KEY`) değişirse TOTP'ler yeniden kurulmalı. Oturum IP'si SEC-12 çözülene kadar panel sunucusunun IP'si.
+- **İlgili:** ADM-01..05, SEC-12, SEC-16
+
 ## #6: Onaylı köklü işlerin uygulanması (2026-12-16)
 
 - **Tarih:** 2026-12-16

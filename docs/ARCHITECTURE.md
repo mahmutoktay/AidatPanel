@@ -28,7 +28,7 @@ flowchart LR
 |---|---|
 | `backend/` | `index.js` (giriş), `prisma/schema.prisma` + `migrations/`, `src/routes`, `controllers`, `services` (alt: `admin/`, `me/`, `sms/`, `email/`, `dekontStorage/`), `validators`, `middlewares`, `utils`, `constants`, `config`, `realtime`, `jobs`, `workers`, `__tests__/`, `scripts/` (deploy, seed, tanı) |
 | `mobile/` | `lib/main.dart` (prod), `main_dev.dart` (mock), `main_local.dart` (yerel API); `lib/core` (constants, network, router, storage, security, theme, notifications, deep_link); `lib/features/<modül>/{data,domain,presentation}`; `lib/shared/widgets`; `lib/l10n` (Slang JSON); `test/`, `integration_test/`, `tool/` (i18n araçları); `android/`, `ios/` |
-| `adminpanel/` | `src/app.js` (giriş), `src/services/apiClient.js` (backend istemcisi), EJS görünümleri, `tests/responsive` (Playwright), `ecosystem.config.cjs`, `scripts/deploy.sh` |
+| `adminpanel/` | `src/app.js` (giriş), `src/services/apiClient.js` (backend istemcisi), `src/middleware/requireAdminSession.js` (oturum yenileme, `requirePermission`), `src/routes/*` (sayfa başına rota), `src/utils/{nav,renderPage,format,enumLabels}.js`, `src/views/partials/*-body.ejs` + `shell.ejs`, `public/css/{tokens,app}.css`, `public/js/{app.js,vendor/}`, `tests/pages.test.js` (sahte API'ye karşı sayfa/rol testleri), `tests/responsive` (Playwright), `scripts/deploy.sh` |
 | `web/` | `index.html`, `fiyatlandirma.html`, `blog/`, `join/` (davet sayfası), `gizlilik.html`, `kvkk.html`, `hesap-silme.html`, `.well-known/` (assetlinks, AASA), `scripts/deploy.sh` |
 
 Mobil modüller: `auth, dashboard, sites, buildings, apartments, dues, expenses, tickets, notifications, profile, reports, dekont, subscription, feature_tour`. Referans uygulama: `lib/features/auth/`.
@@ -88,7 +88,7 @@ Prisma 7 + PostgreSQL; 28 model, 11 enum, 30 migrasyon. Ana ilişkiler:
 | Dekont / OCR | `DEKONT_*`, `TESSERACT_CMD`, `TESSERACT_LANG` | `config/dekont.js`, `utils/runTesseract.js` |
 | Job'lar | `DUE_AUTO_GENERATE_ENABLED`, `TICKET_RESTRICTION_JOB_ENABLED` (+ `*_INTERVAL_MS`) | `src/jobs/*` |
 | Admin | `ADMIN_JWT_SECRET`, `ADMIN_ALLOWED_IPS`, `ADMIN_BACKUP_DIR`, `PG_DUMP_PATH` | `adminAuthMiddleware.js`, `services/admin/*` |
-| Admin panel | `ADMIN_PORT`, `ADMIN_API_BASE` | `adminpanel/src/app.js`, `src/services/apiClient.js` |
+| Admin panel | `ADMIN_PORT`, `ADMIN_API_BASE`, `ADMIN_COOKIE_SECURE` | `adminpanel/src/app.js`, `src/services/apiClient.js` |
 | Mobil (derleme zamanı) | `API_BASE_URL`, `USE_LOCAL_BACKEND`, `LOCAL_API_BASE_URL`, `REVENUECAT_ANDROID_KEY`, `REVENUECAT_IOS_KEY`, `RECAPTCHA_*_SITE_KEY` | `lib/core/constants/api_constants.dart` |
 
 Şablon: `backend/.env.example`, `adminpanel/.env.example`. Not: `AIDATPANEL_API_BASE` (`src/scripts/notificationDemo.js`), `DEKONT_DEBUG`, `LOG_LEVEL`, `PRISMA_DATABASE_ADAPTER`, `TESSERACT_CMD`, `TESSERACT_LANG` kodda okunur ama backend `.env.example` içinde yoktur.
