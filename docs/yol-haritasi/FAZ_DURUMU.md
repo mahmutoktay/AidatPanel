@@ -367,6 +367,15 @@ Play Console «Optimizasyon ekleme / kod karartma» için `prodRelease` R8 açı
 - [x] Liste otomatik yenileme: bina/site mutasyonu sonrası Mülkler sekmesi + dual-store senkron (`buildings_cache_refresh`); detaydan dönüşte refresh; oluşturunca doğru segment (Siteler|Binalar)
 - [x] Uygulama geneli liste senkronu: `list_cache_refresh` / `manager_home_caches` — gider, site gideri, dekont, talep, daire/sakin, silme, aidat tutarı, duyuru, bildirim badge; detaydan dönüşte reload
 
+### Arayüz, hata mesajı ve admin panel denetimi (2026-12-16, 0.6.15)
+
+- [x] Mobil taşma/boyut/renk/tekrar/erişilebilirlik düzeltmeleri (UX-20..38; ortak `PropertyListCard`, `DueStatusBadge`, onay sheet'i, Türkçe büyük harf)
+- [x] Hata mesajları sade ve yönlendirici (ERR-01..35; P2002 → 409, Türkçe zod haritası, jargon taraması testi)
+- [x] Admin panel çoklu yönetici: 4 rol, davet, TOTP (Süper Admin zorunlu), oturum yönetimi, hesap kilidi (ADM-01)
+- [x] Admin istatistikleri: dönem karşılaştırmalı KPI, aktivasyon hunisi, tahsilat, dekont/talep sağlığı, sistem durumu, müşteri sağlık puanı, CSV (ADM-02)
+- [x] Admin panel yeniden tasarım: açık/koyu tema, komut paleti, dikkat şeridi, dar ekranda kart tablolar (ADM-03, ADM-04)
+- [ ] Cihazda görsel kontrol (1.3× yazı ölçeği, koyu tema) ve Play dahili test yüklemesi
+
 ---
 
 ## ▶ FAZ 8 — Site Yönetimi (AKTİF)
