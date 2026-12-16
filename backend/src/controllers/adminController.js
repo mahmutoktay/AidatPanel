@@ -205,6 +205,13 @@ export const getInvite = asyncHandler(async (req, res) => {
 
 export const acceptInvite = asyncHandler(async (req, res) => {
   const result = await acceptInviteService({ ...req.body, ...clientMeta(req) });
+  if (result.passwordSetOnly) {
+    return res.json({
+      success: true,
+      message: "Şifreniz kaydedildi. E-posta, yeni şifre ve doğrulama kodunuzla giriş yapın.",
+      data: { stage: "password_set" },
+    });
+  }
   setAdminCookies(res, result);
   res.json({ success: true, message: "Hesabınız hazır.", data: { stage: "done", ...sessionPayload(result) } });
 });

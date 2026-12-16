@@ -219,6 +219,11 @@ export async function acceptInviteService({ token, name, password, ipAddress, us
     action: isNew ? "ADMIN_INVITE_ACCEPTED" : "ADMIN_PASSWORD_SET_VIA_LINK",
     ipAddress,
   });
+  // İki adımlı doğrulaması açık hesapta bağlantı yalnız şifreyi değiştirir; oturum normal giriş + kodla açılır.
+  // Aksi hâlde e-postası ele geçen (ya da bağlantıyı üreten) kişi 2FA'yı atlayabiliyordu. [NEW-2]
+  if (!isNew && admin.totpEnabledAt) {
+    return { admin: publicAdmin(admin), passwordSetOnly: true };
+  }
   await prisma.adminUser.update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } });
   const tokens = await createAdminSession(admin, { ipAddress, userAgent });
   return { admin: publicAdmin(admin), ...tokens };

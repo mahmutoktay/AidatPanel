@@ -35,6 +35,13 @@ describe("exportCsvService", () => {
     const res = await exportCsvService("a1", "audit", "9.9.9.9");
     expect(res.csv.startsWith("﻿")).toBe(true);
     expect(res.csv).toContain('"Ali ""Ops""; Yılmaz"');
+  });
+  test("formülle başlayan hücre metne çevrilir [NEW-6]", async () => {
+    prismaMock.adminAuditLog.findMany.mockResolvedValue([
+      { createdAt: new Date("2026-12-01T10:00:00Z"), action: "USER_VIEW", targetType: "User", targetId: "u1", ipAddress: "1.2.3.4", admin: { name: "=HYPERLINK(\"http://x\")" } },
+    ]);
+    const res = await exportCsvService("a1", "audit", "9.9.9.9");
+    expect(res.csv).toContain(`"'=HYPERLINK(""http://x"")"`);
     expect(res.rowCount).toBe(1);
     expect(audit.at(-1)).toMatchObject({ action: "DATA_EXPORT", metadata: { kind: "audit", rows: 1 } });
   });

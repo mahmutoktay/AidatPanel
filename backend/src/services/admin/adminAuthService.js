@@ -28,15 +28,19 @@ import { writeAdminAuditLog } from "./adminAuditService.js";
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_DURATION_MS = 15 * 60 * 1000;
 const SESSION_TOUCH_INTERVAL_MS = 5 * 60 * 1000;
+const REFRESH_RACE_GRACE_MS = 30 * 1000;
 const RECOVERY_CODE_COUNT = 10;
 // Var olmayan e-postada da bcrypt süresi harcanır (kullanıcı varlığı zamanlamadan anlaşılmasın).
 let dummyHashPromise;
 function dummyHash() {
-  dummyHashPromise ??= bcrypt.hash("aidatpanel-dummy-password", 10);
+  // Maliyet gerçek hash'lerle (12) aynı olmalı; yoksa süre farkı hesabın varlığını ele verir. [NEW-4]
+  dummyHashPromise ??= bcrypt.hash("aidatpanel-dummy-password", 12);
   return dummyHashPromise;
 }
 
-const INVALID_CREDENTIALS = "E-posta veya şifre hatalı.";
+// Kilitli hesap da aynı yanıtı alır: ayrı 429 yalnız var olan hesaplarda görüldüğü için hesap varlığını ele veriyordu. [NEW-4]
+const INVALID_CREDENTIALS = "E-posta veya şifre hatalı. Art arda 5 hatalı denemede giriş 15 dakika kapanır.";
+/** Ara adımda (TOTP) hesap zaten belli; burada kilit açıkça söylenir. */
 const LOCKED_MESSAGE =
   "Çok fazla hatalı deneme yapıldı. Hesap güvenliğiniz için girişi 15 dakika sonra tekrar deneyin.";
 
@@ -70,14 +74,20 @@ function isLocked(admin, now = new Date()) {
 }
 
 async function registerFailedAttempt(admin, ipAddress, reason) {
-  const count = (admin.failedLoginCount ?? 0) + 1;
-  const lock = count >= MAX_FAILED_LOGINS;
-  await prisma.adminUser.update({
+  // Atomik artırma: paralel denemeler sayaçtan kaçmasın. [NEW-5]
+  const updated = await prisma.adminUser.update({
     where: { id: admin.id },
-    data: lock
-      ? { failedLoginCount: 0, lockedUntil: new Date(Date.now() + LOCK_DURATION_MS) }
-      : { failedLoginCount: count },
+    data: { failedLoginCount: { increment: 1 } },
+    select: { failedLoginCount: true },
   });
+  const count = updated?.failedLoginCount ?? (admin.failedLoginCount ?? 0) + 1;
+  const lock = count >= MAX_FAILED_LOGINS;
+  if (lock) {
+    await prisma.adminUser.update({
+      where: { id: admin.id },
+      data: { failedLoginCount: 0, lockedUntil: new Date(Date.now() + LOCK_DURATION_MS) },
+    });
+  }
   await writeAdminAuditLog({
     adminId: admin.id,
     action: lock ? "ADMIN_LOCKED" : "ADMIN_LOGIN_FAILED",
@@ -137,14 +147,13 @@ export async function adminLoginService({ email, password, ipAddress, userAgent 
     await bcrypt.compare(String(password ?? ""), await dummyHash());
     throw new HttpError(401, INVALID_CREDENTIALS);
   }
-  if (isLocked(admin)) {
-    throw new HttpError(429, LOCKED_MESSAGE);
-  }
-
   const valid = await bcrypt.compare(String(password ?? ""), admin.passwordHash);
+  if (isLocked(admin)) {
+    throw new HttpError(401, INVALID_CREDENTIALS);
+  }
   if (!valid) {
-    const locked = await registerFailedAttempt(admin, ipAddress, "password");
-    throw new HttpError(locked ? 429 : 401, locked ? LOCKED_MESSAGE : INVALID_CREDENTIALS);
+    await registerFailedAttempt(admin, ipAddress, "password");
+    throw new HttpError(401, INVALID_CREDENTIALS);
   }
 
   if (admin.totpEnabledAt && admin.totpSecret) {
@@ -181,14 +190,30 @@ export async function adminLoginTotpService({ challengeToken, code, recoveryCode
   }
 
   const secret = decryptSecret(admin.totpSecret);
-  if (verifyTotp(secret, code) === null) {
+  const counter = verifyTotp(secret, code);
+  // Aynı kod (±1 adım penceresinde ~90 sn) ikinci kez kabul edilmez. [NEW-5]
+  if (counter !== null && counter <= (lastTotpCounter.get(admin.id) ?? -1)) {
+    throw new HttpError(401, "Bu kod az önce kullanıldı. Uygulamada yeni kodun çıkmasını bekleyip onu girin.");
+  }
+  if (counter === null) {
     const locked = await registerFailedAttempt(admin, ipAddress, "totp");
     throw new HttpError(
       locked ? 429 : 401,
       locked ? LOCKED_MESSAGE : "Doğrulama kodu hatalı. Uygulamadaki güncel 6 haneli kodu girin."
     );
   }
+  rememberTotpCounter(admin.id, counter);
   return completeLogin(admin, { ipAddress, userAgent, method: "totp" });
+}
+
+/**
+ * Son kabul edilen TOTP sayacı (tekrar kullanım koruması). Bellekte tutulur: API tek süreç (PM2 fork) çalışır;
+ * yeniden başlatmada sıfırlanması en fazla ~90 sn'lik bir pencere açar. Kalıcı alan şema değişikliği ister.
+ */
+const lastTotpCounter = new Map();
+export function rememberTotpCounter(adminId, counter) {
+  if (lastTotpCounter.size > 1000) lastTotpCounter.clear();
+  lastTotpCounter.set(adminId, Math.max(counter, lastTotpCounter.get(adminId) ?? -1));
 }
 
 /** Refresh rotasyonu: her kullanımda yeni jti; eski jti tekrar gelirse oturum iptal edilir. */
@@ -212,6 +237,11 @@ export async function adminRefreshService(refreshToken, { ipAddress, userAgent }
     throw new HttpError(401, "Oturum sonlandırılmış. Lütfen tekrar giriş yapın.");
   }
   if (session.refreshHash !== sha256(decoded.jti)) {
+    // İki sekme aynı anda yenilediyse eski belirteç birkaç saniye içinde tekrar gelir: bu saldırı değil,
+    // oturum kapatılmaz; panel isteği yeni çerezlerle tekrarlar. [NEW-3]
+    if (now - session.lastUsedAt < REFRESH_RACE_GRACE_MS) {
+      throw new HttpError(409, "Oturum başka bir sekmede yenilendi. Sayfayı yenileyin.");
+    }
     await prisma.adminSession.update({ where: { id: session.id }, data: { revokedAt: now } });
     await writeAdminAuditLog({
       adminId: session.adminId,
@@ -224,8 +254,9 @@ export async function adminRefreshService(refreshToken, { ipAddress, userAgent }
   }
 
   const jti = randomToken(24);
-  await prisma.adminSession.update({
-    where: { id: session.id },
+  // Karşılaştır-ve-değiştir: aynı anda gelen ikinci yenileme eski özeti bulamaz. [NEW-3]
+  const rotated = await prisma.adminSession.updateMany({
+    where: { id: session.id, refreshHash: session.refreshHash, revokedAt: null },
     data: {
       refreshHash: sha256(jti),
       lastUsedAt: now,
@@ -233,6 +264,9 @@ export async function adminRefreshService(refreshToken, { ipAddress, userAgent }
       userAgent: userAgent ? String(userAgent).slice(0, 300) : session.userAgent,
     },
   });
+  if (rotated.count === 0) {
+    throw new HttpError(409, "Oturum başka bir sekmede yenilendi. Sayfayı yenileyin.");
+  }
 
   return {
     accessToken: generateAdminAccessToken(session.admin, session.id),

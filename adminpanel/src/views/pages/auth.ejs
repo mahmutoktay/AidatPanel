@@ -30,6 +30,8 @@
         <p class="auth__lead">Ekip hesabınızın e-posta adresi ve şifresiyle girin.</p>
         <% if (typeof reason !== 'undefined' && reason === 'expired') { %>
           <div class="notice notice--warn" role="status"><div class="notice__body">Doğrulama adımının süresi doldu. Yeniden giriş yapın.</div></div>
+        <% } else if (typeof reason !== 'undefined' && reason === 'password_set') { %>
+          <div class="notice notice--ok" role="status"><div class="notice__body">Şifreniz kaydedildi. Yeni şifreniz ve doğrulama kodunuzla giriş yapın.</div></div>
         <% } else if (typeof reason !== 'undefined' && reason === 'logout') { %>
           <div class="notice notice--ok" role="status"><div class="notice__body">Çıkış yaptınız.</div></div>
         <% } %>

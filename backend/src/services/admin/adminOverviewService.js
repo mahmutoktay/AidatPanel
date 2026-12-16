@@ -516,7 +516,9 @@ export async function getManagerHealthService(managerId) {
 
 function csvCell(value) {
   if (value === null || value === undefined) return "";
-  const s = value instanceof Date ? value.toISOString() : String(value);
+  let s = value instanceof Date ? value.toISOString() : String(value);
+  // Excel formül enjeksiyonu: = + - @ ile başlayan hücre metin olarak işaretlenir. [NEW-6]
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

@@ -6,10 +6,21 @@ import { setSessionCookies, clearSessionCookies } from "../middleware/requireAdm
 const router = express.Router();
 const CHALLENGE_COOKIE = "admin_challenge";
 
-/** Yalnız panel içi göreli yollara dönülür (açık yönlendirme yok). */
-function safeNext(value) {
+/**
+ * Yalnız panel içi göreli yollara dönülür (açık yönlendirme yok).
+ * Tarayıcılar `/\\evil.com` adresini `//evil.com` gibi çözdüğü için ters bölü ve kontrol karakterleri reddedilir;
+ * son kontrol olarak adres sahte bir kök üzerinde çözülüp kökün değişmediği doğrulanır. [NEW-1]
+ */
+export function safeNext(value) {
   const v = String(value || "");
-  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/auth/") ? v : "/";
+  if (!v.startsWith("/") || v.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(v)) return "/";
+  try {
+    const url = new URL(v, "http://panel.invalid");
+    if (url.origin !== "http://panel.invalid" || url.pathname.startsWith("/auth/")) return "/";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
+  }
 }
 
 function renderAuth(res, view, data = {}, status = 200) {
@@ -98,6 +109,10 @@ router.post("/invite/:token", async (req, res) => {
     return renderAuth(res, "invite", { title: "Hesabınızı oluşturun", invite: info.json.data, token, name, error: apiMessage(result) }, 400);
   }
   clearSessionCookies(res);
+  if (result.json.data?.stage === "password_set") {
+    // İki adımlı doğrulaması açık hesap: bağlantı yalnız şifreyi değiştirir, giriş kodla yapılır. [NEW-2]
+    return res.redirect("/auth/login?reason=password_set");
+  }
   setSessionCookies(res, result.json.data);
   res.flash?.("ok", "Hoş geldiniz. Hesabınız hazır.");
   res.redirect(result.json.data?.admin?.requiresTotpSetup ? "/security/totp" : "/");

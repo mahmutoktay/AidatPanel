@@ -59,6 +59,7 @@ function resetMocks() {
   }
   prismaMock.$transaction.mockImplementation(async (fn) => fn(prismaMock));
   prismaMock.adminSession.create.mockImplementation(async ({ data }) => ({ id: "sess-1", ...data }));
+  prismaMock.adminSession.updateMany.mockResolvedValue({ count: 1 });
 }
 
 describe("TOTP (RFC 6238)", () => {
@@ -167,25 +168,29 @@ describe("adminLoginService", () => {
     expect(prismaMock.adminSession.create).toHaveBeenCalled();
   });
 
-  test("5. hatalı denemede hesap kilitlenir", async () => {
+  test("5. hatalı denemede hesap kilitlenir (yanıt genel 401 kalır)", async () => {
     prismaMock.adminUser.findFirst.mockResolvedValue({ ...admin, failedLoginCount: 4 });
-    await expect(auth.adminLoginService({ email: admin.email, password: "yanlis" })).rejects.toMatchObject({ statusCode: 429 });
-    const data = prismaMock.adminUser.update.mock.calls[0][0].data;
+    prismaMock.adminUser.update.mockResolvedValueOnce({ failedLoginCount: 5 });
+    await expect(auth.adminLoginService({ email: admin.email, password: "yanlis" })).rejects.toMatchObject({ statusCode: 401 });
+    expect(prismaMock.adminUser.update.mock.calls[0][0].data.failedLoginCount).toEqual({ increment: 1 });
+    const data = prismaMock.adminUser.update.mock.calls[1][0].data;
     expect(data.lockedUntil).toBeInstanceOf(Date);
     expect(auditCalls.some((c) => c.action === "ADMIN_LOCKED")).toBe(true);
   });
 
   test("kilitliyken doğru şifre de reddedilir", async () => {
     prismaMock.adminUser.findFirst.mockResolvedValue({ ...admin, lockedUntil: new Date(Date.now() + 60_000) });
-    await expect(auth.adminLoginService({ email: admin.email, password: "DogruSifre123" })).rejects.toMatchObject({ statusCode: 429 });
+    await expect(auth.adminLoginService({ email: admin.email, password: "DogruSifre123" })).rejects.toMatchObject({ statusCode: 401 });
   });
 
-  test("olmayan e-posta genel mesaj döner", async () => {
+  test("olmayan e-posta ve kilitli hesap aynı yanıtı alır (hesap varlığı anlaşılmaz)", async () => {
     prismaMock.adminUser.findFirst.mockResolvedValue(null);
-    await expect(auth.adminLoginService({ email: "yok@x.com", password: "x" })).rejects.toMatchObject({
-      statusCode: 401,
-      message: "E-posta veya şifre hatalı.",
-    });
+    const missing = await auth.adminLoginService({ email: "yok@x.com", password: "x" }).catch((e) => e);
+    prismaMock.adminUser.findFirst.mockResolvedValue({ ...admin, lockedUntil: new Date(Date.now() + 60_000) });
+    const locked = await auth.adminLoginService({ email: admin.email, password: "x" }).catch((e) => e);
+    expect(missing).toMatchObject({ statusCode: 401 });
+    expect(locked.statusCode).toBe(missing.statusCode);
+    expect(locked.message).toBe(missing.message);
   });
 
   test("TOTP açıksa ara adım döner, doğru kodla giriş tamamlanır", async () => {
@@ -195,8 +200,11 @@ describe("adminLoginService", () => {
     prismaMock.adminUser.update.mockResolvedValue(withTotp);
     const step1 = await auth.adminLoginService({ email: admin.email, password: "DogruSifre123" });
     expect(step1.stage).toBe("totp");
-    const step2 = await auth.adminLoginTotpService({ challengeToken: step1.challengeToken, code: totpAt(secret, Date.now()) });
+    const code = totpAt(secret, Date.now());
+    const step2 = await auth.adminLoginTotpService({ challengeToken: step1.challengeToken, code });
     expect(step2.stage).toBe("done");
+    // Aynı kod ikinci kez kullanılamaz [NEW-5]
+    await expect(auth.adminLoginTotpService({ challengeToken: step1.challengeToken, code })).rejects.toMatchObject({ statusCode: 401 });
   });
 
   test("kurtarma kodu tek kullanımlıktır", async () => {
@@ -237,7 +245,30 @@ describe("adminRefreshService", () => {
     });
     const res = await auth.adminRefreshService(token);
     expect(res.accessToken).toBeTruthy();
-    expect(prismaMock.adminSession.update.mock.calls[0][0].data.refreshHash).not.toBe(sha256("jti-1"));
+    const call = prismaMock.adminSession.updateMany.mock.calls[0][0];
+    expect(call.where.refreshHash).toBe(sha256("jti-1"));
+    expect(call.data.refreshHash).not.toBe(sha256("jti-1"));
+  });
+
+  test("eşzamanlı ikinci yenileme 409 alır, oturum kapanmaz [NEW-3]", async () => {
+    const token = generateAdminRefreshToken({ id: "a1" }, "sess-1", "jti-1");
+    prismaMock.adminSession.findFirst.mockResolvedValue({
+      id: "sess-1", adminId: "a1", refreshHash: sha256("jti-1"), revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000), lastUsedAt: new Date(), admin: adminRow,
+    });
+    prismaMock.adminSession.updateMany.mockResolvedValue({ count: 0 });
+    await expect(auth.adminRefreshService(token)).rejects.toMatchObject({ statusCode: 409 });
+    expect(prismaMock.adminSession.update).not.toHaveBeenCalled();
+  });
+
+  test("az önce dönmüş eski belirteç (yarış) oturumu kapatmaz", async () => {
+    const token = generateAdminRefreshToken({ id: "a1" }, "sess-1", "jti-eski");
+    prismaMock.adminSession.findFirst.mockResolvedValue({
+      id: "sess-1", adminId: "a1", refreshHash: sha256("jti-yeni"), revokedAt: null,
+      expiresAt: new Date(Date.now() + 60_000), lastUsedAt: new Date(), admin: adminRow,
+    });
+    await expect(auth.adminRefreshService(token)).rejects.toMatchObject({ statusCode: 409 });
+    expect(prismaMock.adminSession.update).not.toHaveBeenCalled();
   });
 
   test("eski jti tekrar kullanılırsa oturum iptal edilir", async () => {
@@ -248,6 +279,7 @@ describe("adminRefreshService", () => {
       refreshHash: sha256("jti-yeni"),
       revokedAt: null,
       expiresAt: new Date(Date.now() + 60_000),
+      lastUsedAt: new Date(Date.now() - 5 * 60_000),
       admin: adminRow,
     });
     await expect(auth.adminRefreshService(token)).rejects.toMatchObject({ statusCode: 401 });
@@ -307,6 +339,21 @@ describe("ekip yönetimi", () => {
     expect(res.admin.role).toBe("VIEWER");
     expect(res.accessToken).toBeTruthy();
     expect(auditCalls.some((c) => c.action === "ADMIN_INVITE_ACCEPTED")).toBe(true);
+  });
+
+  test("TOTP açık üyede şifre bağlantısı oturum açmaz [NEW-2]", async () => {
+    prismaMock.adminInvite.findUnique.mockResolvedValue({
+      id: "i2", email: "s@x.com", role: "SUPPORT", invitedById: "a1", targetAdminId: "a3",
+      acceptedAt: null, revokedAt: null, expiresAt: new Date(Date.now() + 60_000),
+    });
+    prismaMock.adminInvite.updateMany.mockResolvedValue({ count: 1 });
+    const target = { id: "a3", email: "s@x.com", name: "S", role: "SUPER_ADMIN", isActive: true, totpEnabledAt: new Date() };
+    prismaMock.adminUser.findFirst.mockResolvedValue(target);
+    prismaMock.adminUser.update.mockResolvedValue(target);
+    const res = await team.acceptInviteService({ token: "t".repeat(30), password: "CokGucluSifre1" });
+    expect(res.passwordSetOnly).toBe(true);
+    expect(res.accessToken).toBeUndefined();
+    expect(prismaMock.adminSession.create).not.toHaveBeenCalled();
   });
 
   test("son aktif Süper Admin düşürülemez", async () => {

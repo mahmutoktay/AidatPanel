@@ -23,6 +23,8 @@ async function tryRefresh(req, res) {
     body: { refreshToken },
     userAgent: req.get("user-agent"),
   });
+  // Başka sekme aynı anda yeniledi: tarayıcıda yeni çerezler zaten var; oturumu düşürme. [NEW-3]
+  if (result.status === 409) return "race";
   const data = result.json?.data;
   if (!result.ok || !data?.accessToken) return false;
   setSessionCookies(res, data);
@@ -46,8 +48,30 @@ export async function requireAdminSession(req, res, next) {
   if (!req.cookies?.admin_token && !req.cookies?.admin_refresh) return toLogin();
 
   let me = req.cookies?.admin_token ? await adminApi("/auth/me", { cookies: cookieHeader(req) }) : { status: 401 };
-  if (me.status === 401 && (await tryRefresh(req, res))) {
-    me = await adminApi("/auth/me", { cookies: cookieHeader(req) });
+  if (me.status === 401) {
+    const refreshed = await tryRefresh(req, res);
+    if (refreshed === "race") {
+      // Tek seferlik yeniden deneme; ikinci kez yarış olursa girişe dön (döngü olmasın).
+      if (req.method === "GET" && !req.query._r && !wantsJson) {
+        const sep = req.originalUrl.includes("?") ? "&" : "?";
+        return res.redirect(`${req.originalUrl}${sep}_r=1`);
+      }
+      if (wantsJson) {
+        return res.status(409).json({ success: false, message: "Oturum başka bir sekmede yenilendi. Tekrar deneyin.", data: null });
+      }
+      if (req.method !== "GET") {
+        // Çerezleri silme (diğer sekmenin yeni oturumu da gider); formu tekrar göndermesini iste.
+        res.flash?.("warn", "Oturumunuz başka bir sekmede yenilendi. İşlemi tekrar yapın.");
+        let back = "/";
+        try {
+          const ref = new URL(req.get("referer") || "", `${req.protocol}://${req.get("host")}`);
+          if (ref.host === req.get("host")) back = ref.pathname + ref.search;
+        } catch { /* varsayılan */ }
+        return res.redirect(303, back);
+      }
+      return toLogin();
+    }
+    if (refreshed) me = await adminApi("/auth/me", { cookies: cookieHeader(req) });
   }
   if (me.fetchError) {
     res.status(503);
