@@ -144,12 +144,19 @@ class _SlidingSegmentTapTarget extends StatelessWidget {
             child: Padding(
               // 4 segmentte etiket kırpılıyordu: yatay boşluk azaltıldı. [UX-29]
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
+              // Tek kelimelik etiket ("Reddedildi") büyük yazıda kelime ortasından bölünüyordu:
+              // tek satırda tutulup gerekirse küçültülür; çok kelimeli etiket iki satıra iner. [UX-41]
+              child: label.trim().contains(' ')
+                  ? Text(
+                      label,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1, textAlign: TextAlign.center),
+                    ),
             ),
           ),
         ),

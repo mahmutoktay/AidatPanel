@@ -70,7 +70,7 @@ class ManagerQuickActionsSection extends StatelessWidget {
     ];
 
     return SizedBox(
-      height: DashboardScreenStyle.quickActionRowHeight,
+      height: DashboardScreenStyle.quickActionRowHeightFor(context),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
