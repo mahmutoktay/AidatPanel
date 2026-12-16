@@ -79,7 +79,7 @@ class DekontParsedFields {
     if (parsed.contains('₺') || parsed.toUpperCase().contains('TRY')) {
       return parsed;
     }
-    return '$parsed ₺';
+    return '₺$parsed';
   }
 
   static String? formattedTransactionDate(

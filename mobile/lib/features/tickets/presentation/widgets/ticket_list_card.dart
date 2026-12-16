@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../l10n/strings.g.dart';
 import '../../../../shared/widgets/action_chevron.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -36,7 +37,9 @@ class TicketListCard extends StatelessWidget {
         ? [
             if (subtitlePrefix != null && subtitlePrefix!.isNotEmpty)
               subtitlePrefix,
-            if (apt != null && apt.isNotEmpty) apt,
+            // Yalın "6" daire numarası olarak anlaşılmıyordu. [UX-40]
+            if (apt != null && apt.isNotEmpty)
+              context.t.features.tickets.apartmentNumberTag.replaceAll('{number}', apt),
             ticket.category.label(context),
           ].join(' · ')
         : '';

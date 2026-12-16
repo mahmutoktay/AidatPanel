@@ -57,7 +57,8 @@ abstract final class AppCurrencyFormat {
     ).format(value);
   }
 
-  /// `1.250,50 ₺` — para birimi kodu sonda, binlik ayraçlı. [UX-05]
+  /// Binlik ayraçlı tutar. ₺ uygulamanın her yerinde olduğu gibi başta (`₺1.250,50`);
+  /// başka para birimlerinde kod sonda kalır (`1.250,50 USD`). [UX-05][UX-40]
   static String formatWithCode(
     num value,
     String? currencyCode, {
@@ -68,6 +69,7 @@ abstract final class AppCurrencyFormat {
       locale: AppIntlLocale.resolve(languageCode),
       decimalDigits: decimalDigits ?? autoDecimalDigits(value),
     ).format(value);
-    return '$formatted ${displaySymbol(currencyCode)}';
+    final sym = displaySymbol(currencyCode);
+    return sym == symbol ? '$sym$formatted' : '$formatted $sym';
   }
 }
