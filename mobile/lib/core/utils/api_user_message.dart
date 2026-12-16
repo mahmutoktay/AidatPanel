@@ -20,10 +20,17 @@ bool _has(String raw, String needle) {
 }
 
 /// Backend `message` + HTTP kodunu hedef kitleye uygun metne çevirir.
+///
+/// Sıra: önce bilinen anahtarlar, sonra mesaja göre alan eşleşmeleri, en son
+/// yalnızca HTTP koduna dayanan genel metinler. Yalnız koda bakan kurallar
+/// (409 → mükerrer dekont, 503 → dekont dosyası vb.) bağlam dışında yanlış
+/// metin ürettiği için yalnız [ApiMessageContext.dekont] içinde uygulanır.
 String mapApiUserMessage(
   ApiException error, {
   ApiMessageContext context = ApiMessageContext.general,
 }) {
+  if (error.userFacing) return error.message;
+
   final t = LocaleSettings.instance.currentTranslations;
   final c = t.common;
   final api = c.api;
@@ -35,7 +42,7 @@ String mapApiUserMessage(
   if (keyedMessage != null) return keyedMessage;
 
   if (context == ApiMessageContext.dekont) {
-    final dekontMsg = _mapDekont(t, raw, msg, code, error);
+    final dekontMsg = _mapDekontContext(t, raw, code, error);
     if (dekontMsg != null) return dekontMsg;
   }
 
@@ -52,9 +59,14 @@ String mapApiUserMessage(
       _mapExpense(api, raw, msg, code) ??
       _mapNotification(api, raw, msg, code) ??
       _mapDues(api, raw, msg, code) ??
-      _mapDekont(t, raw, msg, code, error);
+      _mapDekontMessage(t, raw);
 
   if (domain != null) return domain;
+
+  if (context == ApiMessageContext.dekont) {
+    final byCode = _mapDekontByCode(t, raw, code, error);
+    if (byCode != null) return byCode;
+  }
 
   if (error is NetworkException ||
       _has(raw, 'ağ bağlantısı') ||
@@ -70,8 +82,8 @@ String mapApiUserMessage(
       _has(raw, 'token süresi') ||
       _has(raw, 'yetkisiz')) {
     return _has(raw, 'email') ||
+            _has(raw, 'e-posta') ||
             _has(raw, 'şifre') ||
-            _has(raw, 'telefon') ||
             _has(raw, 'password')
         ? api.invalidCredentials
         : api.unauthorized;
@@ -104,17 +116,20 @@ String mapApiUserMessage(
     return api.rateLimit;
   }
 
+  if (code == 409) {
+    return _has(raw, 'zaten mevcut') ? api.recordConflict : api.recordChanged;
+  }
+
+  if (code == 503) {
+    return api.serviceUnavailable;
+  }
+
   if (error is ServerException ||
       code == 500 ||
       code == 502 ||
-      code == 503 ||
       _has(raw, 'sunucu hatası') ||
       _has(raw, 'bir hata oluştu')) {
     return api.serverError;
-  }
-
-  if (code == 409 && _has(raw, 'zaten mevcut')) {
-    return api.recordConflict;
   }
 
   return api.genericError;
@@ -327,6 +342,9 @@ String? _mapErrorKey(Translations t, String raw) {
 }
 
 String? _mapAuth(dynamic api, String raw, String msg, int? code) {
+  if (_has(raw, 'telefon doğrulaması')) {
+    return api.phoneVerificationInvalid as String;
+  }
   if (_has(raw, 'kayıtlı hesap bulunamadı') || _has(raw, 'hesap bulunamadı')) {
     if (_has(raw, 'e-posta') || _has(raw, 'email')) {
       return api.accountNotFoundEmail as String;
@@ -348,6 +366,10 @@ String? _mapAuth(dynamic api, String raw, String msg, int? code) {
   }
   if (_has(raw, 'telefon numarası zaten') || _has(raw, 'phone already')) {
     return api.duplicatePhone as String;
+  }
+  if (_has(raw, 'telefon numarası bir sakin hesabına') ||
+      _has(raw, 'telefon numarası bir yönetici hesabına')) {
+    return api.phoneUsedByOtherRole as String;
   }
   if (_has(raw, 'geçersiz davet kodu')) {
     return api.invalidInviteCode as String;
@@ -405,6 +427,12 @@ String? _mapBuilding(
   String msg,
   int? code,
 ) {
+  if (_has(raw, 'bina hakkınız doldu') || _has(raw, 'bina kotanız doldu')) {
+    return api.buildingQuotaReached as String;
+  }
+  if (_has(raw, 'bina eklemek için abonelik')) {
+    return api.subscriptionRequired as String;
+  }
   if (_has(raw, 'bu iban zaten kayıtlı')) {
     return api.recordConflict as String;
   }
@@ -414,12 +442,15 @@ String? _mapBuilding(
   if (_has(raw, 'bina bulunamadı')) {
     return api.buildingAccessDenied as String;
   }
-  if (msg.contains('foreign') ||
-      msg.contains('p2003') ||
-      (msg.contains('still') &&
-          (msg.contains('apartment') || msg.contains('resident'))) ||
-      (msg.contains('daire') && msg.contains('aidat')) ||
-      (msg.contains('sakin') && msg.contains('aidat'))) {
+  if (_has(raw, 'bağlı veriler nedeniyle silinemez')) {
+    return api.deleteBlockedByRelated as String;
+  }
+  // Yalnız bina silme çakışması (FK); "daire" + "aidat" geçen her mesaj değil.
+  if (code == 409 &&
+      (msg.contains('foreign') ||
+          msg.contains('p2003') ||
+          (msg.contains('still') &&
+              (msg.contains('apartment') || msg.contains('resident'))))) {
     return c.buildingDeleteFailedFK as String;
   }
   return null;
@@ -432,6 +463,9 @@ String? _mapApartment(
   String msg,
   int? code,
 ) {
+  if (_has(raw, 'ödendi olarak işaretlenemez') && _has(raw, 'sakin')) {
+    return api.duePaidNeedsResident as String;
+  }
   if (_has(raw, 'kayıtlı sakin yok') || _has(raw, 'no resident')) {
     return api.apartmentNoResident as String;
   }
@@ -443,12 +477,6 @@ String? _mapApartment(
   if (_has(raw, 'daire bulunamadı') &&
       (_has(raw, 'sakin') || _has(raw, 'çıkarma'))) {
     return c.residentRemoveNotFound as String;
-  }
-  if (msg.contains('foreign') ||
-      msg.contains('p2003') ||
-      (msg.contains('resident') && msg.contains('due')) ||
-      (msg.contains('sakin') && msg.contains('aidat'))) {
-    return c.apartmentDeleteFailedFK as String;
   }
   if (_has(raw, 'daire bulunamadı')) {
     return api.notFound as String;
@@ -465,6 +493,9 @@ String? _mapTicket(
 ) {
   if (_has(raw, 'kapalı') && _has(raw, 'not eklenemez')) {
     return api.ticketClosedNote as String;
+  }
+  if (_has(raw, 'yalnızca açık taleplere')) {
+    return api.ticketAttachmentClosed as String;
   }
   if (_has(raw, 'kapatılmış') && _has(raw, 'durumu değiştirilemez')) {
     return api.ticketClosedStatus as String;
@@ -509,22 +540,30 @@ String? _mapDues(dynamic api, String raw, String msg, int? code) {
   if (_has(raw, 'aidat kaydı bulunamadı')) {
     return api.dueNotFound as String;
   }
+  if (_has(raw, 'bu daireye ait değil') || _has(raw, 'bu binaya ait değil')) {
+    return api.dueNotInApartment as String;
+  }
+  if (_has(raw, 'aynı daireye ait olmalı')) {
+    return api.duesSameApartment as String;
+  }
+  if (_has(raw, 'muaf aidat')) {
+    return api.dueWaived as String;
+  }
+  if (_has(raw, 'kalan borcu yok') || _has(raw, 'ödenecek tutar kalmadı')) {
+    return api.dueNothingToPay as String;
+  }
+  if (_has(raw, 'başka bir işlemle')) {
+    return api.recordChanged as String;
+  }
   return null;
 }
 
-String? _mapDekont(
-  Translations t,
-  String raw,
-  String msg,
-  int? code,
-  ApiException error,
-) {
+/// Mesaj metnine dayanan dekont eşleşmeleri; her bağlamda güvenlidir.
+String? _mapDekontMessage(Translations t, String raw) {
   final d = t.features.dekont;
   final api = t.common.api;
 
-  if (code == 409 ||
-      _has(raw, 'daha önce yüklenmiş') ||
-      _has(raw, 'zaten yüklenmiş')) {
+  if (_has(raw, 'daha önce yüklenmiş') || _has(raw, 'zaten yüklenmiş')) {
     return d.errorUploadDuplicate;
   }
 
@@ -533,6 +572,68 @@ String? _mapDekont(
       (_has(raw, 'çok fazla') && _has(raw, 'dekont'))) {
     return d.errorUploadRateLimit;
   }
+
+  if (_has(raw, 'ödeme zaten işlenmiş')) {
+    return d.errorReviewPaymentDone;
+  }
+
+  if (_has(raw, 'zaten ödenmiş')) {
+    return api.dueAlreadyPaid;
+  }
+
+  if (_has(raw, 'reddedilmiş dekont')) {
+    return d.errorReviewRejected;
+  }
+
+  if (_has(raw, 'dueid') ||
+      (_has(raw, 'onay için') && _has(raw, 'aidat'))) {
+    return d.errorReviewNeedDue;
+  }
+
+  if (_has(raw, 'tutarı okunamadı')) {
+    return d.errorReviewNeedAmount;
+  }
+
+  if ((_has(raw, 'dekont') &&
+          (_has(raw, 'reddedilemez') || _has(raw, 'onaylanamaz'))) ||
+      _has(raw, 'pipeline')) {
+    return d.errorReviewStatus;
+  }
+
+  if (_has(raw, 'dekont dosyası henüz hazırlanıyor') ||
+      _has(raw, 'dekont dosyası bulunamadı')) {
+    return d.errorFileDownload;
+  }
+
+  if (_has(raw, 'dekont bulunamadı')) {
+    return api.dekontNotFound;
+  }
+
+  if (_has(raw, 'dekont dosyası kaydedilememiş') ||
+      _has(raw, 'dekont yüklenemedi')) {
+    return d.errorUploadServer;
+  }
+
+  if (_has(raw, 'daire ataması gerekli') ||
+      _has(raw, 'daire kaydınız bulunmuyor')) {
+    return api.noApartmentForPayment;
+  }
+
+  return null;
+}
+
+/// Yalnız dekont ekranlarında: dosya/yükleme metinleri dekont diliyle.
+String? _mapDekontContext(
+  Translations t,
+  String raw,
+  int? code,
+  ApiException error,
+) {
+  final d = t.features.dekont;
+  final api = t.common.api;
+
+  final byMessage = _mapDekontMessage(t, raw);
+  if (byMessage != null) return byMessage;
 
   if (_has(raw, 'dosya boyutu') ||
       _has(raw, 'limiti aşıldı') ||
@@ -563,40 +664,11 @@ String? _mapDekont(
 
   if (_has(raw, 'yanıtı işlenemedi') ||
       _has(raw, 'yanıtı eksik') ||
-      _has(raw, 'sunucu yanıtı okunamadı')) {
-    return d.errorUploadServer;
-  }
-
-  if (_has(raw, 'dekont yüklenemedi') ||
+      _has(raw, 'sunucu yanıtı okunamadı') ||
+      _has(raw, 'kaydedilemedi') ||
+      _has(raw, 'yeniden yükleyin') ||
       (_has(raw, 'yüklenemedi') && _has(raw, 'tekrar deneyin'))) {
     return d.errorUploadServer;
-  }
-
-  if (_has(raw, 'kaydedilemedi') ||
-      (_has(raw, 'yüklenemedi') && _has(raw, 'dekont')) ||
-      (_has(raw, 'sunucuya') && _has(raw, 'kaydedilemedi'))) {
-    return d.errorUploadServer;
-  }
-
-  if (_has(raw, 'ödeme zaten işlenmiş') ||
-      _has(raw, 'tamamı zaten ödenmiş') ||
-      _has(raw, 'zaten ödenmiş')) {
-    return d.errorReviewPaymentDone;
-  }
-
-  if (_has(raw, 'reddedilmiş dekont')) {
-    return d.errorReviewRejected;
-  }
-
-  if (_has(raw, 'dueid') ||
-      (_has(raw, 'onay için') && _has(raw, 'aidat'))) {
-    return d.errorReviewNeedDue;
-  }
-
-  if (_has(raw, 'reddedilemez') ||
-      _has(raw, 'onaylanamaz') ||
-      msg.contains('pipeline')) {
-    return d.errorReviewStatus;
   }
 
   if (_has(raw, 'dosyası bulunamadı') ||
@@ -605,22 +677,23 @@ String? _mapDekont(
     return d.errorFileDownload;
   }
 
-  if (_has(raw, 'dekont bulunamadı')) {
-    return api.dekontNotFound;
-  }
+  return null;
+}
 
-  if (_has(raw, 'yeniden yükleyin') ||
-      (_has(raw, 'kaydedilememiş') && _has(raw, 'dekont'))) {
-    return d.errorUploadServer;
-  }
+/// Dekont ekranlarında, mesaj hiçbir alanla eşleşmediğinde HTTP koduna göre.
+String? _mapDekontByCode(
+  Translations t,
+  String raw,
+  int? code,
+  ApiException error,
+) {
+  final d = t.features.dekont;
+  final api = t.common.api;
 
-  if (_has(raw, 'daire ataması gerekli') ||
-      _has(raw, 'daire kaydınız bulunmuyor')) {
-    return api.noApartmentForPayment;
-  }
-
-  if (code == 503) {
-    return d.errorFileDownload;
+  if (code == 409) {
+    return isDekontDuplicateError(error)
+        ? d.errorUploadDuplicate
+        : api.recordChanged;
   }
 
   if (code == 502 ||
@@ -630,7 +703,6 @@ String? _mapDekont(
 
   if (code == 404 &&
       (_has(raw, 'dekont dosya') ||
-          _has(raw, 'dosyası bulunamadı') ||
           (_has(raw, 'dekont') && _has(raw, 'bulunamadı')))) {
     return d.errorFileDownload;
   }
@@ -658,8 +730,18 @@ bool _isRouteLeak(String msg) {
       msg.contains('route bulunamad');
 }
 
+/// Mükerrer dekont: yalnız mesajla tanınır (409 tek başına yetmez; onay/red
+/// çakışmaları da 409 döner).
 bool isDekontDuplicateError(ApiException e) {
-  return e.statusCode == 409 ||
-      _has(e.message, 'daha önce yüklenmiş') ||
+  return _has(e.message, 'daha önce yüklenmiş') ||
       _has(e.message, 'zaten yüklenmiş');
+}
+
+/// Bina/site ekleme: abonelik yok veya bina hakkı dolu (403).
+bool isSubscriptionLimitError(Object error) {
+  if (error is! ApiException || error.statusCode != 403) return false;
+  final raw = error.message;
+  return _has(raw, 'bina hakkınız doldu') ||
+      _has(raw, 'bina kotanız doldu') ||
+      _has(raw, 'bina eklemek için abonelik');
 }

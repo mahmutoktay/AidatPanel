@@ -21,6 +21,10 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../../buildings/presentation/widgets/building_collection_fields.dart';
 import '../../../dashboard/presentation/widgets/property_type_segmented_tab.dart';
 import '../../data/sites_store.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/api_user_message.dart';
+import '../../../../core/utils/user_error_message.dart';
+import '../../../subscription/presentation/widgets/subscription_limit_dialog.dart';
 import '../../../../core/utils/money_parser.dart';
 import '../../../../core/utils/app_currency_format.dart';
 
@@ -211,8 +215,18 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
 
       if (!mounted) return;
       if (id == null) {
+        final error = ref.read(sitesStoreProvider.notifier).lastCreateError;
+        if (error != null && isSubscriptionLimitError(error)) {
+          await showSubscriptionLimitDialog(
+            context,
+            message: userFacingError(error),
+          );
+          return;
+        }
         ref.read(toastProvider.notifier).show(
-              context.t.features.sites.siteCreateFailed,
+              error is ApiException
+                  ? userFacingError(error)
+                  : context.t.features.sites.siteCreateFailed,
               type: ToastType.error,
             );
         return;

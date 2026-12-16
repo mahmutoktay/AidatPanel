@@ -35,6 +35,7 @@ class DekontRepositoryImpl implements DekontRepository {
             .features
             .dekont
             .errorPaymentInfo,
+        userFacing: true,
       );
     }
   }
@@ -101,6 +102,7 @@ class DekontRepositoryImpl implements DekontRepository {
         statusCode: e.statusCode,
         originalException: e.originalException,
         responseData: e.responseData,
+        userFacing: true,
       );
     } catch (e, st) {
       if (e is DuplicateDekontException) rethrow;
@@ -128,6 +130,7 @@ class DekontRepositoryImpl implements DekontRepository {
         message: mapApiUserMessage(wrapped, context: ApiMessageContext.dekont),
         statusCode: wrapped.statusCode,
         originalException: e,
+        userFacing: true,
       );
     }
   }
@@ -255,6 +258,7 @@ class DekontRepositoryImpl implements DekontRepository {
             .features
             .dekont
             .errorDetailLoad,
+        userFacing: true,
       );
     }
   }
@@ -285,6 +289,7 @@ class DekontRepositoryImpl implements DekontRepository {
             .features
             .dekont
             .errorListLoad,
+        userFacing: true,
       );
     }
   }
@@ -319,6 +324,7 @@ class DekontRepositoryImpl implements DekontRepository {
             .features
             .dekont
             .errorListLoad,
+        userFacing: true,
       );
     }
   }
@@ -358,6 +364,7 @@ class DekontRepositoryImpl implements DekontRepository {
       throw ApiException(
         message: mapApiUserMessage(e, context: ApiMessageContext.dekont),
         statusCode: e.statusCode,
+        userFacing: true,
       );
     } catch (e, st) {
       dekontDebugLog('repository.reviewDekont fail', '$e\n$st');
@@ -368,6 +375,7 @@ class DekontRepositoryImpl implements DekontRepository {
             .features
             .dekont
             .reviewFailed,
+        userFacing: true,
       );
     }
   }
@@ -389,6 +397,7 @@ class DekontRepositoryImpl implements DekontRepository {
             .features
             .dekont
             .errorFileDownload,
+        userFacing: true,
       );
     }
   }

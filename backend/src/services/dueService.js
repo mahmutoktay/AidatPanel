@@ -214,7 +214,7 @@ export const updateDueStatusService = async (dueId, managerId, { status, paidAt,
     select: { id: true },
   });
   if (!resident && !due.residentNameSnapshot) {
-    throw new HttpError(400, "Sakin atanmamış dairelerin aidatları 'Ödendi' yapılamaz.");
+    throw new HttpError(400, "Bu dairede kayıtlı sakin yok; aidat ödendi olarak işaretlenemez.");
   }
   updateData.paidAt = (paidAt && !isNaN(Date.parse(paidAt))) ? new Date(paidAt) : new Date();
   updateData.overdueDays = 0;

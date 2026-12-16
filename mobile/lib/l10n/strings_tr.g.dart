@@ -464,6 +464,8 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get kNew => 'Yeni';
 	@override late final _Translations$common$errorKeys$tr errorKeys = _Translations$common$errorKeys$tr._(_root);
 	@override String get clearField => 'Temizle';
+	@override String get subscriptionLimitTitle => 'Abonelik gerekiyor';
+	@override String get goToSubscription => 'Aboneliğe git';
 }
 
 // Path: validation
@@ -623,6 +625,19 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 	@override String get noApartmentForPayment => 'Ödeme bilgisi için önce bir daireye atanmanız gerekir.';
 	@override String get alreadyLinkedToApartment => 'Zaten bir daireye bağlısınız.';
 	@override String get apartmentAlreadyOccupied => 'Bu dairede zaten bir sakin kayıtlı.';
+	@override String get recordChanged => 'Bu kayıt başka bir işlemle değişti. Listeyi yenileyip tekrar deneyin.';
+	@override String get dueAlreadyPaid => 'Bu aidat zaten ödenmiş. Listeyi yenileyip kontrol edin.';
+	@override String get dueWaived => 'Bu aidat muaf tutulmuş; ödendi olarak işaretlenemez.';
+	@override String get dueNothingToPay => 'Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.';
+	@override String get duePaidNeedsResident => 'Bu dairede kayıtlı sakin yok; aidat ödendi olarak işaretlenemez.';
+	@override String get dueNotInApartment => 'Seçtiğiniz aidat bu daireye ait değil. Listeyi yenileyip tekrar seçin.';
+	@override String get duesSameApartment => 'Seçtiğiniz aidatlar aynı daireye ait olmalı.';
+	@override String get phoneVerificationInvalid => 'Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.';
+	@override String get phoneUsedByOtherRole => 'Bu telefon numarası başka türde bir hesaba kayıtlı. Farklı bir numara kullanın.';
+	@override String get buildingQuotaReached => 'Bina hakkınız doldu. Daha fazla bina eklemek için aboneliğinizi yükseltin.';
+	@override String get subscriptionRequired => 'Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.';
+	@override String get ticketAttachmentClosed => 'Yalnızca açık taleplere fotoğraf eklenebilir.';
+	@override String get deleteBlockedByRelated => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.';
 }
 
 // Path: common.documentPreview
@@ -2282,6 +2297,19 @@ extension on TranslationsTr {
 			'common.api.noApartmentForPayment' => 'Ödeme bilgisi için önce bir daireye atanmanız gerekir.',
 			'common.api.alreadyLinkedToApartment' => 'Zaten bir daireye bağlısınız.',
 			'common.api.apartmentAlreadyOccupied' => 'Bu dairede zaten bir sakin kayıtlı.',
+			'common.api.recordChanged' => 'Bu kayıt başka bir işlemle değişti. Listeyi yenileyip tekrar deneyin.',
+			'common.api.dueAlreadyPaid' => 'Bu aidat zaten ödenmiş. Listeyi yenileyip kontrol edin.',
+			'common.api.dueWaived' => 'Bu aidat muaf tutulmuş; ödendi olarak işaretlenemez.',
+			'common.api.dueNothingToPay' => 'Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.',
+			'common.api.duePaidNeedsResident' => 'Bu dairede kayıtlı sakin yok; aidat ödendi olarak işaretlenemez.',
+			'common.api.dueNotInApartment' => 'Seçtiğiniz aidat bu daireye ait değil. Listeyi yenileyip tekrar seçin.',
+			'common.api.duesSameApartment' => 'Seçtiğiniz aidatlar aynı daireye ait olmalı.',
+			'common.api.phoneVerificationInvalid' => 'Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.',
+			'common.api.phoneUsedByOtherRole' => 'Bu telefon numarası başka türde bir hesaba kayıtlı. Farklı bir numara kullanın.',
+			'common.api.buildingQuotaReached' => 'Bina hakkınız doldu. Daha fazla bina eklemek için aboneliğinizi yükseltin.',
+			'common.api.subscriptionRequired' => 'Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.',
+			'common.api.ticketAttachmentClosed' => 'Yalnızca açık taleplere fotoğraf eklenebilir.',
+			'common.api.deleteBlockedByRelated' => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.',
 			'common.rateLimitHint' => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.',
 			'common.tryAgain' => 'Tekrar Dene',
 			'common.documentPreview.title' => 'Belge görüntüle',
@@ -2674,6 +2702,8 @@ extension on TranslationsTr {
 			'common.errorKeys.ticketNoteAddFailed' => 'Not eklenemedi. Tekrar deneyin.',
 			'common.errorKeys.ticketStatusUpdateFailed' => 'Talep durumu güncellenemedi. Tekrar deneyin.',
 			'common.errorKeys.expensesFetchFailed' => 'Gider listesi alınamadı. Tekrar deneyin.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.expenseSummaryFetchFailed' => 'Gider özeti alınamadı. Tekrar deneyin.',
 			'common.errorKeys.expenseCreateFailed' => 'Gider kaydedilemedi. Tekrar deneyin.',
 			'common.errorKeys.expenseUpdateFailed' => 'Gider güncellenemedi. Tekrar deneyin.',
@@ -2687,8 +2717,6 @@ extension on TranslationsTr {
 			'common.errorKeys.profilePictureUploadFailed' => 'Profil fotoğrafı yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.profilePictureDeleteFailed' => 'Profil fotoğrafı silinemedi. Tekrar deneyin.',
 			'common.errorKeys.notificationCountFetchFailed' => 'Bildirim sayısı alınamadı. Tekrar deneyin.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.notificationsFetchFailed' => 'Bildirimler alınamadı. Tekrar deneyin.',
 			'common.errorKeys.announcementCountFetchFailed' => 'Duyuru sayısı alınamadı. Tekrar deneyin.',
 			'common.errorKeys.notificationMarkReadFailed' => 'Bildirim okunamadı. Tekrar deneyin.',
@@ -2732,6 +2760,8 @@ extension on TranslationsTr {
 			'common.errorKeys.downloadError' => 'Dosya indirilirken bir hata oluştu.',
 			'common.errorKeys.galleryPermissionDenied' => 'Galeriye erişim izni reddedildi.',
 			'common.clearField' => 'Temizle',
+			'common.subscriptionLimitTitle' => 'Abonelik gerekiyor',
+			'common.goToSubscription' => 'Aboneliğe git',
 			'validation.emailRequired' => 'E-posta adresi boş bırakılamaz',
 			'validation.emailInvalid' => 'Geçerli bir e-posta adresi giriniz',
 			'validation.emailTooLong' => 'E-posta adresi çok uzun',
@@ -3186,6 +3216,8 @@ extension on TranslationsTr {
 			'features.tickets.residentInfoTitle' => 'Sakin bilgileri',
 			'features.tickets.defaultResidentName' => 'Daire sakini',
 			'features.tickets.apartmentNumberTag' => 'Daire {number}',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.apartmentInfoMissing' => 'Daire bilgisi yok',
 			'features.tickets.managerNoteOptional' => 'Yönetici notu (opsiyonel)',
 			'features.tickets.templateTeamDispatched' => 'Ekip yönlendirildi',
@@ -3201,8 +3233,6 @@ extension on TranslationsTr {
 			'features.tickets.reportOwnContentBlocked' => 'Kendi içeriğinizi bildiremezsiniz',
 			'features.tickets.badgeReported' => 'Bildirilen',
 			'features.tickets.badgeNeedsReview' => 'İncelemesi gereken',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.moderationFilterAll' => 'Tümü',
 			'features.tickets.moderationFilterReported' => 'Bildirilen',
 			'features.tickets.moderationFilterNeedsReview' => 'İncelemesi gereken',
@@ -3700,6 +3730,8 @@ extension on TranslationsTr {
 			'features.subscription.ctaUpgrade' => 'Business’a yükselt',
 			'features.subscription.ctaAlreadyBusiness' => 'Zaten Business planındasınız',
 			'features.subscription.giftBannerTitle' => 'Hediye abonelik aktif',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.giftBannerBody' => '{date} tarihine kadar ücretsiz kullanım. Satın alırsanız hediye süreniz korunur.',
 			'features.subscription.sourceGift' => 'Hediye',
 			'features.subscription.sourceStore' => 'Mağaza',
@@ -3715,8 +3747,6 @@ extension on TranslationsTr {
 			'features.reports.periodHintAnnual' => '{year} yılı için yıllık rapor',
 			'features.reports.fieldMonth' => 'Ay',
 			'features.reports.fieldYear' => 'Yıl',
-			_ => null,
-		} ?? switch (path) {
 			'features.reports.selectMonthTitle' => 'Ay seçin',
 			'features.reports.selectYearTitle' => 'Yıl seçin',
 			'features.reports.download' => 'Raporu göster',

@@ -1287,6 +1287,12 @@ class Translations$common$en {
 
 	/// en: 'Clear'
 	String get clearField => 'Clear';
+
+	/// en: 'Subscription needed'
+	String get subscriptionLimitTitle => 'Subscription needed';
+
+	/// en: 'Go to subscription'
+	String get goToSubscription => 'Go to subscription';
 }
 
 // Path: validation
@@ -1642,6 +1648,45 @@ class Translations$common$api$en {
 
 	/// en: 'This apartment already has a resident.'
 	String get apartmentAlreadyOccupied => 'This apartment already has a resident.';
+
+	/// en: 'This record was changed by another action. Refresh the list and try again.'
+	String get recordChanged => 'This record was changed by another action. Refresh the list and try again.';
+
+	/// en: 'This due has already been paid. Refresh the list to check.'
+	String get dueAlreadyPaid => 'This due has already been paid. Refresh the list to check.';
+
+	/// en: 'This due is waived; it cannot be marked as paid.'
+	String get dueWaived => 'This due is waived; it cannot be marked as paid.';
+
+	/// en: 'There is nothing left to pay on the selected dues. Refresh the list.'
+	String get dueNothingToPay => 'There is nothing left to pay on the selected dues. Refresh the list.';
+
+	/// en: 'This apartment has no resident; the due cannot be marked as paid.'
+	String get duePaidNeedsResident => 'This apartment has no resident; the due cannot be marked as paid.';
+
+	/// en: 'The selected due does not belong to this apartment. Refresh the list and select again.'
+	String get dueNotInApartment => 'The selected due does not belong to this apartment. Refresh the list and select again.';
+
+	/// en: 'The selected dues must belong to the same apartment.'
+	String get duesSameApartment => 'The selected dues must belong to the same apartment.';
+
+	/// en: 'Phone verification is invalid or has expired. Request a new code.'
+	String get phoneVerificationInvalid => 'Phone verification is invalid or has expired. Request a new code.';
+
+	/// en: 'This phone number belongs to a different type of account. Use another number.'
+	String get phoneUsedByOtherRole => 'This phone number belongs to a different type of account. Use another number.';
+
+	/// en: 'You have reached your building limit. Upgrade your subscription to add more buildings.'
+	String get buildingQuotaReached => 'You have reached your building limit. Upgrade your subscription to add more buildings.';
+
+	/// en: 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.'
+	String get subscriptionRequired => 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.';
+
+	/// en: 'Photos can only be added to open requests.'
+	String get ticketAttachmentClosed => 'Photos can only be added to open requests.';
+
+	/// en: 'This record cannot be deleted because other records depend on it. Remove those first.'
+	String get deleteBlockedByRelated => 'This record cannot be deleted because other records depend on it. Remove those first.';
 }
 
 // Path: common.documentPreview
@@ -5792,6 +5837,19 @@ extension on Translations {
 			'common.api.noApartmentForPayment' => 'You must be assigned to an apartment before viewing payment details.',
 			'common.api.alreadyLinkedToApartment' => 'You are already linked to an apartment.',
 			'common.api.apartmentAlreadyOccupied' => 'This apartment already has a resident.',
+			'common.api.recordChanged' => 'This record was changed by another action. Refresh the list and try again.',
+			'common.api.dueAlreadyPaid' => 'This due has already been paid. Refresh the list to check.',
+			'common.api.dueWaived' => 'This due is waived; it cannot be marked as paid.',
+			'common.api.dueNothingToPay' => 'There is nothing left to pay on the selected dues. Refresh the list.',
+			'common.api.duePaidNeedsResident' => 'This apartment has no resident; the due cannot be marked as paid.',
+			'common.api.dueNotInApartment' => 'The selected due does not belong to this apartment. Refresh the list and select again.',
+			'common.api.duesSameApartment' => 'The selected dues must belong to the same apartment.',
+			'common.api.phoneVerificationInvalid' => 'Phone verification is invalid or has expired. Request a new code.',
+			'common.api.phoneUsedByOtherRole' => 'This phone number belongs to a different type of account. Use another number.',
+			'common.api.buildingQuotaReached' => 'You have reached your building limit. Upgrade your subscription to add more buildings.',
+			'common.api.subscriptionRequired' => 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.',
+			'common.api.ticketAttachmentClosed' => 'Photos can only be added to open requests.',
+			'common.api.deleteBlockedByRelated' => 'This record cannot be deleted because other records depend on it. Remove those first.',
 			'common.rateLimitHint' => 'The server is currently busy. We\'ll retry shortly.',
 			'common.tryAgain' => 'Try Again',
 			'common.documentPreview.title' => 'View document',
@@ -6184,6 +6242,8 @@ extension on Translations {
 			'common.errorKeys.ticketNoteAddFailed' => 'Could not add the note. Try again.',
 			'common.errorKeys.ticketStatusUpdateFailed' => 'Could not update the request status. Try again.',
 			'common.errorKeys.expensesFetchFailed' => 'Could not load expenses. Try again.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.expenseSummaryFetchFailed' => 'Could not load the expense summary. Try again.',
 			'common.errorKeys.expenseCreateFailed' => 'Could not save the expense. Try again.',
 			'common.errorKeys.expenseUpdateFailed' => 'Could not update the expense. Try again.',
@@ -6197,8 +6257,6 @@ extension on Translations {
 			'common.errorKeys.profilePictureUploadFailed' => 'Could not upload the profile photo. Try again.',
 			'common.errorKeys.profilePictureDeleteFailed' => 'Could not remove the profile photo. Try again.',
 			'common.errorKeys.notificationCountFetchFailed' => 'Could not load the notification count. Try again.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.notificationsFetchFailed' => 'Could not load notifications. Try again.',
 			'common.errorKeys.announcementCountFetchFailed' => 'Could not load the announcement count. Try again.',
 			'common.errorKeys.notificationMarkReadFailed' => 'Could not mark the notification as read. Try again.',
@@ -6242,6 +6300,8 @@ extension on Translations {
 			'common.errorKeys.downloadError' => 'An error occurred while downloading the file.',
 			'common.errorKeys.galleryPermissionDenied' => 'Gallery access permission was denied.',
 			'common.clearField' => 'Clear',
+			'common.subscriptionLimitTitle' => 'Subscription needed',
+			'common.goToSubscription' => 'Go to subscription',
 			'validation.emailRequired' => 'Email address cannot be empty',
 			'validation.emailInvalid' => 'Please enter a valid email address',
 			'validation.emailTooLong' => 'Email address is too long',
@@ -6696,6 +6756,8 @@ extension on Translations {
 			'features.tickets.residentInfoTitle' => 'Resident details',
 			'features.tickets.defaultResidentName' => 'Resident',
 			'features.tickets.apartmentNumberTag' => 'Apt {number}',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.apartmentInfoMissing' => 'No apartment info',
 			'features.tickets.managerNoteOptional' => 'Manager note (optional)',
 			'features.tickets.templateTeamDispatched' => 'Team dispatched',
@@ -6711,8 +6773,6 @@ extension on Translations {
 			'features.tickets.reportOwnContentBlocked' => 'You cannot report your own content',
 			'features.tickets.badgeReported' => 'Reported',
 			'features.tickets.badgeNeedsReview' => 'Needs review',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.moderationFilterAll' => 'All',
 			'features.tickets.moderationFilterReported' => 'Reported',
 			'features.tickets.moderationFilterNeedsReview' => 'Needs review',
@@ -7210,6 +7270,8 @@ extension on Translations {
 			'features.subscription.ctaUpgrade' => 'Upgrade to Business',
 			'features.subscription.ctaAlreadyBusiness' => 'You are already on Business',
 			'features.subscription.giftBannerTitle' => 'Complimentary subscription active',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.giftBannerBody' => 'Free access until {date}. If you purchase, your complimentary period is kept.',
 			'features.subscription.sourceGift' => 'Gift',
 			'features.subscription.sourceStore' => 'Store',
@@ -7225,8 +7287,6 @@ extension on Translations {
 			'features.reports.periodHintAnnual' => 'Annual report for {year}',
 			'features.reports.fieldMonth' => 'Month',
 			'features.reports.fieldYear' => 'Year',
-			_ => null,
-		} ?? switch (path) {
 			'features.reports.selectMonthTitle' => 'Select month',
 			'features.reports.selectYearTitle' => 'Select year',
 			'features.reports.download' => 'Show report',

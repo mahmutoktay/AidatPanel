@@ -45,6 +45,9 @@ class BuildingsNotifier extends AsyncNotifier<List<BuildingEntity>> {
   /// da buton disable ediliyor; bu defansif katman.
   bool _isCreating = false;
 
+  /// Son [addBuilding] hatası (ham); ekran abonelik sınırını ayırt eder.
+  Object? lastCreateError;
+
   @override
   Future<List<BuildingEntity>> build() async {
     return _repository.fetchBuildings();
@@ -130,6 +133,7 @@ class BuildingsNotifier extends AsyncNotifier<List<BuildingEntity>> {
   }) async {
     if (_isCreating) return null;
     _isCreating = true;
+    lastCreateError = null;
     try {
       final building = await _repository.createBuilding(
         name: name,
@@ -149,6 +153,7 @@ class BuildingsNotifier extends AsyncNotifier<List<BuildingEntity>> {
       _mirrorStandalone(upsert: building);
       return building.id;
     } catch (e, st) {
+      lastCreateError = e;
       state = AsyncValue.error(wrapAsyncStateError(e), st);
       return null;
     } finally {

@@ -107,6 +107,7 @@ describe("firebasePhoneAuthService", () => {
     mockVerifyIdToken.mockResolvedValue({ uid: "fb-uid-1" });
     await expect(verifyFirebasePhoneIdToken("token")).rejects.toMatchObject({
       statusCode: 401,
+      message: "Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.",
     });
   });
 
@@ -114,6 +115,7 @@ describe("firebasePhoneAuthService", () => {
     mockVerifyIdToken.mockRejectedValue(new Error("invalid"));
     await expect(verifyFirebasePhoneIdToken("bad")).rejects.toMatchObject({
       statusCode: 401,
+      message: "Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.",
     });
   });
 });

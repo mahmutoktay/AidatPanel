@@ -32,6 +32,9 @@ class SitesNotifier extends AsyncNotifier<List<SiteEntity>> {
 
   bool _isCreating = false;
 
+  /// Son [addSite] hatası (ham); ekran abonelik sınırını ayırt eder.
+  Object? lastCreateError;
+
   @override
   Future<List<SiteEntity>> build() async {
     return _repository.fetchSites();
@@ -64,6 +67,7 @@ class SitesNotifier extends AsyncNotifier<List<SiteEntity>> {
   }) async {
     if (_isCreating) return null;
     _isCreating = true;
+    lastCreateError = null;
     try {
       final site = await _repository.createSite(
         name: name,
@@ -81,6 +85,7 @@ class SitesNotifier extends AsyncNotifier<List<SiteEntity>> {
       state = AsyncValue.data([...current, site]);
       return site.id;
     } catch (e, st) {
+      lastCreateError = e;
       state = AsyncValue.error(wrapAsyncStateError(e), st);
       return null;
     } finally {

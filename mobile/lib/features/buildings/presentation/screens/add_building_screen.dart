@@ -21,6 +21,10 @@ import '../../../../shared/widgets/number_grid_selector.dart';
 import '../../../../shared/widgets/show_due_day_picker.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
 import '../../data/buildings_store.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/api_user_message.dart';
+import '../../../../core/utils/user_error_message.dart';
+import '../../../subscription/presentation/widgets/subscription_limit_dialog.dart';
 import '../widgets/building_collection_fields.dart';
 import '../../../../core/utils/money_parser.dart';
 import '../../../../core/utils/app_currency_format.dart';
@@ -241,8 +245,19 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
 
       if (!mounted) return;
       if (id == null) {
+        final error =
+            ref.read(buildingsStoreProvider.notifier).lastCreateError;
+        if (error != null && isSubscriptionLimitError(error)) {
+          await showSubscriptionLimitDialog(
+            context,
+            message: userFacingError(error),
+          );
+          return;
+        }
         ref.read(toastProvider.notifier).show(
-              context.t.common.buildingAddFailed,
+              error is ApiException
+                  ? userFacingError(error)
+                  : context.t.common.buildingAddFailed,
               type: ToastType.error,
             );
         return;

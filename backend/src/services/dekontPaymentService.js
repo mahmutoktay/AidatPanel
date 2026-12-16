@@ -85,10 +85,10 @@ export async function applyDekontPayment({
 
   for (const due of dues) {
     if (due.apartment.buildingId !== dekont.buildingId) {
-      throw new HttpError(403, "Bu aidat kaydı bu bina için geçerli değil.");
+      throw new HttpError(403, "Seçtiğiniz aidat bu binaya ait değil.");
     }
     if (dekont.apartmentId && due.apartmentId !== dekont.apartmentId) {
-      throw new HttpError(403, "Bu aidat kaydı bu daire için geçerli değil.");
+      throw new HttpError(403, "Seçtiğiniz aidat bu daireye ait değil.");
     }
   }
 

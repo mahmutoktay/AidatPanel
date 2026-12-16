@@ -108,7 +108,20 @@
       "dekontNotFound": "Dekont bulunamadı.",
       "noApartmentForPayment": "Ödeme bilgisi için önce bir daireye atanmanız gerekir.",
       "alreadyLinkedToApartment": "Zaten bir daireye bağlısınız.",
-      "apartmentAlreadyOccupied": "Bu dairede zaten bir sakin kayıtlı."
+      "apartmentAlreadyOccupied": "Bu dairede zaten bir sakin kayıtlı.",
+      "recordChanged": "Bu kayıt başka bir işlemle değişti. Listeyi yenileyip tekrar deneyin.",
+      "dueAlreadyPaid": "Bu aidat zaten ödenmiş. Listeyi yenileyip kontrol edin.",
+      "dueWaived": "Bu aidat muaf tutulmuş; ödendi olarak işaretlenemez.",
+      "dueNothingToPay": "Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.",
+      "duePaidNeedsResident": "Bu dairede kayıtlı sakin yok; aidat ödendi olarak işaretlenemez.",
+      "dueNotInApartment": "Seçtiğiniz aidat bu daireye ait değil. Listeyi yenileyip tekrar seçin.",
+      "duesSameApartment": "Seçtiğiniz aidatlar aynı daireye ait olmalı.",
+      "phoneVerificationInvalid": "Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.",
+      "phoneUsedByOtherRole": "Bu telefon numarası başka türde bir hesaba kayıtlı. Farklı bir numara kullanın.",
+      "buildingQuotaReached": "Bina hakkınız doldu. Daha fazla bina eklemek için aboneliğinizi yükseltin.",
+      "subscriptionRequired": "Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.",
+      "ticketAttachmentClosed": "Yalnızca açık taleplere fotoğraf eklenebilir.",
+      "deleteBlockedByRelated": "Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın."
     },
     "rateLimitHint": "Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.",
     "tryAgain": "Tekrar Dene",
@@ -565,7 +578,9 @@
       "downloadError": "Dosya indirilirken bir hata oluştu.",
       "galleryPermissionDenied": "Galeriye erişim izni reddedildi."
     },
-    "clearField": "Temizle"
+    "clearField": "Temizle",
+    "subscriptionLimitTitle": "Abonelik gerekiyor",
+    "goToSubscription": "Aboneliğe git"
   },
   "validation": {
     "emailRequired": "E-posta adresi boş bırakılamaz",

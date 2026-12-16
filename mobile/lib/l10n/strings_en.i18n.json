@@ -108,7 +108,20 @@
       "dekontNotFound": "Receipt not found.",
       "noApartmentForPayment": "You must be assigned to an apartment before viewing payment details.",
       "alreadyLinkedToApartment": "You are already linked to an apartment.",
-      "apartmentAlreadyOccupied": "This apartment already has a resident."
+      "apartmentAlreadyOccupied": "This apartment already has a resident.",
+      "recordChanged": "This record was changed by another action. Refresh the list and try again.",
+      "dueAlreadyPaid": "This due has already been paid. Refresh the list to check.",
+      "dueWaived": "This due is waived; it cannot be marked as paid.",
+      "dueNothingToPay": "There is nothing left to pay on the selected dues. Refresh the list.",
+      "duePaidNeedsResident": "This apartment has no resident; the due cannot be marked as paid.",
+      "dueNotInApartment": "The selected due does not belong to this apartment. Refresh the list and select again.",
+      "duesSameApartment": "The selected dues must belong to the same apartment.",
+      "phoneVerificationInvalid": "Phone verification is invalid or has expired. Request a new code.",
+      "phoneUsedByOtherRole": "This phone number belongs to a different type of account. Use another number.",
+      "buildingQuotaReached": "You have reached your building limit. Upgrade your subscription to add more buildings.",
+      "subscriptionRequired": "A subscription is needed to add a new building. Choose a plan on the Subscription screen.",
+      "ticketAttachmentClosed": "Photos can only be added to open requests.",
+      "deleteBlockedByRelated": "This record cannot be deleted because other records depend on it. Remove those first."
     },
     "rateLimitHint": "The server is currently busy. We'll retry shortly.",
     "tryAgain": "Try Again",
@@ -565,7 +578,9 @@
       "downloadError": "An error occurred while downloading the file.",
       "galleryPermissionDenied": "Gallery access permission was denied."
     },
-    "clearField": "Clear"
+    "clearField": "Clear",
+    "subscriptionLimitTitle": "Subscription needed",
+    "goToSubscription": "Go to subscription"
   },
   "validation": {
     "emailRequired": "Email address cannot be empty",
