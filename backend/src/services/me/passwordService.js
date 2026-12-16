@@ -12,7 +12,7 @@ export async function changePasswordService(userId, currentPassword, newPassword
 
   const ok = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!ok) {
-    throw new HttpError(400, "Mevcut şifre hatalı.");
+    throw new HttpError(400, "Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.");
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 10);

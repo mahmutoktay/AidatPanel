@@ -111,7 +111,7 @@ export async function createSiteExpenseService(
 
   const apartmentCount = await getSiteApartmentCount(siteId);
   if (apartmentCount <= 0) {
-    throw new HttpError(400, "Site altında daire bulunamadı. Önce blok ekleyin.");
+    throw new HttpError(400, "Sitede henüz daire yok. Önce blok ekleyin.");
   }
 
   const {

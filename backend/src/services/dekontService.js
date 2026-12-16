@@ -139,7 +139,7 @@ async function resolveUploadContext(user, dueIds = []) {
 
   if (user.role === "MANAGER") {
     if (ids.length === 0) {
-      throw new HttpError(400, "Yönetici yüklemesi için dueId zorunludur.");
+      throw new HttpError(400, "Dekont yüklemek için önce bir aidat seçin.");
     }
 
     const dues = await prisma.due.findMany({
@@ -260,7 +260,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
       await deleteDekontFile(storedPath).catch(() => {});
       throw new HttpError(
         503,
-        "Dosya sunucuya kaydedilemedi. Lütfen daha sonra tekrar deneyin."
+        "Dosya kaydedilemedi. Lütfen biraz sonra tekrar deneyin."
       );
     }
     savedStoredPath = storedPath;
@@ -355,7 +355,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
     if (fsCodes.has(err?.code)) {
       throw new HttpError(
         503,
-        "Dosya sunucuya kaydedilemedi. Lütfen daha sonra tekrar deneyin."
+        "Dosya kaydedilemedi. Lütfen biraz sonra tekrar deneyin."
       );
     }
     throw new HttpError(
@@ -523,7 +523,7 @@ export async function reviewDekont(
 
   if (decision === "REJECT") {
     if (!DEKONT_REJECTABLE_STATUSES.has(dekont.status)) {
-      throw new HttpError(409, `Bu durumda dekont reddedilemez: ${dekont.status}`);
+      throw new HttpError(409, "Bu dekont şu an reddedilemez. Listeyi yenileyip tekrar deneyin.");
     }
     // Compare-and-set: do not overwrite an approval that landed meanwhile. [ARC-03]
     const rejected = await prisma.dekont.updateMany({
@@ -554,7 +554,7 @@ export async function reviewDekont(
     if (!DEKONT_APPROVABLE_STATUSES.has(dekont.status)) {
       throw new HttpError(
         409,
-        `Bu durumda dekont onaylanamaz: ${dekont.status}. Önce pipeline tamamlanmalı veya reddedilmiş olmamalı.`
+        "Bu dekont şu an onaylanamaz. Dekont henüz işleniyor olabilir; biraz sonra tekrar deneyin."
       );
     }
     const resolvedDueIds = [

@@ -65,7 +65,7 @@ export const removeResidentFromApartmentService = async (apartmentId, buildingId
   });
 
   if (!building || building.managerId !== managerId) {
-    throw new HttpError(403, "Bu işlem için yetkiniz yok.");
+    throw new HttpError(403, "Bu daireden sakin çıkarma yetkiniz yok.");
   }
 
   const apartment = await prisma.apartment.findFirst({

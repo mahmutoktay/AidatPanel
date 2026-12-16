@@ -21,13 +21,13 @@ export async function uploadProfilePictureService(userId, file) {
   // Validate mime type
   const allowedMimeTypes = ["image/jpeg", "image/png", "image/gif"];
   if (!allowedMimeTypes.includes(file.mimetype)) {
-    throw new HttpError(400, "Desteklenmeyen dosya türü. Sadece JPG, PNG veya GIF yükleyebilirsiniz.");
+    throw new HttpError(400, "Yalnızca JPG, PNG veya GIF fotoğraf yükleyebilirsiniz.");
   }
 
   // Validate size (5MB limit)
   const maxSizeBytes = 5 * 1024 * 1024;
   if (file.size > maxSizeBytes) {
-    throw new HttpError(400, "Dosya boyutu çok büyük. Maksimum 5MB yükleyebilirsiniz.");
+    throw new HttpError(400, "Fotoğraf en fazla 5 MB olabilir.");
   }
 
   // Ensure directory exists
@@ -65,7 +65,7 @@ export async function uploadProfilePictureService(userId, file) {
     }
   } catch {
     await fs.unlink(destPath).catch(() => {});
-    throw new HttpError(400, "Geçersiz görsel dosyası. Lütfen JPG, PNG veya GIF yükleyin.");
+    throw new HttpError(400, "Görsel okunamadı. Başka bir fotoğraf seçin.");
   }
 
   // Delete old avatar only after the new one is safely written

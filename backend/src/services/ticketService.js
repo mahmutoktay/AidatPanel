@@ -392,13 +392,13 @@ export async function uploadTicketAttachmentService(ticketId, userId, file) {
   if (!allowedMimeTypes.includes(file.mimetype)) {
     throw new HttpError(
       400,
-      "Desteklenmeyen dosya türü. Sadece JPG veya PNG yükleyebilirsiniz."
+      "Yalnızca JPG veya PNG fotoğraf yükleyebilirsiniz."
     );
   }
 
   const maxSizeBytes = 5 * 1024 * 1024;
   if (file.size > maxSizeBytes) {
-    throw new HttpError(400, "Dosya boyutu çok büyük. Maksimum 5MB yükleyebilirsiniz.");
+    throw new HttpError(400, "Fotoğraf en fazla 5 MB olabilir.");
   }
 
   const ticket = await prisma.ticket.findUnique({
@@ -416,7 +416,7 @@ export async function uploadTicketAttachmentService(ticketId, userId, file) {
   }
 
   if (ticket.status !== "OPEN") {
-    throw new HttpError(409, "Yalnızca açık taleplere görsel eklenebilir.");
+    throw new HttpError(409, "Yalnızca açık taleplere fotoğraf eklenebilir.");
   }
 
   await fs.mkdir(TICKET_ATTACHMENT_DIR, { recursive: true });
@@ -436,7 +436,7 @@ export async function uploadTicketAttachmentService(ticketId, userId, file) {
   } catch {
     // Görüntü olmayan içerik MIME'ı taklit etmiş olabilir [SEC-19]
     await fs.unlink(destPath).catch(() => {});
-    throw new HttpError(400, "Geçersiz görsel dosyası. Lütfen JPG veya PNG yükleyin.");
+    throw new HttpError(400, "Görsel okunamadı. Başka bir fotoğraf seçin.");
   }
 
   if (ticket.attachmentPath) {

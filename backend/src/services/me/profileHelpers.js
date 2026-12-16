@@ -26,7 +26,7 @@ export function assertMinContactRequired(newEmail, newPhone) {
   if (!newEmail && !newPhone) {
     throw new HttpError(
       400,
-      "Sistemde e-posta adresi veya telefon numarasından en az biri mutlaka bulunmalıdır.",
+      "En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır.",
       { code: "MIN_CONTACT_REQUIRED" }
     );
   }
@@ -41,13 +41,13 @@ export async function assertCurrentPasswordForSensitiveChange(
   if (!currentPassword) {
     throw new HttpError(
       400,
-      "E-posta veya telefon numarası değiştirmek için mevcut şifrenizi girmelisiniz."
+      "Telefon veya e-posta değiştirmek için mevcut şifrenizi girin."
     );
   }
 
   const ok = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!ok) {
-    throw new HttpError(400, "Mevcut şifreniz hatalı.");
+    throw new HttpError(400, "Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.");
   }
 }
 

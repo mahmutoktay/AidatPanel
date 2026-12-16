@@ -116,7 +116,7 @@ export async function applyDekontPayment({
   if (!Number.isFinite(applyAmount) || applyAmount <= 0) {
     throw new HttpError(
       400,
-      "Dekont tutarı okunamadı. Onaylamak için tutarı elle giriniz."
+      "Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin."
     );
   }
 
@@ -127,7 +127,7 @@ export async function applyDekontPayment({
   }
 
   if (allocateAmountFifo(openDues, applyAmount).allocations.length === 0) {
-    throw new HttpError(400, "Dağıtılacak açık borç bulunamadı.");
+    throw new HttpError(400, "Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.");
   }
 
   const paidAt = new Date();

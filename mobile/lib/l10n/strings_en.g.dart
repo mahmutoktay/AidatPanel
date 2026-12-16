@@ -1152,8 +1152,8 @@ class Translations$common$en {
 	/// en: 'Could not change password. Try again.'
 	String get changePasswordFailed => 'Could not change password. Try again.';
 
-	/// en: 'Current password is incorrect.'
-	String get changePasswordWrongCurrent => 'Current password is incorrect.';
+	/// en: 'Your current password is incorrect. Check it and try again.'
+	String get changePasswordWrongCurrent => 'Your current password is incorrect. Check it and try again.';
 
 	/// en: 'You can change the application language here.'
 	String get languageSheetDescription => 'You can change the application language here.';
@@ -1690,6 +1690,51 @@ class Translations$common$api$en {
 
 	/// en: 'Your account was not found or has been closed. Sign in or create a new account.'
 	String get accountClosed => 'Your account was not found or has been closed. Sign in or create a new account.';
+
+	/// en: 'The photo can be at most 5 MB. Choose a smaller photo.'
+	String get photoTooLarge => 'The photo can be at most 5 MB. Choose a smaller photo.';
+
+	/// en: 'This file type is not supported. Choose a JPG or PNG photo.'
+	String get photoTypeUnsupported => 'This file type is not supported. Choose a JPG or PNG photo.';
+
+	/// en: 'The image could not be read. Choose another photo.'
+	String get photoUnreadable => 'The image could not be read. Choose another photo.';
+
+	/// en: 'The file is too large. Choose a smaller file.'
+	String get fileTooLarge => 'The file is too large. Choose a smaller file.';
+
+	/// en: 'You do not have permission to manage this apartment.'
+	String get apartmentForbidden => 'You do not have permission to manage this apartment.';
+
+	/// en: 'The site has no apartments yet. Add a block first.'
+	String get siteHasNoApartments => 'The site has no apartments yet. Add a block first.';
+
+	/// en: 'The building has no apartments yet. Add apartments first.'
+	String get buildingHasNoApartments => 'The building has no apartments yet. Add apartments first.';
+
+	/// en: 'Upload a receipt first to split the expense across months.'
+	String get expenseSplitNeedsReceipt => 'Upload a receipt first to split the expense across months.';
+
+	/// en: 'Your ability to send requests is temporarily restricted. Talk to your manager for details.'
+	String get ticketRestricted => 'Your ability to send requests is temporarily restricted. Talk to your manager for details.';
+
+	/// en: 'At least one contact detail (email or phone) must remain on your account.'
+	String get contactRequired => 'At least one contact detail (email or phone) must remain on your account.';
+
+	/// en: 'Enter your current password to change your phone or email.'
+	String get currentPasswordRequired => 'Enter your current password to change your phone or email.';
+
+	/// en: 'To end the session on this device, use Sign out.'
+	String get currentSessionRevoke => 'To end the session on this device, use Sign out.';
+
+	/// en: 'The SMS could not be sent. Please try again in a little while.'
+	String get smsSendFailed => 'The SMS could not be sent. Please try again in a little while.';
+
+	/// en: 'Select a due before uploading a receipt.'
+	String get selectDueFirst => 'Select a due before uploading a receipt.';
+
+	/// en: 'You are not linked to an apartment yet. Ask your manager for an invite code.'
+	String get noApartmentLinked => 'You are not linked to an apartment yet. Ask your manager for an invite code.';
 }
 
 // Path: common.documentPreview
@@ -3021,8 +3066,8 @@ class Translations$features$dekont$en {
 	/// en: 'Select a due to approve.'
 	String get errorReviewNeedDue => 'Select a due to approve.';
 
-	/// en: 'Receipt amount could not be read. Enter the amount to approve.'
-	String get errorReviewNeedAmount => 'Receipt amount could not be read. Enter the amount to approve.';
+	/// en: 'The amount could not be read from this receipt. Enter the paid amount to approve.'
+	String get errorReviewNeedAmount => 'The amount could not be read from this receipt. Enter the paid amount to approve.';
 
 	/// en: 'Amount to approve (₺)'
 	String get reviewAmountLabel => 'Amount to approve (₺)';
@@ -5854,6 +5899,21 @@ extension on Translations {
 			'common.api.ticketAttachmentClosed' => 'Photos can only be added to open requests.',
 			'common.api.deleteBlockedByRelated' => 'This record cannot be deleted because other records depend on it. Remove those first.',
 			'common.api.accountClosed' => 'Your account was not found or has been closed. Sign in or create a new account.',
+			'common.api.photoTooLarge' => 'The photo can be at most 5 MB. Choose a smaller photo.',
+			'common.api.photoTypeUnsupported' => 'This file type is not supported. Choose a JPG or PNG photo.',
+			'common.api.photoUnreadable' => 'The image could not be read. Choose another photo.',
+			'common.api.fileTooLarge' => 'The file is too large. Choose a smaller file.',
+			'common.api.apartmentForbidden' => 'You do not have permission to manage this apartment.',
+			'common.api.siteHasNoApartments' => 'The site has no apartments yet. Add a block first.',
+			'common.api.buildingHasNoApartments' => 'The building has no apartments yet. Add apartments first.',
+			'common.api.expenseSplitNeedsReceipt' => 'Upload a receipt first to split the expense across months.',
+			'common.api.ticketRestricted' => 'Your ability to send requests is temporarily restricted. Talk to your manager for details.',
+			'common.api.contactRequired' => 'At least one contact detail (email or phone) must remain on your account.',
+			'common.api.currentPasswordRequired' => 'Enter your current password to change your phone or email.',
+			'common.api.currentSessionRevoke' => 'To end the session on this device, use Sign out.',
+			'common.api.smsSendFailed' => 'The SMS could not be sent. Please try again in a little while.',
+			'common.api.selectDueFirst' => 'Select a due before uploading a receipt.',
+			'common.api.noApartmentLinked' => 'You are not linked to an apartment yet. Ask your manager for an invite code.',
 			'common.rateLimitHint' => 'The server is currently busy. We\'ll retry shortly.',
 			'common.tryAgain' => 'Try Again',
 			'common.documentPreview.title' => 'View document',
@@ -6157,7 +6217,7 @@ extension on Translations {
 			'common.changePasswordSubtitle' => 'Update your password regularly to keep your account secure.',
 			'common.changePasswordSuccess' => 'Your password was changed successfully.',
 			'common.changePasswordFailed' => 'Could not change password. Try again.',
-			'common.changePasswordWrongCurrent' => 'Current password is incorrect.',
+			'common.changePasswordWrongCurrent' => 'Your current password is incorrect. Check it and try again.',
 			'common.languageSheetDescription' => 'You can change the application language here.',
 			'common.friendlyError.networkTitle' => 'No internet connection',
 			'common.friendlyError.networkMessage' => 'Please make sure your phone is connected to the internet and try again.',
@@ -6230,6 +6290,8 @@ extension on Translations {
 			'common.errorKeys.apartmentsFetchFailed' => 'Could not load apartments. Try again.',
 			'common.errorKeys.apartmentCreateFailed' => 'Could not add the apartment. Try again.',
 			'common.errorKeys.apartmentUpdateFailed' => 'Could not update the apartment. Try again.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.apartmentDeleteFailed' => 'Could not delete the apartment. Try again.',
 			'common.errorKeys.residentRemoveFailed' => 'Could not remove the resident. Try again.',
 			'common.errorKeys.rejoinFailed' => 'Could not join the building. Try again.',
@@ -6245,8 +6307,6 @@ extension on Translations {
 			'common.errorKeys.ticketCreateFailed' => 'Could not create the request. Try again.',
 			'common.errorKeys.ticketNoteAddFailed' => 'Could not add the note. Try again.',
 			'common.errorKeys.ticketStatusUpdateFailed' => 'Could not update the request status. Try again.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.expensesFetchFailed' => 'Could not load expenses. Try again.',
 			'common.errorKeys.expenseSummaryFetchFailed' => 'Could not load the expense summary. Try again.',
 			'common.errorKeys.expenseCreateFailed' => 'Could not save the expense. Try again.',
@@ -6744,6 +6804,8 @@ extension on Translations {
 			'features.tickets.addNote' => 'Add note',
 			'features.tickets.statusUpdated' => 'Status updated',
 			'features.tickets.noteAdded' => 'Note added',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.undo' => 'Undo',
 			'features.tickets.actionApprove' => 'Approve',
 			'features.tickets.actionReject' => 'Reject',
@@ -6759,8 +6821,6 @@ extension on Translations {
 			'features.tickets.confirmChanges' => 'Confirm',
 			'features.tickets.residentInfoTitle' => 'Resident details',
 			'features.tickets.defaultResidentName' => 'Resident',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.apartmentNumberTag' => 'Apt {number}',
 			'features.tickets.apartmentInfoMissing' => 'No apartment info',
 			'features.tickets.managerNoteOptional' => 'Manager note (optional)',
@@ -6845,7 +6905,7 @@ extension on Translations {
 			'features.dekont.errorReviewPaymentDone' => 'Payment for this receipt has already been processed.',
 			'features.dekont.errorReviewRejected' => 'A rejected receipt cannot be approved again.',
 			'features.dekont.errorReviewNeedDue' => 'Select a due to approve.',
-			'features.dekont.errorReviewNeedAmount' => 'Receipt amount could not be read. Enter the amount to approve.',
+			'features.dekont.errorReviewNeedAmount' => 'The amount could not be read from this receipt. Enter the paid amount to approve.',
 			'features.dekont.reviewAmountLabel' => 'Amount to approve (₺)',
 			'features.dekont.reviewAmountRequiredHint' => 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.',
 			'features.dekont.reviewApplyAmount' => 'Amount to apply: {amount}',
@@ -7258,6 +7318,8 @@ extension on Translations {
 			'features.subscription.featureBasicBuildings' => 'Up to 20 buildings',
 			'features.subscription.featureBasicReports' => 'Basic Reports',
 			'features.subscription.statusUnlimited' => 'Lifetime',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.compareIntro' => 'Basic or Business — pick by your total building count.',
 			'features.subscription.planBasicSubtitle' => 'For small and mid-size portfolios',
 			'features.subscription.planBusinessSubtitle' => 'For growing portfolios',
@@ -7273,8 +7335,6 @@ extension on Translations {
 			'features.subscription.ctaSubscribe' => 'Subscribe',
 			'features.subscription.ctaUpgrade' => 'Upgrade to Business',
 			'features.subscription.ctaAlreadyBusiness' => 'You are already on Business',
-			_ => null,
-		} ?? switch (path) {
 			'features.subscription.giftBannerTitle' => 'Complimentary subscription active',
 			'features.subscription.giftBannerBody' => 'Free access until {date}. If you purchase, your complimentary period is kept.',
 			'features.subscription.sourceGift' => 'Gift',

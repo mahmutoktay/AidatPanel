@@ -309,7 +309,7 @@ export async function createExpenseService(buildingId, managerId, body) {
 
   const apartmentCount = await getApartmentCount(buildingId);
   if (apartmentCount === 0) {
-    throw new HttpError(400, "Binada daire bulunmuyor. Önce daire ekleyin.");
+    throw new HttpError(400, "Binada henüz daire yok. Önce daire ekleyin.");
   }
 
   const hasAmount =
@@ -319,7 +319,7 @@ export async function createExpenseService(buildingId, managerId, body) {
   if (targets.length > 1 && !hasAmount) {
     throw new HttpError(
       400,
-      "Makbuzlardan tutar okunmadan gider aylara bölünemez. Önce makbuz yükleyin."
+      "Gideri aylara bölmek için önce makbuz yükleyin."
     );
   }
 
@@ -495,7 +495,7 @@ export async function uploadExpenseProofsService(expenseId, managerId, files) {
 
       const fileOnDisk = await dekontFileExists(storedPath);
       if (!fileOnDisk) {
-        throw new HttpError(503, "Dosya sunucuya kaydedilemedi. Lütfen daha sonra tekrar deneyin.");
+        throw new HttpError(503, "Dosya kaydedilemedi. Lütfen biraz sonra tekrar deneyin.");
       }
 
       savedPaths.push(storedPath);

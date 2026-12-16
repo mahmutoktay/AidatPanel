@@ -13,7 +13,7 @@ export const getMySessions = asyncHandler(async (req, res) => {
 export const revokeMySession = asyncHandler(async (req, res) => {
   const { sessionId } = req.params;
   if (sessionId === req.user.sessionId) {
-    throw new HttpError(400, "Bu cihazdaki oturumu buradan kapatamazsınız.");
+    throw new HttpError(400, "Bu cihazdaki oturumu kapatmak için Çıkış Yap'ı kullanın.");
   }
   await revokeSession(req.user.id, sessionId);
   res.status(200).json({

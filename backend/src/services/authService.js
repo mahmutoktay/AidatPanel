@@ -55,7 +55,7 @@ async function assertEmailAvailable(email) {
     where: { email, deletedAt: null },
   });
   if (existing) {
-    throw new HttpError(409, "Bu email adresi zaten kullanılıyor.");
+    throw new HttpError(409, "Bu e-posta adresi zaten kullanılıyor.");
   }
 }
 
@@ -330,7 +330,7 @@ export async function loginService(body) {
   const candidates = await findActiveUsersByIdentifier(identifier);
 
   if (candidates.length === 0) {
-    throw new HttpError(401, "Email/telefon veya şifre hatalı.");
+    throw new HttpError(401, "E-posta, telefon veya şifre hatalı.");
   }
 
   let user = null;
@@ -341,7 +341,7 @@ export async function loginService(body) {
     }
   }
   if (!user) {
-    throw new HttpError(401, "Email/telefon veya şifre hatalı.");
+    throw new HttpError(401, "E-posta, telefon veya şifre hatalı.");
   }
 
   const session = await createSession(user.id, deviceMeta(body));
@@ -583,7 +583,7 @@ export async function rejoinWithInviteCodeService(userId, inviteCode) {
   try {
     inviteCodeData = await validateInviteCode(inviteCode);
   } catch {
-    throw new HttpError(400, "Davet kodu geçersiz veya süresi dolmuş.");
+    throw new HttpError(400, "Davet kodu geçersiz veya süresi dolmuş. Yöneticinizden yeni kod isteyin.");
   }
 
   const occupied = await prisma.user.findFirst({

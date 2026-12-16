@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-const yearField = z.string().regex(/^\d{4}$/, "Yil dort haneli olmalidir");
+const yearField = z.string().regex(/^\d{4}$/, "Yılı dört haneli girin (örnek: 2026).");
 const monthField = z
   .string()
-  .regex(/^(?:[1-9]|1[0-2])$/, "Ay 1-12 arasinda olmalidir");
+  .regex(/^(?:[1-9]|1[0-2])$/, "Ay 1 ile 12 arasında olmalıdır.");
 
 export const reportSchemas = {
   buildingReport: {
@@ -14,7 +14,7 @@ export const reportSchemas = {
       .object({
         type: z.enum(["monthly", "annual"], {
           errorMap: () => ({
-            message: "Rapor turu monthly veya annual olmalidir",
+            message: "Rapor türü seçin: aylık veya yıllık.",
           }),
         }),
         year: yearField,
@@ -24,14 +24,14 @@ export const reportSchemas = {
         if (q.type === "monthly" && !q.month) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Aylik rapor icin ay zorunludur",
+            message: "Aylık rapor için ay seçin.",
             path: ["month"],
           });
         }
         if (q.type === "annual" && q.month) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Yillik raporda ay gonderilmemelidir",
+            message: "Yıllık raporda ay seçilmez.",
             path: ["month"],
           });
         }

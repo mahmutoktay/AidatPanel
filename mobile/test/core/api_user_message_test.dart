@@ -224,4 +224,103 @@ void main() {
       );
     });
   });
+
+  group('alan mesajları [ERR-09..ERR-12, ERR-15, ERR-16, ERR-18, ERR-22, ERR-23]', () {
+    test('fotoğraf boyut/tür/okunamadı dekont metnine dönmez', () {
+      expect(map('Fotoğraf en fazla 5 MB olabilir.', code: 400), t.common.api.photoTooLarge);
+      expect(
+        map('Yalnızca JPG veya PNG fotoğraf yükleyebilirsiniz.', code: 400),
+        t.common.api.photoTypeUnsupported,
+      );
+      expect(
+        map('Görsel okunamadı. Başka bir fotoğraf seçin.', code: 400),
+        t.common.api.photoUnreadable,
+      );
+      expect(
+        map('Dosya boyutu çok büyük. Daha küçük bir dosya seçin.', code: 413),
+        t.common.api.fileTooLarge,
+      );
+    });
+
+    test('daire yetkisi: yalnız sakin çıkarma özel metin', () {
+      expect(
+        map('Bu daireden sakin çıkarma yetkiniz yok.', code: 403),
+        t.common.residentRemoveForbidden,
+      );
+      expect(
+        map('Bu daireyi silme yetkiniz yok.', code: 403),
+        t.common.api.apartmentForbidden,
+      );
+    });
+
+    test('gider ön koşulları', () {
+      expect(
+        map('Sitede henüz daire yok. Önce blok ekleyin.', code: 400),
+        t.common.api.siteHasNoApartments,
+      );
+      expect(
+        map('Binada henüz daire yok. Önce daire ekleyin.', code: 400),
+        t.common.api.buildingHasNoApartments,
+      );
+      expect(
+        map('Gideri aylara bölmek için önce makbuz yükleyin.', code: 400),
+        t.common.api.expenseSplitNeedsReceipt,
+      );
+    });
+
+    test('talep kısıtı', () {
+      expect(
+        map('Talep gönderme hakkınız geçici olarak kısıtlandı. Ayrıntı için yöneticinizle görüşün.',
+            code: 403),
+        t.common.api.ticketRestricted,
+      );
+    });
+
+    test('davet, şifre, iletişim, SMS', () {
+      expect(
+        map('Davet kodu geçersiz veya süresi dolmuş. Yöneticinizden yeni kod isteyin.',
+            code: 400),
+        t.common.api.invalidInviteCode,
+      );
+      expect(
+        map('Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.', code: 400),
+        t.common.changePasswordWrongCurrent,
+      );
+      expect(
+        map('Telefon veya e-posta değiştirmek için mevcut şifrenizi girin.', code: 400),
+        t.common.api.currentPasswordRequired,
+      );
+      expect(
+        map('En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır.',
+            code: 400),
+        t.common.api.contactRequired,
+      );
+      expect(
+        map('SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.', code: 503),
+        t.common.api.smsSendFailed,
+      );
+      expect(
+        map('E-posta, telefon veya şifre hatalı.', code: 401),
+        t.common.api.invalidCredentials,
+      );
+    });
+
+    test('dekont tutar / dağıtım', () {
+      expect(
+        map('Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.',
+            code: 400, context: ApiMessageContext.dekont),
+        t.features.dekont.errorReviewNeedAmount,
+      );
+      expect(
+        map('Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.',
+            code: 400, context: ApiMessageContext.dekont),
+        t.common.api.dueNothingToPay,
+      );
+      expect(
+        map('Bu dekont şu an onaylanamaz. Dekont henüz işleniyor olabilir; biraz sonra tekrar deneyin.',
+            code: 409, context: ApiMessageContext.dekont),
+        t.features.dekont.errorReviewStatus,
+      );
+    });
+  });
 }

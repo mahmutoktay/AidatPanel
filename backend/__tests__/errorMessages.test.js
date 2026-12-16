@@ -142,3 +142,31 @@ describe("kullanıcıya giden hata metinleri [ERR-06..08, ERR-24..27]", () => {
     expect(res.body.message).toBe("Bir sorun oluştu. Biraz sonra tekrar deneyin.");
   });
 });
+
+describe("servis hata metinlerinde teknik terim yok [ERR-18, ERR-25, ERR-29]", () => {
+  test("HttpError mesajları jargon içermez", async () => {
+    const { readdir, readFile } = await import("node:fs/promises");
+    const path = await import("node:path");
+    const root = path.resolve(process.cwd(), "src");
+    const files = [];
+    async function walk(dir) {
+      for (const ent of await readdir(dir, { withFileTypes: true })) {
+        const p = path.join(dir, ent.name);
+        if (ent.name.includes("admin")) continue; // admin paneli ayrı ele alınıyor
+        if (ent.isDirectory()) await walk(p);
+        else if (ent.name.endsWith(".js")) files.push(p);
+      }
+    }
+    await walk(root);
+    const httpError = /HttpError\(\s*\d{3},\s*(["'`])((?:(?!\1)[\s\S])*)\1/g;
+    const jargon = /twilio|console|token|cursor|ID'si|pipeline|dueId|validasyon|route|\bOCR\b|sunucu|prisma|jwt/i;
+    const offenders = [];
+    for (const f of files) {
+      const src = await readFile(f, "utf8");
+      for (const m of src.matchAll(httpError)) {
+        if (jargon.test(m[2])) offenders.push(`${path.relative(root, f)}: ${m[2]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});

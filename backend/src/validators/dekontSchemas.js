@@ -56,7 +56,7 @@ export const dekontSchemas = {
     }),
     body: z.object({
       decision: z.enum(["APPROVE", "REJECT"], {
-        errorMap: () => ({ message: "Karar APPROVE veya REJECT olmalıdır" }),
+        errorMap: () => ({ message: "Onayla ya da Reddet seçin." }),
       }),
       note: z.string().max(500).optional().nullable(),
       dueId: z.string().uuid().optional(),

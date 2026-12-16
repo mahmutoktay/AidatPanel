@@ -42,3 +42,19 @@ describe("HttpError", () => {
     expect(err.data).toEqual({ code: "DUPLICATE" });
   });
 });
+
+describe("profil hata metinleri mobil eşleşmeyle uyumlu [ERR-16, ERR-22]", () => {
+  test("iletişim bilgisi ve mevcut şifre", async () => {
+    const { assertMinContactRequired, assertCurrentPasswordForSensitiveChange } =
+      await import("../src/services/me/profileHelpers.js");
+    expect(() => assertMinContactRequired(null, null)).toThrow(
+      "En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır."
+    );
+    await expect(
+      assertCurrentPasswordForSensitiveChange(
+        { passwordHash: "x" },
+        { isEmailChanged: true, isPhoneChanged: false }
+      )
+    ).rejects.toThrow("Telefon veya e-posta değiştirmek için mevcut şifrenizi girin.");
+  });
+});

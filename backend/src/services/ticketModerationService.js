@@ -69,7 +69,7 @@ export async function assertCanCreateTicket(userId) {
   if (active) {
     throw new HttpError(
       403,
-      "Talep gönderme yetkiniz geçici olarak kısıtlanmıştır.",
+      "Talep gönderme hakkınız geçici olarak kısıtlandı. Ayrıntı için yöneticinizle görüşün.",
       { reason: active.reason, expiresAt: active.expiresAt }
     );
   }

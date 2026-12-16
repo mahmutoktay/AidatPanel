@@ -418,7 +418,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get changePasswordSubtitle => 'Güvenliğiniz için şifrenizi düzenli olarak değiştirin.';
 	@override String get changePasswordSuccess => 'Şifreniz başarıyla değiştirildi.';
 	@override String get changePasswordFailed => 'Şifre değiştirilemedi. Tekrar deneyin.';
-	@override String get changePasswordWrongCurrent => 'Mevcut şifre hatalı.';
+	@override String get changePasswordWrongCurrent => 'Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.';
 	@override String get languageSheetDescription => 'Uygulama dilini buradan değiştirebilirsiniz.';
 	@override late final _Translations$common$friendlyError$tr friendlyError = _Translations$common$friendlyError$tr._(_root);
 	@override String get newPasswordHint => 'En az 6 karakter; harf ve rakam. Özel karakter isteğe bağlı';
@@ -639,6 +639,21 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 	@override String get ticketAttachmentClosed => 'Yalnızca açık taleplere fotoğraf eklenebilir.';
 	@override String get deleteBlockedByRelated => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.';
 	@override String get accountClosed => 'Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.';
+	@override String get photoTooLarge => 'Fotoğraf en fazla 5 MB olabilir. Daha küçük bir fotoğraf seçin.';
+	@override String get photoTypeUnsupported => 'Bu dosya türü desteklenmiyor. JPG veya PNG fotoğraf seçin.';
+	@override String get photoUnreadable => 'Görsel okunamadı. Başka bir fotoğraf seçin.';
+	@override String get fileTooLarge => 'Dosya çok büyük. Daha küçük bir dosya seçin.';
+	@override String get apartmentForbidden => 'Bu daire üzerinde işlem yapma yetkiniz yok.';
+	@override String get siteHasNoApartments => 'Sitede henüz daire yok. Önce blok ekleyin.';
+	@override String get buildingHasNoApartments => 'Binada henüz daire yok. Önce daire ekleyin.';
+	@override String get expenseSplitNeedsReceipt => 'Gideri aylara bölmek için önce makbuz yükleyin.';
+	@override String get ticketRestricted => 'Talep gönderme hakkınız geçici olarak kısıtlandı. Ayrıntı için yöneticinizle görüşün.';
+	@override String get contactRequired => 'En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır.';
+	@override String get currentPasswordRequired => 'Telefon veya e-posta değiştirmek için mevcut şifrenizi girin.';
+	@override String get currentSessionRevoke => 'Bu cihazdaki oturumu kapatmak için Çıkış Yap\'ı kullanın.';
+	@override String get smsSendFailed => 'SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.';
+	@override String get selectDueFirst => 'Dekont yüklemek için önce bir aidat seçin.';
+	@override String get noApartmentLinked => 'Henüz bir daireye bağlı değilsiniz. Yöneticinizden davet kodu isteyin.';
 }
 
 // Path: common.documentPreview
@@ -1145,7 +1160,7 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get errorReviewPaymentDone => 'Bu dekont için ödeme zaten işlenmiş.';
 	@override String get errorReviewRejected => 'Reddedilmiş bir dekont tekrar onaylanamaz.';
 	@override String get errorReviewNeedDue => 'Onaylamak için bir aidat seçmelisiniz.';
-	@override String get errorReviewNeedAmount => 'Dekont tutarı okunamadı. Onaylamak için tutarı giriniz.';
+	@override String get errorReviewNeedAmount => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.';
 	@override String get reviewAmountLabel => 'Onaylanacak tutar (₺)';
 	@override String get reviewAmountRequiredHint => 'Bu dekonttan tutar okunamadı. Kalan borcun tamamını kapatmak istemiyorsanız tutarı elle girin.';
 	@override String get reviewApplyAmount => 'Uygulanacak tutar: {amount}';
@@ -2312,6 +2327,21 @@ extension on TranslationsTr {
 			'common.api.ticketAttachmentClosed' => 'Yalnızca açık taleplere fotoğraf eklenebilir.',
 			'common.api.deleteBlockedByRelated' => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.',
 			'common.api.accountClosed' => 'Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.',
+			'common.api.photoTooLarge' => 'Fotoğraf en fazla 5 MB olabilir. Daha küçük bir fotoğraf seçin.',
+			'common.api.photoTypeUnsupported' => 'Bu dosya türü desteklenmiyor. JPG veya PNG fotoğraf seçin.',
+			'common.api.photoUnreadable' => 'Görsel okunamadı. Başka bir fotoğraf seçin.',
+			'common.api.fileTooLarge' => 'Dosya çok büyük. Daha küçük bir dosya seçin.',
+			'common.api.apartmentForbidden' => 'Bu daire üzerinde işlem yapma yetkiniz yok.',
+			'common.api.siteHasNoApartments' => 'Sitede henüz daire yok. Önce blok ekleyin.',
+			'common.api.buildingHasNoApartments' => 'Binada henüz daire yok. Önce daire ekleyin.',
+			'common.api.expenseSplitNeedsReceipt' => 'Gideri aylara bölmek için önce makbuz yükleyin.',
+			'common.api.ticketRestricted' => 'Talep gönderme hakkınız geçici olarak kısıtlandı. Ayrıntı için yöneticinizle görüşün.',
+			'common.api.contactRequired' => 'En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır.',
+			'common.api.currentPasswordRequired' => 'Telefon veya e-posta değiştirmek için mevcut şifrenizi girin.',
+			'common.api.currentSessionRevoke' => 'Bu cihazdaki oturumu kapatmak için Çıkış Yap\'ı kullanın.',
+			'common.api.smsSendFailed' => 'SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
+			'common.api.selectDueFirst' => 'Dekont yüklemek için önce bir aidat seçin.',
+			'common.api.noApartmentLinked' => 'Henüz bir daireye bağlı değilsiniz. Yöneticinizden davet kodu isteyin.',
 			'common.rateLimitHint' => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.',
 			'common.tryAgain' => 'Tekrar Dene',
 			'common.documentPreview.title' => 'Belge görüntüle',
@@ -2615,7 +2645,7 @@ extension on TranslationsTr {
 			'common.changePasswordSubtitle' => 'Güvenliğiniz için şifrenizi düzenli olarak değiştirin.',
 			'common.changePasswordSuccess' => 'Şifreniz başarıyla değiştirildi.',
 			'common.changePasswordFailed' => 'Şifre değiştirilemedi. Tekrar deneyin.',
-			'common.changePasswordWrongCurrent' => 'Mevcut şifre hatalı.',
+			'common.changePasswordWrongCurrent' => 'Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.',
 			'common.languageSheetDescription' => 'Uygulama dilini buradan değiştirebilirsiniz.',
 			'common.friendlyError.networkTitle' => 'İnternet bağlantısı yok',
 			'common.friendlyError.networkMessage' => 'Telefonunuzun internete bağlı olduğundan emin olup tekrar deneyin.',
@@ -2688,6 +2718,8 @@ extension on TranslationsTr {
 			'common.errorKeys.apartmentsFetchFailed' => 'Daireler yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.apartmentCreateFailed' => 'Daire eklenemedi. Tekrar deneyin.',
 			'common.errorKeys.apartmentUpdateFailed' => 'Daire güncellenemedi. Tekrar deneyin.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.apartmentDeleteFailed' => 'Daire silinemedi. Tekrar deneyin.',
 			'common.errorKeys.residentRemoveFailed' => 'Sakin çıkarılamadı. Tekrar deneyin.',
 			'common.errorKeys.rejoinFailed' => 'Binaya katılım tamamlanamadı. Tekrar deneyin.',
@@ -2703,8 +2735,6 @@ extension on TranslationsTr {
 			'common.errorKeys.ticketCreateFailed' => 'Talep oluşturulamadı. Tekrar deneyin.',
 			'common.errorKeys.ticketNoteAddFailed' => 'Not eklenemedi. Tekrar deneyin.',
 			'common.errorKeys.ticketStatusUpdateFailed' => 'Talep durumu güncellenemedi. Tekrar deneyin.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.expensesFetchFailed' => 'Gider listesi alınamadı. Tekrar deneyin.',
 			'common.errorKeys.expenseSummaryFetchFailed' => 'Gider özeti alınamadı. Tekrar deneyin.',
 			'common.errorKeys.expenseCreateFailed' => 'Gider kaydedilemedi. Tekrar deneyin.',
@@ -3202,6 +3232,8 @@ extension on TranslationsTr {
 			'features.tickets.addNote' => 'Not ekle',
 			'features.tickets.statusUpdated' => 'Durum güncellendi',
 			'features.tickets.noteAdded' => 'Not eklendi',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.undo' => 'Geri Al',
 			'features.tickets.actionApprove' => 'Onayla',
 			'features.tickets.actionReject' => 'Reddet',
@@ -3217,8 +3249,6 @@ extension on TranslationsTr {
 			'features.tickets.confirmChanges' => 'Onayla',
 			'features.tickets.residentInfoTitle' => 'Sakin bilgileri',
 			'features.tickets.defaultResidentName' => 'Daire sakini',
-			_ => null,
-		} ?? switch (path) {
 			'features.tickets.apartmentNumberTag' => 'Daire {number}',
 			'features.tickets.apartmentInfoMissing' => 'Daire bilgisi yok',
 			'features.tickets.managerNoteOptional' => 'Yönetici notu (opsiyonel)',
@@ -3303,7 +3333,7 @@ extension on TranslationsTr {
 			'features.dekont.errorReviewPaymentDone' => 'Bu dekont için ödeme zaten işlenmiş.',
 			'features.dekont.errorReviewRejected' => 'Reddedilmiş bir dekont tekrar onaylanamaz.',
 			'features.dekont.errorReviewNeedDue' => 'Onaylamak için bir aidat seçmelisiniz.',
-			'features.dekont.errorReviewNeedAmount' => 'Dekont tutarı okunamadı. Onaylamak için tutarı giriniz.',
+			'features.dekont.errorReviewNeedAmount' => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.',
 			'features.dekont.reviewAmountLabel' => 'Onaylanacak tutar (₺)',
 			'features.dekont.reviewAmountRequiredHint' => 'Bu dekonttan tutar okunamadı. Kalan borcun tamamını kapatmak istemiyorsanız tutarı elle girin.',
 			'features.dekont.reviewApplyAmount' => 'Uygulanacak tutar: {amount}',
@@ -3716,6 +3746,8 @@ extension on TranslationsTr {
 			'features.subscription.featureBasicBuildings' => '20 binaya kadar',
 			'features.subscription.featureBasicReports' => 'Temel Raporlar',
 			'features.subscription.statusUnlimited' => 'Süresiz',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.compareIntro' => 'Temel veya Business — toplam bina sayınıza göre seçin.',
 			'features.subscription.planBasicSubtitle' => 'Küçük ve orta portföyler için',
 			'features.subscription.planBusinessSubtitle' => 'Büyüyen portföyler için',
@@ -3731,8 +3763,6 @@ extension on TranslationsTr {
 			'features.subscription.ctaSubscribe' => 'Abone ol',
 			'features.subscription.ctaUpgrade' => 'Business’a yükselt',
 			'features.subscription.ctaAlreadyBusiness' => 'Zaten Business planındasınız',
-			_ => null,
-		} ?? switch (path) {
 			'features.subscription.giftBannerTitle' => 'Hediye abonelik aktif',
 			'features.subscription.giftBannerBody' => '{date} tarihine kadar ücretsiz kullanım. Satın alırsanız hediye süreniz korunur.',
 			'features.subscription.sourceGift' => 'Hediye',

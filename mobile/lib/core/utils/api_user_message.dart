@@ -375,7 +375,10 @@ String? _mapAuth(dynamic api, String raw, String msg, int? code) {
       _has(raw, 'telefon numarası bir yönetici hesabına')) {
     return api.phoneUsedByOtherRole as String;
   }
-  if (_has(raw, 'geçersiz davet kodu')) {
+  if (_has(raw, 'sms gönderilemedi')) {
+    return api.smsSendFailed as String;
+  }
+  if (_has(raw, 'geçersiz davet kodu') || _has(raw, 'davet kodu geçersiz')) {
     return api.invalidInviteCode as String;
   }
   if (_has(raw, 'davet kodu zaten kullanılmış')) {
@@ -405,8 +408,24 @@ String? _mapAuth(dynamic api, String raw, String msg, int? code) {
 }
 
 String? _mapProfile(dynamic c, dynamic api, String raw, String msg, int? code) {
-  if (_has(raw, 'mevcut şifre hatalı') || _has(raw, 'current password')) {
+  if ((_has(raw, 'mevcut şifre') && _has(raw, 'hatalı')) ||
+      _has(raw, 'current password')) {
     return c.changePasswordWrongCurrent as String;
+  }
+  if (_has(raw, 'mevcut şifrenizi girin')) {
+    return api.currentPasswordRequired as String;
+  }
+  if (_has(raw, 'çıkış yap') && _has(raw, 'oturum')) {
+    return api.currentSessionRevoke as String;
+  }
+  if (_has(raw, 'fotoğraf en fazla')) {
+    return api.photoTooLarge as String;
+  }
+  if (_has(raw, 'yalnızca') && _has(raw, 'fotoğraf yükleyebilirsiniz')) {
+    return api.photoTypeUnsupported as String;
+  }
+  if (_has(raw, 'görsel okunamadı')) {
+    return api.photoUnreadable as String;
   }
   if (code == 409 &&
       (_has(raw, 'bina kayıtları') ||
@@ -417,9 +436,10 @@ String? _mapProfile(dynamic c, dynamic api, String raw, String msg, int? code) {
   if (_has(raw, 'telefon numarası zaten kullanılıyor')) {
     return api.duplicatePhone as String;
   }
-  if (_has(raw, 'en az biri mutlaka bulunmalıdır') ||
+  if (_has(raw, 'en az bir iletişim bilgisi') ||
+      _has(raw, 'en az biri mutlaka bulunmalıdır') ||
       _has(raw, 'min_contact_required')) {
-    return raw;
+    return api.contactRequired as String;
   }
   return null;
 }
@@ -477,10 +497,13 @@ String? _mapApartment(
   if (_has(raw, 'kayıtlı sakin yok') || _has(raw, 'no resident')) {
     return api.apartmentNoResident as String;
   }
-  if (_has(raw, 'forbidden') ||
-      _has(raw, 'not the manager') ||
-      (_has(raw, 'yetk') && _has(raw, 'daire'))) {
+  if (_has(raw, 'sakin çıkarma yetkiniz') ||
+      _has(raw, 'forbidden') ||
+      _has(raw, 'not the manager')) {
     return c.residentRemoveForbidden as String;
+  }
+  if (_has(raw, 'yetk') && _has(raw, 'daire')) {
+    return api.apartmentForbidden as String;
   }
   if (_has(raw, 'daire bulunamadı') &&
       (_has(raw, 'sakin') || _has(raw, 'çıkarma'))) {
@@ -514,6 +537,9 @@ String? _mapTicket(
   if (_has(raw, 'talep bulunamadı')) {
     return api.notFound as String;
   }
+  if (_has(raw, 'talep gönderme hakkınız')) {
+    return api.ticketRestricted as String;
+  }
   if (_has(raw, 'uygunsuz ifadeler')) {
     return t.features.tickets.inappropriateContentBlocked;
   }
@@ -530,6 +556,24 @@ String? _mapExpense(dynamic api, String raw, String msg, int? code) {
   }
   if (_has(raw, 'ay 1-12')) {
     return api.validationError as String;
+  }
+  if (_has(raw, 'binanız bulunamadı')) {
+    return api.noApartmentLinked as String;
+  }
+  if (_has(raw, 'sitede henüz daire yok')) {
+    return api.siteHasNoApartments as String;
+  }
+  if (_has(raw, 'binada henüz daire yok')) {
+    return api.buildingHasNoApartments as String;
+  }
+  if (_has(raw, 'aylara bölmek için önce makbuz')) {
+    return api.expenseSplitNeedsReceipt as String;
+  }
+  if (_has(raw, 'dosya boyutu') || code == 413) {
+    return api.fileTooLarge as String;
+  }
+  if (_has(raw, 'dosya yüklenemedi') || _has(raw, 'dosya kaydedilemedi')) {
+    return api.fileUploadError as String;
   }
   return null;
 }
@@ -599,8 +643,12 @@ String? _mapDekontMessage(Translations t, String raw) {
     return d.errorReviewNeedDue;
   }
 
-  if (_has(raw, 'tutarı okunamadı')) {
+  if (_has(raw, 'tutarı okunamadı') || _has(raw, 'tutar okunamadı')) {
     return d.errorReviewNeedAmount;
+  }
+
+  if (_has(raw, 'önce bir aidat seçin')) {
+    return api.selectDueFirst;
   }
 
   if ((_has(raw, 'dekont') &&

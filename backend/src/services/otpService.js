@@ -268,15 +268,14 @@ export async function sendOtpService({ phone, email, purpose, payload }) {
     const verifyResult = await startTwilioVerification(contact.phone);
     if (!verifyResult.ok) {
       if (verifyResult.code === 21408) {
-        throw new HttpError(
-          503,
-          "Twilio'da Türkiye SMS izni kapalı. Console → Messaging → Geo permissions → Turkey açın."
-        );
+        // Yapılandırma ayrıntısı yalnız log'a; kullanıcıya sade metin [ERR-18].
+        logger.error({
+          type: "twilio_geo_permission_disabled",
+          purpose,
+          hint: "Twilio Console → Messaging → Geo permissions → Turkey",
+        });
       }
-      throw new HttpError(
-        503,
-        "Doğrulama kodu gönderilemedi. Lütfen biraz sonra tekrar deneyin."
-      );
+      throw new HttpError(503, "SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.");
     }
 
     logger.info({
@@ -352,10 +351,12 @@ export async function sendOtpService({ phone, email, purpose, payload }) {
       });
     }
     if (smsResult.code === 21408) {
-      throw new HttpError(
-        503,
-        "Twilio'da Türkiye SMS izni kapalı. Console → Messaging → Geo permissions → Turkey açın."
-      );
+      // Yapılandırma ayrıntısı yalnız log'a; kullanıcıya sade metin [ERR-18].
+      logger.error({
+        type: "twilio_geo_permission_disabled",
+        purpose,
+        hint: "Twilio Console → Messaging → Geo permissions → Turkey",
+      });
     }
     throw new HttpError(503, "SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.");
   }

@@ -1,5 +1,6 @@
 import { NOTIFICATION_CATALOG } from "../constants/notificationCatalog.js";
 import { HttpError } from "../utils/httpError.js";
+import { logger } from "../config/logger.js";
 
 const SUPPORTED_LANGUAGES = new Set(["tr", "en"]);
 
@@ -10,7 +11,8 @@ export function normalizeNotificationLanguage(language) {
 
 export function assertNotificationCode(code) {
   if (!code || !NOTIFICATION_CATALOG[code]) {
-    throw new HttpError(500, `Bilinmeyen bildirim kodu: ${code ?? "<empty>"}`);
+    logger.error({ type: "notification_unknown_code", code: code ?? null });
+    throw new HttpError(500, "Bildirim hazırlanamadı. Biraz sonra tekrar deneyin.");
   }
 }
 
