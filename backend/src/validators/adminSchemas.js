@@ -147,6 +147,38 @@ export const adminSchemas = {
         .optional(),
     }),
   },
+  listSubscriptions: {
+    query: z.object({
+      plan: z.string().max(40).optional(),
+      status: z.string().max(40).optional(),
+      platform: z.string().max(40).optional(),
+      city: z.string().max(80).optional(),
+      expiringWithinDays: z.coerce.number().int().min(1).max(365).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      limit: z.coerce.number().int().min(1).max(100).optional(),
+    }),
+  },
+  pageOnly: {
+    query: z.object({
+      page: z.coerce.number().int().min(1).optional(),
+      limit: z.coerce.number().int().min(1).max(100).optional(),
+    }),
+  },
+  listResidents: {
+    query: z.object({
+      q: z.string().max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      limit: z.coerce.number().int().min(1).max(100).optional(),
+    }),
+  },
+  listAuditLogs: {
+    query: z.object({
+      adminId: z.string().uuid().optional(),
+      action: z.string().max(60).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      limit: z.coerce.number().int().min(1).max(100).optional(),
+    }),
+  },
   listDekonts: {
     query: z.object({
       status: z.string().optional(),

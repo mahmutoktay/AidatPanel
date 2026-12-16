@@ -124,11 +124,11 @@ router.get("/users/:id", requirePermission(P.CUSTOMERS_VIEW), getUser);
 router.post("/users/:id/reset-password", requirePermission(P.USERS_RESET_PASSWORD), strictLimiter, resetUserPassword);
 router.post("/users/:id/close-account", requirePermission(P.USERS_CLOSE), strictLimiter, validate(adminSchemas.closeAccount), closeUserAccount);
 
-router.get("/subscriptions", requirePermission(P.CUSTOMERS_VIEW), listSubscriptions);
+router.get("/subscriptions", requirePermission(P.CUSTOMERS_VIEW), validate(adminSchemas.listSubscriptions), listSubscriptions);
 router.post("/subscriptions/grant", requirePermission(P.SUBSCRIPTIONS_GRANT), strictLimiter, validate(adminSchemas.grantByContact), grantSubscriptionByContact);
 router.post("/subscriptions/:userId/grant", requirePermission(P.SUBSCRIPTIONS_GRANT), strictLimiter, validate(adminSchemas.grantSubscription), grantSubscription);
 
-router.get("/promos", requirePermission(P.CUSTOMERS_VIEW), listPromos);
+router.get("/promos", requirePermission(P.CUSTOMERS_VIEW), validate(adminSchemas.pageOnly), listPromos);
 router.post("/promos", requirePermission(P.PROMOS_CREATE), strictLimiter, validate(adminSchemas.createPromo), createPromo);
 
 router.get("/dekonts/summary", requirePermission(P.DEKONTS_VIEW), dekontSummary);
@@ -137,7 +137,7 @@ router.get("/dekonts", requirePermission(P.DEKONTS_VIEW), validate(adminSchemas.
 router.get("/tickets/summary", requirePermission(P.TICKETS_VIEW), ticketSummary);
 router.get("/tickets", requirePermission(P.TICKETS_VIEW), validate(adminSchemas.listTickets), listTickets);
 
-router.get("/residents", requirePermission(P.CUSTOMERS_VIEW), listResidents);
+router.get("/residents", requirePermission(P.CUSTOMERS_VIEW), validate(adminSchemas.listResidents), listResidents);
 router.get("/residents/:id/payment-habits", requirePermission(P.CUSTOMERS_VIEW), paymentHabits);
 
 router.get("/analytics/active-users", requirePermission(P.ANALYTICS_VIEW), validate(adminSchemas.analytics), activeUsers);
@@ -147,7 +147,7 @@ router.patch("/notifications/:id/read", readNotification);
 router.post("/notifications/broadcast", requirePermission(P.NOTIFICATIONS_BROADCAST), strictLimiter, validate(adminSchemas.broadcast), broadcastNotification);
 router.post("/notifications/preview", requirePermission(P.NOTIFICATIONS_BROADCAST), validate(adminSchemas.broadcastPreview), previewBroadcast);
 
-router.get("/audit-logs", requirePermission(P.AUDIT_VIEW), listAuditLogs);
+router.get("/audit-logs", requirePermission(P.AUDIT_VIEW), validate(adminSchemas.listAuditLogs), listAuditLogs);
 
 router.post("/backups/create", requirePermission(P.BACKUPS_MANAGE), strictLimiter, createBackup);
 router.get("/backups", requirePermission(P.BACKUPS_MANAGE), listBackups);
