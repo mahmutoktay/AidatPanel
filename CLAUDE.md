@@ -68,7 +68,7 @@ Definition of done: the unit's checks above pass, and the docs are updated if be
   a resident only sees their own apartment. A manager must never see another manager's building data.
 - Bank receipt (dekont) parsing patterns live only in `backend/src/constants/bankReceiptProfiles.js` (+ `trIbanBankCodes.js`); add a fixture test per bank.
 - Mobile user-facing text only via slang (`context.t`), TR + EN together. Repository/datasource layers return error keys, never translated text.
-- Android AAB: bump only the `+build` number in `mobile/pubspec.yaml` per upload. The version name (now `0.6.14`) changes only when the user asks; `1.0.0` needs explicit approval.
+- Android AAB: bump only the `+build` number in `mobile/pubspec.yaml` per upload. The version name (now `0.6.15`) changes only when the user asks; `1.0.0` needs explicit approval.
 
 ## Docs to update when you change…
 

@@ -417,6 +417,8 @@ Kapsam: mobil yönetici ve sakin ekranları (taşma, boyut/renk tutarlılığı,
 | UX-36 | P2 | Koyu temada eylem rengi kontrastı düşük; bildirimde ham anahtar | çözüldü (bd8fdf1, `AppColors.accentFill` #C2410C) |
 | UX-37 | P2 | Şifre değişikliğinde onay yok, telefon biçimi tutarsız | çözüldü (c6351f2) |
 | UX-38 | P3 | Tema dışı `fontSize` kalıntıları | çözüldü (ecc07b6) |
+| UX-40 | P2 | Gider ekranında `4.200 ₺`, diğer ekranlarda `₺2.805`; talep kartında yalın daire numarası | çözüldü (56a8ca0, emülatörde bulundu) |
+| UX-41 | P2 | 1.3× yazıda hızlı işlem kutusu 2 px taşıyor; tek kelimelik sekme etiketi kelime ortasından bölünüyor | çözüldü (497b735, emülatörde bulundu) |
 | UX-39 | P3 | Yönetici grafiklerinde Semantics özeti yok; dekont kart başlığında dosya adı; "ödendi" rozeti kontrastı; form autofill | açık |
 
 ### Hata mesajları
@@ -441,4 +443,6 @@ Jargon taraması testi: `backend/__tests__/errorMessages.test.js`.
 | ADM-02 | P1 | Ekibin ihtiyaç duyduğu istatistikler eksik: dönem karşılaştırmalı KPI, aktivasyon hunisi, tahsilat oranı, dekont/talep sağlığı, sistem durumu, müşteri sağlık puanı, CSV | çözüldü (c1f6382, 3f1840b) |
 | ADM-03 | P1 | Arayüz şablon görünümlü; menüler arası bağlantı zayıf, CDN bağımlılığı, tehlikeli işlemlerde onay yok, mobilde tablo taşması, koyu tema yok | çözüldü (0ccb499, 4aa9b2b; açık/koyu tema, Ctrl+K komut paleti, "Dikkat gerektirenler" şeridi, yazarak onay, tablolar dar ekranda karta dönüşür, Alpine/Chart.js/yazı tipi yerel) |
 | ADM-04 | P1 | Abonelik, promosyon, sakin ve denetim kaydı listelerinde `limit` metin olarak Prisma'ya gidip 500 veriyordu | çözüldü (8a9ec2c, E2E testinde bulundu) |
+| ADM-06 | P1 | Verifier: `next` ile açık yönlendirme (`/\\evil`), TOTP açık hesapta şifre bağlantısı 2FA'yı atlıyor, refresh yarışı oturumu düşürüyor, kilitli hesap 429 ile varlığını ele veriyor, TOTP kodu tekrar kullanılabiliyor, CSV formül enjeksiyonu | çözüldü (4c1da3f) |
+| ADM-07 | P3 | Ortak IP yüzünden 5 hatalı deneme tüm ekibi 15 dk kilitler; `ADMIN_ALLOWED_IPS` davet/refresh'te yok; TOTP son sayacı bellekte | açık (SEC-12 ile) |
 | ADM-05 | P3 | Admin oturumlarında görünen IP admin panel sunucusunun IP'si (SEC-12 ile birlikte çözülecek) | açık |
