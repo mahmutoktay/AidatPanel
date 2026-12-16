@@ -31,11 +31,12 @@ router.get("/", requirePermission("dashboard.view"), async (req, res) => {
     attention.push({ severity: "warning", count: o.tickets.reported, label: "Şikâyet edilen talep", href: "/ops/tickets?moderation=reported" });
   }
   const h = health?.ok ? health.json.data : null;
-  if (h?.backups?.ageHours !== undefined && (h.backups.ageHours === null || h.backups.ageHours > 30)) {
+  if (h?.backups && (h.backups.ageHours === null || h.backups.ageHours > 30)) {
+    const days = h.backups.ageHours === null ? null : Math.floor(h.backups.ageHours / 24);
     attention.push({
       severity: "danger",
-      count: h.backups.ageHours === null ? "!" : Math.round(h.backups.ageHours / 24) + " g",
-      label: h.backups.ageHours === null ? "Hiç başarılı yedek yok" : "Son başarılı yedek eski",
+      count: "!",
+      label: days === null ? "Hiç başarılı yedek yok" : `Son başarılı yedek ${days ? `${days} gün` : `${Math.round(h.backups.ageHours)} saat`} önce alındı`,
       href: "/backups",
     });
   }

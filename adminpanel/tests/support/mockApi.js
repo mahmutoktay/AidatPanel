@@ -81,7 +81,7 @@ function routes(state) {
     "GET /tickets": () => [200, page([{ id: ID(14), title: "Asansör <arıza>", status: "OPEN", category: "MALFUNCTION", isReported: true, needsReview: false, createdAt: NOW,
       residentId: ID(8), residentName: "Ali", apartmentId: ID(7), buildingId: ID(3), apartmentNumber: "1", buildingName: "Gül" }])],
     "GET /analytics/active-users": () => [200, [{ date: "2026-12-15", role: "MANAGER", activeUsers: 2 }, { date: "2026-12-15", role: "RESIDENT", activeUsers: 5 }]],
-    "GET /team": () => [200, { members: [state.me, { id: ID(15), email: "destek@example.com", name: "Destek", role: "SUPPORT", roleLabel: "Destek", isActive: true, lastLoginAt: null, totpEnabled: false, locked: true, activeSessions: 1 }],
+    "GET /team": () => [200, { members: [{ ...state.me, isActive: true, lastLoginAt: NOW, activeSessions: 1 }, { id: ID(15), email: "destek@example.com", name: "Destek", role: "SUPPORT", roleLabel: "Destek", isActive: true, lastLoginAt: null, totpEnabled: false, locked: true, activeSessions: 1 }],
       invites: [{ id: ID(16), email: "yeni@example.com", role: "VIEWER", targetAdminId: null, expiresAt: NOW, invitedBy: { name: "Test" } }] }],
     "GET /auth/sessions": () => [200, [{ id: ID(9), userAgent: "Mozilla/5.0 (X11; Linux x86_64) Chrome/130", createdAt: NOW, lastUsedAt: NOW, current: true }, { id: ID(17), userAgent: "Firefox/1", createdAt: NOW, lastUsedAt: NOW, current: false }]],
     "POST /auth/totp/setup": () => [200, { secret: "JBSWY3DPEHPK3PXP", otpauthUri: "otpauth://totp/AidatPanel%20Admin:ekip@example.com?secret=JBSWY3DPEHPK3PXP" }],

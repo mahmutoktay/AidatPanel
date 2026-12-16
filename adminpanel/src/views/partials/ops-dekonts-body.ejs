@@ -19,7 +19,7 @@
 <div class="stack">
   <% if (summary) { %>
   <div class="metrics">
-    <div class="metric"><div class="metric__label">Toplam dekont</div><div class="metric__value"><%= fmt.num(total) %></div><div class="metric__note"><%= total ? Math.round(applied / total * 100) : 0 %>% ödemeye işlendi veya eşleşti</div></div>
+    <div class="metric"><div class="metric__label">Toplam dekont</div><div class="metric__value"><%= fmt.num(total) %></div><div class="metric__note">%<%= total ? Math.round(applied / total * 100) : 0 %> ödemeye işlendi veya eşleşti</div></div>
     <div class="metric"><div class="metric__label">Sorunlu</div><div class="metric__value"><%= fmt.num(summary.failedCount) %></div><div class="metric__note">Okunamayan, eşleşmeyen, reddedilen</div></div>
     <div class="metric"><div class="metric__label">Ortalama okuma güveni</div><div class="metric__value"><%= summary.avgConfidence === null || summary.avgConfidence === undefined ? '—' : '%' + Math.round(summary.avgConfidence * 100) %></div></div>
   </div>

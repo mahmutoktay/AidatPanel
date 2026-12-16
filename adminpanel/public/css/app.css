@@ -592,7 +592,7 @@ kbd {
 
 .attention {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -616,6 +616,7 @@ kbd {
 }
 
 .attention__count {
+  white-space: nowrap;
   font-size: var(--text-xl);
   font-weight: 700;
   color: var(--attention);
@@ -706,10 +707,24 @@ kbd {
 
 .funnel__row {
   display: grid;
-  grid-template-columns: minmax(130px, 200px) 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label value" "bar bar";
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-1) var(--s-3);
   font-size: var(--text-sm);
+}
+
+.funnel__row > .bar {
+  grid-area: bar;
+}
+
+.funnel__row > .funnel__value {
+  grid-area: value;
+}
+
+.funnel__row > :first-child {
+  grid-area: label;
+  min-width: 0;
 }
 
 .funnel__label::before {
@@ -719,13 +734,15 @@ kbd {
 }
 
 .bar {
-  height: 10px;
+  display: block;
+  height: 8px;
   border-radius: 999px;
   background: var(--surface-sunken);
   overflow: hidden;
 }
 
 .bar__fill {
+  display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--chart-1);
@@ -744,7 +761,6 @@ kbd {
 }
 
 .funnel__value {
-  min-width: 88px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

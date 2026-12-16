@@ -11,7 +11,8 @@ const dateTimeFmt = new Intl.DateTimeFormat("tr-TR", {
   minute: "2-digit",
 });
 const intFmt = new Intl.NumberFormat("tr-TR");
-const moneyFmt = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const moneyWhole = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+const moneyCents = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const relFmt = new Intl.RelativeTimeFormat("tr-TR", { numeric: "auto" });
 
 function toDate(v) {
@@ -36,11 +37,12 @@ export function num(v) {
   return Number.isFinite(n) ? intFmt.format(n) : "—";
 }
 
-/** ₺ tutar: tam sayıysa kuruşsuz, değilse 2 hane. */
+/** ₺ tutar: tam sayıysa kuruşsuz, değilse 2 hane (mobil ile aynı kural, UX-23). */
 export function money(v) {
   if (v === null || v === undefined || v === "") return "—";
-  const n = Number(v);
-  return Number.isFinite(n) ? `${moneyFmt.format(n)} ₺` : "—";
+  const n = Math.round(Number(v) * 100) / 100;
+  if (!Number.isFinite(n)) return "—";
+  return `${(Number.isInteger(n) ? moneyWhole : moneyCents).format(n)} ₺`;
 }
 
 export function pct(v) {
