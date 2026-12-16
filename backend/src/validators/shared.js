@@ -91,7 +91,7 @@ export const profileEmail = z.preprocess(
   z
     .union([
       z.null(),
-      z.string().email("Geçerli bir email adresi giriniz"),
+      z.string().email("Geçerli bir e-posta adresi girin."),
     ])
     .optional()
 );

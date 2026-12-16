@@ -252,7 +252,7 @@ export async function registerService({ name, email, phone, password }) {
       409,
       normalizedPhone
         ? "Bu telefon numarası zaten kullanılıyor."
-        : "Bu email adresi zaten kullanılıyor."
+        : "Bu e-posta adresi zaten kullanılıyor."
     );
   }
 
@@ -300,7 +300,7 @@ export async function registerService({ name, email, phone, password }) {
           409,
           normalizedPhone
             ? "Bu telefon numarası zaten kullanılıyor."
-            : "Bu email adresi zaten kullanılıyor."
+            : "Bu e-posta adresi zaten kullanılıyor."
         );
       }
     } else {

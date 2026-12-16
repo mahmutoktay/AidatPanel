@@ -33,7 +33,7 @@ export const authSchemas = {
         email: z
           .preprocess(
             (v) => (v === "" || v === null || v === undefined ? undefined : v),
-            z.string().email("Geçerli bir email adresi giriniz").optional()
+            z.string().email("Geçerli bir e-posta adresi girin.").optional()
           ),
         phone: optionalPhone,
         password: passwordSchema,
@@ -45,7 +45,7 @@ export const authSchemas = {
 
   login: {
     body: z.object({
-      identifier: z.string().min(1, "Email veya telefon numarası gereklidir"),
+      identifier: z.string().min(1, "E-posta veya telefon numarası gereklidir"),
       password: z.string().min(1, "Şifre gereklidir"),
       ...deviceMetaFields,
     }),
@@ -76,7 +76,7 @@ export const authSchemas = {
         .string()
         .min(2, "İsim en az 2 karakter olmalıdır")
         .max(50, "İsim en fazla 50 karakter olabilir"),
-      email: z.string().email("Geçerli bir email adresi giriniz"),
+      email: z.string().email("Geçerli bir e-posta adresi girin."),
       phone: optionalPhone,
       password: passwordSchema,
       inviteCode: z.preprocess(
@@ -96,7 +96,7 @@ export const authSchemas = {
         email: z
           .preprocess(
             (v) => (v === "" || v === null || v === undefined ? undefined : v),
-            z.string().email("Geçerli bir email adresi giriniz").optional()
+            z.string().email("Geçerli bir e-posta adresi girin.").optional()
           ),
         phone: optionalPhone,
         channel: z.enum(["email", "sms"]).optional(),
