@@ -1,0 +1,5 @@
+<nav class="segment" aria-label="Dönem">
+  <% periods.forEach(p => { %>
+    <a href="<%= fmt.qs(basePath, { ...(typeof extra !== 'undefined' ? extra : {}), days: p }) %>"<% if (p === days) { %> aria-current="true"<% } %>>Son <%= p %> gün</a>
+  <% }) %>
+</nav>

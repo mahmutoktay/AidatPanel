@@ -14,18 +14,19 @@ Her ekran aşağıdaki viewport genişliklerinde doğrulanmalıdır:
 
 ### 1. Login
 - [ ] Form mobilde tam genişlik
-- [ ] Desktop'ta merkez kart (max-width ~400px)
+- [ ] Desktop'ta (≥960px) solda lacivert tanıtım paneli, sağda kart (max-width 400px)
 - [ ] Buton min 44px yükseklik
 
 ### 2. Dashboard
-- [ ] KPI grid: 1 → 2 → 4 sütun
-- [ ] Sidebar: drawer (mobil) / ikon-only (md) / tam (lg+)
+- [ ] Gösterge şeridi otomatik sütun (min 180px)
+- [ ] Kenar menüsü: 1100px altında çekmece, üstünde sabit
+- [ ] Açık ve koyu temada okunur
 - [ ] Grafik container responsive yükseklik
 
 ### 3. Liste sayfası (üyeler)
 - [ ] lg+ tablo görünümü
 - [ ] &lt; lg kart satır görünümü
-- [ ] Filtreler mobilde collapsible
+- [ ] Filtreler satır sonuna kayar, URL'de kalır
 
 ### 4. Detay / modal
 - [ ] Mobilde tam ekran sheet

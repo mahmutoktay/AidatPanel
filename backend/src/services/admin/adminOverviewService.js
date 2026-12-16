@@ -389,7 +389,7 @@ export async function getSystemHealthService() {
         : job.lastError
           ? `Son çalışma hatalı: ${job.lastError}`
           : job.lastRunAt
-            ? `Son çalışma ${new Date(job.lastRunAt).toISOString()}`
+            ? `Son çalışma ${new Date(job.lastRunAt).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short" })}`
             : "Henüz çalışmadı",
     });
   }

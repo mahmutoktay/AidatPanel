@@ -1,46 +1,30 @@
 import express from "express";
-import { adminApi, cookieHeader } from "../services/apiClient.js";
-import { renderPage } from "../utils/renderPage.js";
+import { api } from "../services/apiClient.js";
+import { renderPage, collectErrors } from "../utils/renderPage.js";
+import { requirePermission } from "../middleware/requireAdminSession.js";
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
-  const { q, role, deleted, hasSubscription, page = 1 } = req.query;
-  const queries = [];
+/** Kişi arama: yöneticiler ve sakinler birlikte ya da role göre, sayfalı. */
+router.get("/", requirePermission("customers.view"), async (req, res) => {
+  const q = req.query.q ? String(req.query.q).trim() : "";
+  const role = ["MANAGER", "RESIDENT"].includes(req.query.role) ? req.query.role : "";
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = role ? 25 : 10;
 
-  if (!role || role === "MANAGER") {
-    queries.push(
-      adminApi("/users", {
-        cookies: cookieHeader(req),
-        query: { q, role: "MANAGER", deleted, hasSubscription, page, limit: 15 },
-      })
-    );
-  } else {
-    queries.push(Promise.resolve({ json: { data: { items: [] } } }));
-  }
-
-  if (!role || role === "RESIDENT") {
-    queries.push(
-      adminApi("/residents", {
-        cookies: cookieHeader(req),
-        query: { q, page, limit: 15 },
-      })
-    );
-  } else {
-    queries.push(Promise.resolve({ json: { data: { items: [] } } }));
-  }
-
-  const [managersRes, residentsRes] = await Promise.all(queries);
-  const managers = managersRes.json?.data?.items || [];
-  const residents = residentsRes.json?.data?.items || [];
+  const [managers, residents] = await Promise.all([
+    role !== "RESIDENT" ? api(req, "/users", { query: { q: q || undefined, role: "MANAGER", page, limit } }) : null,
+    role !== "MANAGER" ? api(req, "/residents", { query: { q: q || undefined, page, limit } }) : null,
+  ]);
 
   await renderPage(res, "search-body", {
-    title: "Arama",
-    admin: req.admin,
-    managers,
-    residents,
-    filters: { q, role, deleted, hasSubscription },
-    currentPath: "/search",
+    title: "Kişi arama",
+    crumbs: [{ label: "Müşteriler" }, { label: "Kişi arama" }],
+    q,
+    role,
+    managers: managers?.ok ? managers.json.data : null,
+    residents: residents?.ok ? residents.json.data : null,
+    errors: collectErrors(managers, residents),
   });
 });
 

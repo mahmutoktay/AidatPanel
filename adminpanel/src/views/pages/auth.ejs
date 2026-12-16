@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <title><%= title %> · AidatPanel Yönetim</title>
+  <%- include('../partials/head') %>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth__aside" aria-hidden="true">
+    <div class="auth__brand auth__brand--aside">
+      <span class="sidebar__mark">AP</span>
+      <span class="sidebar__name">AidatPanel<span class="sidebar__env">Yönetim ekibi</span></span>
+    </div>
+    <div>
+      <h2>Yöneticilerin aidat işini kolaylaştıran ekibin çalışma alanı.</h2>
+      <p>Abonelikler, dekont kuyruğu, talepler ve platform sağlığı tek yerde. Her işlem denetim kaydına yazılır.</p>
+    </div>
+    <p class="small">Yalnızca yetkili ekip üyeleri içindir.</p>
+  </aside>
+
+  <main class="auth__main" id="main">
+    <div class="auth__card">
+      <div class="auth__brand">
+        <span class="sidebar__mark" aria-hidden="true">AP</span>
+        <span class="sidebar__name">AidatPanel<span class="sidebar__env muted">Yönetim paneli</span></span>
+      </div>
+
+      <% if (view === 'login') { %>
+        <h1 class="auth__title">Giriş yapın</h1>
+        <p class="auth__lead">Ekip hesabınızın e-posta adresi ve şifresiyle girin.</p>
+        <% if (typeof reason !== 'undefined' && reason === 'expired') { %>
+          <div class="notice notice--warn" role="status"><div class="notice__body">Doğrulama adımının süresi doldu. Yeniden giriş yapın.</div></div>
+        <% } else if (typeof reason !== 'undefined' && reason === 'logout') { %>
+          <div class="notice notice--ok" role="status"><div class="notice__body">Çıkış yaptınız.</div></div>
+        <% } %>
+        <% if (error) { %><div class="notice notice--error" role="alert"><div class="notice__body"><%= error %></div></div><% } %>
+        <form method="post" action="/auth/login" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <div class="field">
+            <label for="email">E-posta adresi</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="username" required value="<%= email %>" <%= email ? '' : 'autofocus' %>>
+          </div>
+          <div class="field">
+            <label for="password">Şifre</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required <%= email ? 'autofocus' : '' %>>
+          </div>
+          <button type="submit" class="btn btn--primary btn--block">Giriş yap</button>
+          <p class="meta">Şifrenizi unuttuysanız bir Süper Admin'den şifre belirleme bağlantısı isteyin. Beş hatalı denemede hesap 15 dakika kilitlenir.</p>
+        </form>
+
+      <% } else if (view === 'totp') { %>
+        <h1 class="auth__title">İki adımlı doğrulama</h1>
+        <% if (!recovery) { %>
+          <p class="auth__lead">Kimlik doğrulayıcı uygulamanızdaki 6 haneli kodu girin.</p>
+        <% } else { %>
+          <p class="auth__lead">Telefonunuza ulaşamıyorsanız kurtarma kodlarınızdan birini girin. Her kod bir kez kullanılır.</p>
+        <% } %>
+        <% if (error) { %><div class="notice notice--error" role="alert"><div class="notice__body"><%= error %></div></div><% } %>
+        <form method="post" action="/auth/login/totp" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="next" value="<%= next %>">
+          <% if (!recovery) { %>
+            <div class="field">
+              <label for="code">Doğrulama kodu</label>
+              <input class="input input--code" id="code" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus>
+            </div>
+          <% } else { %>
+            <input type="hidden" name="mode" value="recovery">
+            <div class="field">
+              <label for="recoveryCode">Kurtarma kodu</label>
+              <input class="input" id="recoveryCode" name="recoveryCode" autocomplete="off" placeholder="XXXXX-XXXXX" required autofocus>
+            </div>
+          <% } %>
+          <button type="submit" class="btn btn--primary btn--block">Doğrula ve giriş yap</button>
+        </form>
+        <p class="mt-4 small">
+          <% if (!recovery) { %>
+            <a href="/auth/login/totp?mode=recovery&next=<%= encodeURIComponent(next) %>">Kurtarma koduyla giriş yap</a>
+          <% } else { %>
+            <a href="/auth/login/totp?next=<%= encodeURIComponent(next) %>">Uygulamadaki kodla giriş yap</a>
+          <% } %>
+          <span class="muted"> veya </span><a href="/auth/login">baştan başla</a>
+        </p>
+
+      <% } else if (view === 'invite') { %>
+        <% const isReset = invite.kind === 'password_reset'; %>
+        <h1 class="auth__title"><%= isReset ? 'Yeni şifrenizi belirleyin' : 'Ekibe katılın' %></h1>
+        <p class="auth__lead">
+          <% if (isReset) { %>
+            <strong><%= invite.email %></strong> hesabı için yeni şifre belirleyin. Diğer tüm oturumlarınız kapanır.
+          <% } else { %>
+            <strong><%= invite.email %></strong> adresine <strong><%= invite.roleLabel || labels.ADMIN_ROLE_TR?.[invite.role] || invite.role %></strong> rolüyle davet gönderildi<% if (invite.invitedBy) { %> (davet eden: <%= invite.invitedBy %>)<% } %>.
+          <% } %>
+        </p>
+        <% if (error) { %><div class="notice notice--error" role="alert"><div class="notice__body"><%= error %></div></div><% } %>
+        <form method="post" action="/auth/invite/<%= token %>" class="form-grid">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (!isReset) { %>
+          <div class="field">
+            <label for="name">Adınız ve soyadınız</label>
+            <input class="input" id="name" name="name" autocomplete="name" required minlength="2" maxlength="100" value="<%= typeof name !== 'undefined' && name ? name : (invite.name || '') %>">
+          </div>
+          <% } %>
+          <div class="field">
+            <label for="password">Şifre</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="12" aria-describedby="pw-hint">
+            <span class="field__hint" id="pw-hint">En az 12 karakter; en az bir harf ve bir rakam içermeli.</span>
+          </div>
+          <div class="field">
+            <label for="passwordConfirm">Şifre (tekrar)</label>
+            <input class="input" id="passwordConfirm" name="passwordConfirm" type="password" autocomplete="new-password" required minlength="12">
+          </div>
+          <button type="submit" class="btn btn--primary btn--block"><%= isReset ? 'Şifreyi kaydet ve giriş yap' : 'Hesabı oluştur' %></button>
+          <p class="meta">Bağlantının son geçerlilik zamanı: <%= fmt.dateTime(invite.expiresAt) %></p>
+        </form>
+
+      <% } else if (view === 'invite-invalid') { %>
+        <h1 class="auth__title">Bu bağlantı kullanılamıyor</h1>
+        <p class="auth__lead"><%= error %></p>
+        <p class="small">Davet ve şifre bağlantıları 72 saat geçerlidir ve bir kez kullanılır. Ekibinizdeki bir Süper Admin'den yeni bağlantı isteyin.</p>
+        <p class="mt-4"><a class="btn btn--secondary" href="/auth/login">Giriş sayfasına dön</a></p>
+      <% } %>
+    </div>
+  </main>
+</div>
+</body>
+</html>

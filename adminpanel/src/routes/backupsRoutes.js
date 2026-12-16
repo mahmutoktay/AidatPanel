@@ -1,97 +1,67 @@
 import express from "express";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { adminApi, API_BASE, cookieHeader } from "../services/apiClient.js";
-import { renderPage } from "../utils/renderPage.js";
+import { api, apiMessage, API_BASE, cookieHeader } from "../services/apiClient.js";
+import { renderPage, collectErrors } from "../utils/renderPage.js";
+import { requirePermission } from "../middleware/requireAdminSession.js";
 
 const router = express.Router();
+const UUID = /^[0-9a-f-]{36}$/i;
 
-function redirectError(res, message) {
-  return res.redirect(`/backups?msg=error&detail=${encodeURIComponent(message)}`);
-}
+router.use(requirePermission("backups.manage"));
 
 router.get("/", async (req, res) => {
-  if (req.admin.role !== "SUPER_ADMIN") {
-    return res.status(403).send("Yetkisiz");
-  }
-
-  const result = await adminApi("/backups", { cookies: cookieHeader(req) });
-  if (!result.ok) {
-    return await renderPage(res, "backups-body", {
-      title: "Veritabanı Yedekleri",
-      admin: req.admin,
-      backups: [],
-      apiError: result.json?.message || "Yedek listesi alınamadı.",
-      currentPath: "/backups",
-    });
-  }
-
+  const result = await api(req, "/backups");
   await renderPage(res, "backups-body", {
-    title: "Veritabanı Yedekleri",
-    admin: req.admin,
-    backups: result.json?.data || [],
-    currentPath: "/backups",
+    title: "Yedekler",
+    crumbs: [{ label: "Sistem" }, { label: "Yedekler" }],
+    backups: result.ok ? result.json.data : [],
+    errors: collectErrors(result),
   });
 });
 
 router.post("/create", async (req, res) => {
-  if (req.admin.role !== "SUPER_ADMIN") {
-    return redirectError(res, "Bu işlem SUPER_ADMIN yetkisi gerektirir.");
-  }
-
-  const result = await adminApi("/backups/create", { method: "POST", cookies: cookieHeader(req) });
-  if (!result.ok) {
-    return redirectError(res, result.json?.message || "Yedekleme başlatılamadı.");
-  }
-  res.redirect("/backups?msg=started");
+  const result = await api(req, "/backups/create", { method: "POST" });
+  res.flash(result.ok ? "ok" : "error", result.ok ? "Yedekleme başlatıldı. Birkaç dakika içinde listede tamamlandı olarak görünür." : apiMessage(result, "Yedekleme başlatılamadı."));
+  res.redirect("/backups");
 });
 
 router.post("/:id/download-token", async (req, res) => {
-  if (req.admin.role !== "SUPER_ADMIN") {
-    return redirectError(res, "Bu işlem SUPER_ADMIN yetkisi gerektirir.");
-  }
-
-  const result = await adminApi(`/backups/${req.params.id}/download-token`, {
-    method: "POST",
-    cookies: cookieHeader(req),
-  });
+  if (!UUID.test(req.params.id)) return res.redirect("/backups");
+  const result = await api(req, `/backups/${req.params.id}/download-token`, { method: "POST" });
   const token = result.json?.data?.token;
-  const backupId = result.json?.data?.backupId;
   if (!result.ok || !token) {
-    return redirectError(res, result.json?.message || "İndirme bağlantısı oluşturulamadı.");
+    res.flash("error", apiMessage(result, "İndirme bağlantısı oluşturulamadı."));
+    return res.redirect("/backups");
   }
-  res.redirect(`/backups/${backupId}/download?token=${encodeURIComponent(token)}`);
+  res.redirect(`/backups/${req.params.id}/download?token=${encodeURIComponent(token)}`);
 });
 
 router.get("/:id/download", async (req, res) => {
-  if (req.admin.role !== "SUPER_ADMIN") {
-    return res.status(403).send("Yetkisiz");
-  }
-
   const token = req.query.token;
-  if (!token) {
-    return redirectError(res, "Geçersiz indirme bağlantısı.");
+  if (!UUID.test(req.params.id) || !token) {
+    res.flash("error", "İndirme bağlantısı geçersiz. Listeden yeniden İndir'e basın.");
+    return res.redirect("/backups");
   }
-
   try {
     const url = `${API_BASE}/backups/${req.params.id}/download?token=${encodeURIComponent(token)}`;
     const response = await fetch(url, { headers: { Cookie: cookieHeader(req) } });
-    if (!response.ok) {
+    if (!response.ok || !response.body) {
       const body = await response.json().catch(() => ({}));
-      return redirectError(res, body.message || "Yedek indirilemedi.");
+      res.flash("error", body.message || "Yedek indirilemedi.");
+      return res.redirect("/backups");
     }
-
     res.setHeader("Content-Type", response.headers.get("content-type") || "application/gzip");
     const disposition = response.headers.get("content-disposition");
     if (disposition) res.setHeader("Content-Disposition", disposition);
-
-    if (!response.body) {
-      return redirectError(res, "Yedek dosyası okunamadı.");
-    }
-
+    res.setHeader("Cache-Control", "no-store");
     await pipeline(Readable.fromWeb(response.body), res);
   } catch (err) {
-    redirectError(res, err.message || "İndirme bağlantı hatası.");
+    console.error(`[backups] indirme hatası: ${err.message}`);
+    if (!res.headersSent) {
+      res.flash("error", "Yedek indirilemedi. Bağlantı kesildi; tekrar deneyin.");
+      res.redirect("/backups");
+    }
   }
 });
 

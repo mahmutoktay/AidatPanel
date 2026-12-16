@@ -1,63 +1,267 @@
+/*
+ * AidatPanel Admin — tasarım token'ları (tek kaynak; adminpanel/design/tokens.css bunun kopyasıdır).
+ * Marka: logo laciverti (#082860 / #0B2F6B) + logo turuncusu (#F86000, yalnız "dikkat" sinyali).
+ * Tema: <html data-theme="light|dark">; belirtilmezse sistem tercihi.
+ */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/ibm-plex-sans-latin-ext-500-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url(/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/ibm-plex-sans-latin-ext-700-normal.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(/fonts/ibm-plex-sans-latin-700-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --color-bg: #09090b;
-  --color-bg-elevated: #111114;
-  --color-bg-surface: #18181b;
-  --color-bg-hover: #27272a;
-  --color-bg-active: #1e1b4b;
-  --color-border: #27272a;
-  --color-border-subtle: #1f1f23;
-  --color-text: #fafafa;
-  --color-text-secondary: #a1a1aa;
-  --color-text-muted: #71717a;
-  --color-primary: #6366f1;
-  --color-primary-hover: #4f46e5;
-  --color-primary-muted: rgba(99, 102, 241, 0.12);
-  --color-success: #22c55e;
-  --color-success-muted: rgba(34, 197, 94, 0.12);
-  --color-warning: #f59e0b;
-  --color-warning-muted: rgba(245, 158, 11, 0.12);
-  --color-danger: #ef4444;
-  --color-danger-muted: rgba(239, 68, 68, 0.12);
-  --color-accent: #8b5cf6;
+  /* Primitifler */
+  --navy-950: #061a3d;
+  --navy-900: #082860;
+  --navy-800: #0b2f6b;
+  --navy-700: #163f86;
+  --navy-500: #3a65b0;
+  --navy-300: #8ba3c7;
+  --navy-100: #dfe7f3;
+  --navy-50: #eff3f9;
+  --orange-600: #d65200;
+  --orange-500: #f86000;
+  --orange-100: #ffe8d6;
+  --slate-950: #0a101c;
+  --slate-900: #121a2a;
+  --slate-850: #1a2438;
+  --slate-800: #2a3548;
+  --slate-600: #4a5568;
+  --slate-500: #5b6578;
+  --slate-400: #8a94a6;
+  --slate-300: #c3cad6;
+  --slate-200: #dce1e8;
+  --slate-100: #eceff3;
+  --slate-50: #f4f6f8;
 
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.8125rem;
-  --font-size-base: 0.875rem;
-  --font-size-lg: 1rem;
-  --font-size-xl: 1.125rem;
-  --font-size-2xl: 1.375rem;
-  --font-size-3xl: 1.75rem;
+  /* Tipografi: 1.200 (minor third) ölçek, 15px gövde */
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text-xs: 0.8125rem; /* 13 — yalnız ikincil meta */
+  --text-sm: 0.875rem; /* 14 */
+  --text-base: 0.9375rem; /* 15 */
+  --text-md: 1.0625rem; /* 17 */
+  --text-lg: 1.3125rem; /* 21 */
+  --text-xl: 1.625rem; /* 26 */
+  --text-2xl: 2.125rem; /* 34 — yalnız ana göstergeler */
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
+  /* Boşluk: 4px ızgara */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
+  /* Köşe: hiyerarşiye göre */
+  --r-sm: 4px; /* rozet, giriş */
+  --r-md: 6px; /* düğme */
+  --r-lg: 10px; /* panel */
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.15);
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+  --touch: 44px;
+  --content-max: 1360px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 140ms;
+}
 
-  --sidebar-width: 260px;
-  --sidebar-width-collapsed: 72px;
-  --topbar-height: 60px;
-  --touch-min: 44px;
-  --transition-fast: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+/* Açık tema (varsayılan) */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-sunken: var(--slate-50);
+  --surface-hover: #f6f8fb;
+  --line: var(--slate-200);
+  --line-strong: var(--slate-300);
+  --ink: #111c33;
+  --ink-2: var(--slate-600);
+  --ink-3: var(--slate-500);
+  --brand: var(--navy-800);
+  --brand-ink: #ffffff;
+  --brand-soft: var(--navy-50);
+  --link: var(--navy-700);
+  --action: var(--navy-800);
+  --action-hover: var(--navy-900);
+  --action-ink: #ffffff;
+  --attention: var(--orange-600);
+  --attention-soft: var(--orange-100);
+  --focus: #2f6fe4;
+  --ok: #157f3c;
+  --ok-soft: #e3f4e8;
+  --warn: #9a5800;
+  --warn-soft: #fdf0d9;
+  --danger: #b42318;
+  --danger-soft: #fde7e5;
+  --info: #1d5fbf;
+  --info-soft: #e3edfb;
+  --sidebar-bg: var(--navy-900);
+  --sidebar-ink: #c9d5ea;
+  --sidebar-ink-strong: #ffffff;
+  --sidebar-active: rgba(255, 255, 255, 0.12);
+  --sidebar-line: rgba(255, 255, 255, 0.1);
+  --shadow-pop: 0 12px 32px rgba(10, 22, 48, 0.16), 0 2px 6px rgba(10, 22, 48, 0.08);
+  --chart-1: #0b2f6b;
+  --chart-2: #2f8f83;
+  --chart-3: #f86000;
+  --chart-4: #8a94a6;
+  --chart-grid: #e6e9ee;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--slate-950);
+  --surface: var(--slate-900);
+  --surface-sunken: #0e1522;
+  --surface-hover: var(--slate-850);
+  --line: var(--slate-800);
+  --line-strong: #3a475e;
+  --ink: #e8eef8;
+  --ink-2: #b4bfd1;
+  --ink-3: #93a0b5;
+  --brand: var(--navy-300);
+  --brand-ink: #0a101c;
+  --brand-soft: #16233b;
+  --link: #9fbbe8;
+  --action: #5b8def;
+  --action-hover: #79a3f3;
+  --action-ink: #06122a;
+  --attention: #ff8a3d;
+  --attention-soft: #3a2212;
+  --focus: #79a3f3;
+  --ok: #4fc47a;
+  --ok-soft: #12301f;
+  --warn: #f2b65a;
+  --warn-soft: #33260f;
+  --danger: #ff7b72;
+  --danger-soft: #3a1714;
+  --info: #79a3f3;
+  --info-soft: #14233d;
+  --sidebar-bg: #071226;
+  --sidebar-ink: #a9b7cf;
+  --sidebar-ink-strong: #ffffff;
+  --sidebar-active: rgba(121, 163, 243, 0.16);
+  --sidebar-line: rgba(255, 255, 255, 0.07);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --chart-1: #79a3f3;
+  --chart-2: #4fc4b3;
+  --chart-3: #ff8a3d;
+  --chart-4: #6b778c;
+  --chart-grid: #222d40;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: var(--slate-950);
+    --surface: var(--slate-900);
+    --surface-sunken: #0e1522;
+    --surface-hover: var(--slate-850);
+    --line: var(--slate-800);
+    --line-strong: #3a475e;
+    --ink: #e8eef8;
+    --ink-2: #b4bfd1;
+    --ink-3: #93a0b5;
+    --brand: var(--navy-300);
+    --brand-ink: #0a101c;
+    --brand-soft: #16233b;
+    --link: #9fbbe8;
+    --action: #5b8def;
+    --action-hover: #79a3f3;
+    --action-ink: #06122a;
+    --attention: #ff8a3d;
+    --attention-soft: #3a2212;
+    --focus: #79a3f3;
+    --ok: #4fc47a;
+    --ok-soft: #12301f;
+    --warn: #f2b65a;
+    --warn-soft: #33260f;
+    --danger: #ff7b72;
+    --danger-soft: #3a1714;
+    --info: #79a3f3;
+    --info-soft: #14233d;
+    --sidebar-bg: #071226;
+    --sidebar-ink: #a9b7cf;
+    --sidebar-ink-strong: #ffffff;
+    --sidebar-active: rgba(121, 163, 243, 0.16);
+    --sidebar-line: rgba(255, 255, 255, 0.07);
+    --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
+    --chart-1: #79a3f3;
+    --chart-2: #4fc4b3;
+    --chart-3: #ff8a3d;
+    --chart-4: #6b778c;
+    --chart-grid: #222d40;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --transition-fast: 0ms;
+    --t-fast: 0ms;
   }
 }

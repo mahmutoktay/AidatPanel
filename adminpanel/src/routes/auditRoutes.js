@@ -1,23 +1,27 @@
 import express from "express";
-import { adminApi, cookieHeader } from "../services/apiClient.js";
-import { renderPage } from "../utils/renderPage.js";
+import { api } from "../services/apiClient.js";
+import { renderPage, collectErrors } from "../utils/renderPage.js";
+import { requirePermission } from "../middleware/requireAdminSession.js";
+import { AUDIT_ACTION_TR } from "../utils/enumLabels.js";
 
 const router = express.Router();
 
-router.get("/", async (req, res) => {
-  const { action, adminId, page = 1 } = req.query;
-  const { json } = await adminApi("/audit-logs", {
-    cookies: cookieHeader(req),
-    query: { action, adminId, page, limit: 25 },
-  });
-
+router.get("/", requirePermission("audit.view"), async (req, res) => {
+  const action = AUDIT_ACTION_TR[req.query.action] ? req.query.action : undefined;
+  const adminId = /^[0-9a-f-]{36}$/i.test(String(req.query.adminId || "")) ? req.query.adminId : undefined;
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const [logs, team] = await Promise.all([
+    api(req, "/audit-logs", { query: { action, adminId, page, limit: 30 } }),
+    res.locals.can("team.manage") ? api(req, "/team") : null,
+  ]);
   await renderPage(res, "audit-body", {
-    title: "Denetim Kayıtları",
-    admin: req.admin,
-    logs: json?.data?.items || [],
-    pagination: json?.data || {},
+    title: "Denetim kayıtları",
+    crumbs: [{ label: "Sistem" }, { label: "Denetim kayıtları" }],
+    logs: logs.ok ? logs.json.data.items : [],
+    pagination: logs.ok ? logs.json.data : {},
+    members: team?.ok ? team.json.data.members : [],
     filters: { action, adminId },
-    currentPath: "/audit",
+    errors: collectErrors(logs),
   });
 });
 

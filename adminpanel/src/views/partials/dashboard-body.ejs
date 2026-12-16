@@ -1,157 +1,202 @@
-<%- include('flash') %>
-<% const _alerts = typeof alerts !== 'undefined' ? alerts : []; %>
-<% const _insights = typeof insights !== 'undefined' ? insights : {}; %>
-<% const _segments = typeof segments !== 'undefined' ? segments : {}; %>
-<% const _activeUsers = typeof activeUsers !== 'undefined' ? activeUsers : []; %>
+<%
+  const metricCell = (label, value, m, note) => ({ label, value, m, note });
+  const r = o && o.revenue, g = o && o.growth, e = o && o.engagement, c = o && o.collection, d = o && o.dekonts, t = o && o.tickets;
+  const sevOrder = { danger: 0, warning: 1, info: 2 };
+  const items = [...attention].sort((a, b) => (sevOrder[a.severity] ?? 3) - (sevOrder[b.severity] ?? 3));
+%>
+<%- include('page-head', {
+  heading: 'Genel bakış',
+  desc: 'Platformun bugünkü durumu ve son ' + days + ' günün önceki ' + days + ' günle karşılaştırması.',
+  actions: include('period-switch', { periods, days, basePath: '/' })
+}) %>
 
-<% if (_alerts.length) { %>
-<div class="alert-strip">
-  <% _alerts.forEach(a => { %>
-  <a href="<%= a.href %>" class="alert-chip alert-chip--<%= a.severity %>">
-    <span><%= a.label %></span>
-    <span class="alert-chip__count"><%= a.count %></span>
-  </a>
-  <% }) %>
-</div>
-<% } %>
-
-<div class="action-grid mb-6">
-  <a href="/search" class="action-tile">
-    <div class="action-tile__icon"><%- include('icon', { name: 'search' }) %></div>
-    <span class="action-tile__label">Müşteri Ara</span>
-    <span class="action-tile__desc">Global arama</span>
-  </a>
-  <a href="/explorer" class="action-tile">
-    <div class="action-tile__icon"><%- include('icon', { name: 'users' }) %></div>
-    <span class="action-tile__label">Müşteri Gezgini</span>
-    <span class="action-tile__desc">Yönetici → bina → sakin</span>
-  </a>
-  <a href="/growth#grant" class="action-tile">
-    <div class="action-tile__icon"><%- include('icon', { name: 'subscription' }) %></div>
-    <span class="action-tile__label">Abonelik Tanımla</span>
-    <span class="action-tile__desc">Manuel grant</span>
-  </a>
-  <a href="/ops/dekonts?status=NEEDS_MANAGER_REVIEW" class="action-tile">
-    <div class="action-tile__icon"><%- include('icon', { name: 'dekont' }) %></div>
-    <span class="action-tile__label">Dekont Kuyruğu</span>
-    <span class="action-tile__desc">İnceleme bekleyenler</span>
-  </a>
-  <a href="/analytics#broadcast" class="action-tile">
-    <div class="action-tile__icon"><%- include('icon', { name: 'analytics' }) %></div>
-    <span class="action-tile__label">Segment Bildirimi</span>
-    <span class="action-tile__desc">Push gönder</span>
-  </a>
-  <a href="/audit" class="action-tile">
-    <div class="action-tile__icon"><%- include('icon', { name: 'shield' }) %></div>
-    <span class="action-tile__label">Denetim Kayıtları</span>
-    <span class="action-tile__desc">Admin işlem geçmişi</span>
-  </a>
-</div>
-
-<% const ins = _insights; %>
-<div class="insight-grid">
-  <% const kpis = [
-    { key: 'activeSubs', label: 'Aktif Abonelik' },
-    { key: 'estimatedMrr', label: 'Tahmini Aylık Gelir', suffix: ' ₺' },
-    { key: 'newSignups7d', label: 'Son 7 Gün Yeni Kayıt' },
-    { key: 'managerDau', label: 'Günlük Aktif Yönetici' },
-    { key: 'stickiness', label: 'Günlük / Aylık Aktif Oranı', suffix: '%' },
-    { key: 'ocrSuccessRate', label: 'Dekont Okuma Başarısı', suffix: '%' },
-    { key: 'churn30d', label: 'Son 30 Gün Abonelik Kaybı' },
-  ]; %>
-  <% kpis.forEach(k => { const item = ins[k.key]; if (!item) return; %>
-  <div class="insight-card">
-    <div class="insight-card__label"><%= k.label %></div>
-    <div class="insight-card__value tabular-nums"><%= item.value %><%= k.suffix || '' %></div>
-    <% if (item.change !== 0) { %>
-    <div class="insight-card__trend insight-card__trend--<%= item.trend %>"><%= item.change > 0 ? '+' : '' %><%= item.change %>% önceki dönem</div>
+<div class="stack">
+  <section aria-labelledby="attention-title">
+    <h2 class="sr-only" id="attention-title">Dikkat gerektirenler</h2>
+    <% if (items.length) { %>
+      <div class="attention">
+        <% items.forEach(a => { %>
+          <a class="attention__item<%= a.severity === 'info' ? ' attention__item--calm' : '' %>" href="<%= a.href %>">
+            <span class="attention__count"><%= typeof a.count === 'number' ? fmt.num(a.count) : a.count %></span>
+            <span class="attention__label"><%= a.label %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="attention attention--clear" role="status"><%- include('icon', { name: 'check' }) %>Bekleyen iş yok. Kuyruklar boş, yedekler güncel.</div>
     <% } %>
-  </div>
-  <% }) %>
-</div>
+  </section>
 
-<div class="chart-grid mb-6 mt-6">
-  <div class="card">
-    <div class="card__header"><div><h3 class="card__title">Günlük Aktif Kullanıcı</h3><p class="card__subtitle">Son 14 gün — yönetici ve sakin</p></div></div>
-    <div class="chart-container"><canvas id="dauChart"></canvas></div>
-  </div>
-  <div class="card">
-    <div class="card__header"><div><h3 class="card__title">Kayıt vs Abone</h3><p class="card__subtitle">Haftalık</p></div></div>
-    <div class="chart-container"><canvas id="signupChart"></canvas></div>
-  </div>
-</div>
+  <% if (o) { %>
+  <section aria-labelledby="kpi-title">
+    <h2 class="sr-only" id="kpi-title">Temel göstergeler</h2>
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric__label">Aylık yinelenen gelir (tahmini)</div>
+        <div class="metric__value"><%= fmt.money(r.mrr.value) %></div>
+        <div class="metric__note">Yıllık karşılığı <%= fmt.money(r.arr) %></div>
+      </div>
+      <div class="metric">
+        <div class="metric__label">Ücretli abonelik</div>
+        <div class="metric__value"><%= fmt.num(r.paidSubscriptions) %></div>
+        <div class="metric__note"><%= fmt.num(r.trialSubscriptions) %> deneme, <%= fmt.num(r.grantedSubscriptions) %> ekip tanımlı</div>
+      </div>
+      <div class="metric">
+        <% const dn = fmt.delta(r.newPaid); %>
+        <div class="metric__label">Yeni ücretli abonelik</div>
+        <div class="metric__value"><%= fmt.num(r.newPaid.value) %></div>
+        <div class="metric__note"><span class="delta <%= dn.cls %>"><%= dn.text %></span> önceki döneme göre</div>
+      </div>
+      <div class="metric">
+        <% const dc = fmt.delta(r.churned); %>
+        <div class="metric__label">Biten veya iptal edilen</div>
+        <div class="metric__value"><%= fmt.num(r.churned.value) %></div>
+        <div class="metric__note"><span class="delta <%= dc.cls %>"><%= dc.text %></span><%= r.churnRate !== null ? `, kayıp oranı %${r.churnRate}` : '' %></div>
+      </div>
+      <div class="metric">
+        <% const dm = fmt.delta(g.newManagers); %>
+        <div class="metric__label">Yeni yönetici</div>
+        <div class="metric__value"><%= fmt.num(g.newManagers.value) %></div>
+        <div class="metric__note"><span class="delta <%= dm.cls %>"><%= dm.text %></span>, <%= fmt.num(g.newResidents) %> yeni sakin</div>
+      </div>
+      <div class="metric">
+        <div class="metric__label">Aktif yönetici (bugün / 30 gün)</div>
+        <div class="metric__value"><%= fmt.num(e.managerDau) %> / <%= fmt.num(e.managerMau) %></div>
+        <div class="metric__note">Sakinler: <%= fmt.num(e.residentDau) %> / <%= fmt.num(e.residentMau) %></div>
+      </div>
+    </div>
+    <p class="meta mt-2"><%= r.priceNote %></p>
+  </section>
 
-<div class="chart-grid mb-6">
-  <div class="card">
-    <div class="card__header"><div><h3 class="card__title">Plan Dağılımı</h3></div></div>
-    <div class="chart-container"><canvas id="planChart"></canvas></div>
-  </div>
-  <div class="card">
-    <div class="card__header"><div><h3 class="card__title">Top Şehirler</h3></div></div>
-    <% if (_segments.topCities && _segments.topCities.length) { %>
-    <div class="data-row-list">
-      <% _segments.topCities.forEach(c => { %>
-      <div class="data-row" style="cursor:default">
-        <div class="data-row__body">
-          <p class="data-row__title"><%= c.city %></p>
-          <p class="data-row__meta"><%= c.buildingCount %> bina · <%= c.activeSubs %> aktif abone</p>
+  <div class="grid-main">
+    <section class="panel" aria-labelledby="growth-title">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title" id="growth-title">Günlük kayıtlar</h2>
+          <p class="panel__sub">Yeni yönetici hesapları ve ücretli abonelik başlangıçları</p>
+        </div>
+        <a class="small" href="/analytics?days=<%= days %>">Ayrıntılı analiz</a>
+      </div>
+      <div class="panel__body">
+        <div class="chart-box">
+          <canvas data-chart="chart-growth" role="img" aria-label="Son <%= days %> günde günlük <%= g.newManagers.value %> yeni yönetici ve <%= r.newPaid.value %> ücretli abonelik başlangıcı"></canvas>
+        </div>
+        <script type="application/json" id="chart-growth"><%- safeJson({
+          type: 'line',
+          fill: true,
+          labels: g.series.map(s => s.date.slice(8, 10) + '.' + s.date.slice(5, 7)),
+          series: [
+            { label: 'Yeni yönetici', data: g.series.map(s => s.managers) },
+            { label: 'Ücretli abonelik', data: g.series.map(s => s.paidSubs) }
+          ]
+        }) %></script>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="funnel-title">
+      <div class="panel__head">
+        <div>
+          <h2 class="panel__title" id="funnel-title">Aktivasyon hunisi</h2>
+          <p class="panel__sub">Son <%= days %> günde kaydolan yöneticiler nereye kadar ilerledi</p>
         </div>
       </div>
-      <% }) %>
-    </div>
-    <% } else { %>
-    <p class="text-muted">Veri yok</p>
-    <% } %>
+      <div class="panel__body">
+        <% if (!o.funnel[0].count) { %>
+          <p class="muted small">Bu dönemde yeni yönetici kaydı yok.</p>
+        <% } else { %>
+        <ol class="funnel">
+          <% o.funnel.forEach(s => { %>
+          <li class="funnel__row">
+            <span class="funnel__label"><%= s.label %></span>
+            <span class="bar" aria-hidden="true"><span class="bar__fill" style="width:<%= Math.max(s.rate, 1) %>%"></span></span>
+            <span class="funnel__value"><%= fmt.num(s.count) %> <span class="muted">(%<%= s.rate %>)</span></span>
+          </li>
+          <% }) %>
+        </ol>
+        <% } %>
+      </div>
+    </section>
   </div>
+
+  <div class="grid-3">
+    <section class="panel" aria-labelledby="col-title">
+      <div class="panel__head"><h2 class="panel__title" id="col-title">Aidat tahsilatı</h2></div>
+      <div class="panel__body stack stack--sm">
+        <% const rateTone = c.rate === null ? '' : c.rate >= 80 ? 'ok' : c.rate >= 60 ? 'warn' : 'danger'; %>
+        <div class="flex-between">
+          <span class="metric__value"><%= c.rate === null ? '—' : '%' + c.rate %></span>
+          <% if (c.previousRate !== null && c.rate !== null) { const diff = c.rate - c.previousRate; %>
+            <span class="small delta <%= diff > 0 ? 'delta--good' : diff < 0 ? 'delta--bad' : 'delta--flat' %>"><%= diff > 0 ? '+' : diff < 0 ? '−' : '' %><%= Math.abs(diff) %> puan</span>
+          <% } %>
+        </div>
+        <span class="bar" aria-hidden="true"><span class="bar__fill <%= rateTone ? 'bar__fill--' + rateTone : '' %>" style="width:<%= c.rate || 0 %>%"></span></span>
+        <dl class="facts">
+          <dt>Beklenen</dt><dd class="num"><%= fmt.money(c.expected) %> (<%= fmt.num(c.dueCount) %> aidat)</dd>
+          <dt>Tahsil edilen</dt><dd class="num"><%= fmt.money(c.collected) %></dd>
+          <dt>Geciken (tümü)</dt><dd class="num"><%= fmt.num(c.overdueOpenCount) %> aidat, <%= fmt.money(c.overdueOpenAmount) %></dd>
+        </dl>
+        <p class="meta">Yalnız sakini olan daireler; muaf tutulan aidatlar hariç.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="dek-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="dek-title">Dekont işleme</h2>
+        <a class="small" href="/ops/dekonts">Kuyruğu aç</a>
+      </div>
+      <div class="panel__body">
+        <dl class="facts">
+          <dt>Bekleyen</dt><dd class="num"><%= fmt.num(d.pending) %><% if (d.oldestPendingHours !== null) { %> <span class="muted">(en eskisi <%= fmt.hours(d.oldestPendingHours) %>)</span><% } %></dd>
+          <dt>Otomatik eşleşme</dt><dd class="num"><%= fmt.pct(d.autoMatchRate) %> <span class="muted">(<%= fmt.num(d.periodTotal) %> dekont)</span></dd>
+          <dt>Başarısız</dt><dd class="num"><%= fmt.num(d.failedCount) %></dd>
+          <dt>İnceleme süresi</dt><dd class="num"><%= fmt.hours(d.medianReviewHours) %> <span class="muted">(ortanca)</span></dd>
+          <dt>Takılan</dt><dd class="num"><%= d.stuckProcessing ? fmt.num(d.stuckProcessing) : 'yok' %></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tic-title">
+      <div class="panel__head">
+        <h2 class="panel__title" id="tic-title">Sakin talepleri</h2>
+        <a class="small" href="/ops/tickets">Moderasyon</a>
+      </div>
+      <div class="panel__body">
+        <dl class="facts">
+          <dt>Bu dönem açılan</dt><dd class="num"><%= fmt.num(t.created) %></dd>
+          <dt>Açık veya işlemde</dt><dd class="num"><%= fmt.num(t.open) %></dd>
+          <dt>Yanıt oranı</dt><dd class="num"><%= fmt.pct(t.responseRate) %></dd>
+          <dt>İlk yanıt süresi</dt><dd class="num"><%= fmt.hours(t.medianFirstResponseHours) %> <span class="muted">(ortanca)</span></dd>
+          <dt>Şikâyet edilen</dt><dd class="num"><%= fmt.num(t.reported) %></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel" aria-labelledby="plan-title">
+      <div class="panel__head"><h2 class="panel__title" id="plan-title">Aktif abonelikler: plan</h2><a class="small" href="/subscriptions?status=ACTIVE">Listeyi aç</a></div>
+      <div class="panel__body">
+        <% const planTotal = o.plans.reduce((s, p) => s + p.count, 0); %>
+        <% if (!planTotal) { %><p class="muted small">Aktif abonelik yok.</p><% } %>
+        <ul class="funnel">
+          <% o.plans.sort((a, b) => b.count - a.count).forEach(p => { const pc = Math.round(p.count / planTotal * 100); %>
+          <li class="funnel__row"><span><%= labels.tr(labels.SUBSCRIPTION_PLAN_TR, p.plan) %></span><span class="bar" aria-hidden="true"><span class="bar__fill" style="width:<%= pc %>%"></span></span><span class="funnel__value"><%= fmt.num(p.count) %> <span class="muted">(%<%= pc %>)</span></span></li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="plat-title">
+      <div class="panel__head"><h2 class="panel__title" id="plat-title">Aktif abonelikler: kaynak</h2></div>
+      <div class="panel__body">
+        <% const platTotal = o.platforms.reduce((s, p) => s + p.count, 0); %>
+        <% if (!platTotal) { %><p class="muted small">Aktif abonelik yok.</p><% } %>
+        <ul class="funnel">
+          <% o.platforms.sort((a, b) => b.count - a.count).forEach(p => { const pc = Math.round(p.count / platTotal * 100); %>
+          <li class="funnel__row"><span><%= labels.tr(labels.PLATFORM_TR, p.platform) %></span><span class="bar" aria-hidden="true"><span class="bar__fill" style="width:<%= pc %>%"></span></span><span class="funnel__value"><%= fmt.num(p.count) %> <span class="muted">(%<%= pc %>)</span></span></li>
+          <% }) %>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <% } %>
 </div>
-
-<script>
-(function () {
-  if (typeof Chart === 'undefined') return;
-  Chart.defaults.color = '#a1a1aa';
-  Chart.defaults.borderColor = '#27272a';
-
-  const dauData = <%- safeJson(_activeUsers) %>;
-  if (dauData.length) {
-    const labels = [...new Set(dauData.map(d => d.date))];
-    new Chart(document.getElementById('dauChart'), {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [
-          { label: 'Yönetici', data: labels.map(l => (dauData.find(d => d.date === l && d.role === 'MANAGER') || {}).activeUsers || 0), borderColor: '#6366f1', tension: 0.35, fill: false },
-          { label: 'Sakin', data: labels.map(l => (dauData.find(d => d.date === l && d.role === 'RESIDENT') || {}).activeUsers || 0), borderColor: '#22c55e', tension: 0.35, fill: false }
-        ]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, grid: { color: '#27272a' } }, x: { grid: { display: false } } } }
-    });
-  }
-
-  const weekly = <%- safeJson(_segments.weeklySignups || []) %>;
-  if (weekly.length) {
-    new Chart(document.getElementById('signupChart'), {
-      type: 'bar',
-      data: {
-        labels: weekly.map(w => w.week),
-        datasets: [
-          { label: 'Kayıt', data: weekly.map(w => w.signups), backgroundColor: '#6366f1', borderRadius: 4 },
-          { label: 'Yeni abone', data: weekly.map(w => w.newSubs), backgroundColor: '#22c55e', borderRadius: 4 }
-        ]
-      },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, grid: { color: '#27272a' } }, x: { grid: { display: false } } } }
-    });
-  }
-
-  const plans = <%- safeJson(_segments.planDistribution || []) %>;
-  if (plans.length) {
-    new Chart(document.getElementById('planChart'), {
-      type: 'doughnut',
-      data: {
-        labels: plans.map(p => p.plan),
-        datasets: [{ data: plans.map(p => p.count), backgroundColor: ['#6366f1', '#8b5cf6', '#64748b'], borderWidth: 0 }]
-      },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
-    });
-  }
-})();
-</script>

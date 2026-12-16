@@ -1,73 +1,52 @@
-<%- include('flash') %>
-<%- include('page-header', { title: 'Arama', description: 'Yönetici ve sakinleri ad, e-posta veya telefon ile bulun.' }) %>
+<%- include('page-head', {
+  heading: 'Kişi arama',
+  desc: 'Yönetici ve sakinleri ad, e-posta veya telefonla bulun. Telefonda başındaki 0 veya +90 fark etmez.'
+}) %>
 
-<form method="get" class="filter-panel__body mb-6" style="display:flex;gap:var(--space-3);flex-wrap:wrap;padding:var(--space-4);background:var(--color-bg-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg)">
-  <div class="form-group" style="margin:0;flex:1;min-width:200px">
-    <label for="q">Arama</label>
-    <input class="form-control" id="q" name="q" value="<%= filters.q || '' %>" placeholder="Ad, e-posta, telefon" autofocus>
-  </div>
-  <div class="form-group" style="margin:0;min-width:130px">
-    <label for="role">Rol</label>
-    <select class="form-control" id="role" name="role">
-      <option value="">Tümü</option>
-      <option value="MANAGER" <%= filters.role === 'MANAGER' ? 'selected' : '' %>>Yönetici</option>
-      <option value="RESIDENT" <%= filters.role === 'RESIDENT' ? 'selected' : '' %>>Sakin</option>
-    </select>
-  </div>
-  <% if (!filters.role || filters.role === 'MANAGER') { %>
-  <div class="form-group" style="margin:0;min-width:140px">
-    <label for="hasSubscription">Abonelik</label>
-    <select class="form-control" id="hasSubscription" name="hasSubscription">
-      <option value="">Tümü</option>
-      <option value="true" <%= filters.hasSubscription === 'true' ? 'selected' : '' %>>Var</option>
-      <option value="false" <%= filters.hasSubscription === 'false' ? 'selected' : '' %>>Yok</option>
-    </select>
-  </div>
-  <% } %>
-  <div class="form-group" style="margin:0;display:flex;align-items:flex-end">
+<section class="panel">
+  <form class="filters" method="get" action="/search" role="search" data-autosubmit>
+    <div class="field field--wide"><label for="s-q">Ara</label><input class="input" id="s-q" name="q" type="search" value="<%= q %>" placeholder="Ad, e-posta veya telefon" autofocus></div>
+    <div class="field"><label for="s-role">Kimde</label>
+      <select class="select" id="s-role" name="role">
+        <option value="">Herkes</option>
+        <option value="MANAGER" <%= role === 'MANAGER' ? 'selected' : '' %>>Yöneticiler</option>
+        <option value="RESIDENT" <%= role === 'RESIDENT' ? 'selected' : '' %>>Sakinler</option>
+      </select>
+    </div>
     <button type="submit" class="btn btn--primary">Ara</button>
-  </div>
-</form>
+  </form>
+</section>
 
-<% if (filters.q || filters.role) { %>
-  <% if (managers.length) { %>
-  <h3 class="section-title">Yöneticiler</h3>
-  <div class="data-row-list mb-6">
-    <% managers.forEach(u => { %>
-    <a href="/users/<%= u.id %>" class="data-row">
-      <div class="data-row__avatar"><%= (u.name || '?').charAt(0) %></div>
-      <div class="data-row__body">
-        <p class="data-row__title"><%= u.name %></p>
-        <p class="data-row__meta"><%= u.email || '—' %> · <%= u.phone || '—' %> · <%= u.buildingCount || 0 %> bina</p>
-      </div>
-      <div class="data-row__end">
-        <% if (u.subscription) { %><span class="badge badge--<%= u.subscription.status === 'ACTIVE' ? 'success' : 'warning' %>"><%= labels.SUBSCRIPTION_STATUS_TR[u.subscription.status] || u.subscription.status %></span><% } %>
-        <span class="data-row__chevron">›</span>
-      </div>
-    </a>
-    <% }) %>
+<% const block = (kind, data) => ({ kind, data }); %>
+<% [block('MANAGER', managers), block('RESIDENT', residents)].filter(b => b.data).forEach(b => { const isM = b.kind === 'MANAGER'; %>
+<section class="panel mt-4" aria-labelledby="s-<%= b.kind %>">
+  <div class="panel__head">
+    <h2 class="panel__title" id="s-<%= b.kind %>"><%= isM ? 'Yöneticiler' : 'Sakinler' %> <span class="meta"><%= fmt.num(b.data.total) %></span></h2>
+    <% if (!role && b.data.totalPages > 1) { %><a class="small" href="<%= fmt.qs('/search', { q, role: b.kind }) %>">Tümünü göster</a><% } %>
   </div>
-  <% } %>
-
-  <% if (residents.length) { %>
-  <h3 class="section-title">Sakinler</h3>
-  <div class="data-row-list mb-6">
-    <% residents.forEach(r => { %>
-    <a href="/users/<%= r.id || r.userId || '' %>" class="data-row">
-      <div class="data-row__avatar"><%= (r.name || '?').charAt(0) %></div>
-      <div class="data-row__body">
-        <p class="data-row__title"><%= r.name %></p>
-        <p class="data-row__meta"><%= r.email || '—' %> · <%= r.phone || '—' %> · <%= r.apartment?.building?.name || '—' %> / Daire <%= r.apartment?.number || '—' %></p>
-      </div>
-      <div class="data-row__end"><span class="data-row__chevron">›</span></div>
-    </a>
-    <% }) %>
+  <% if (!b.data.items.length) { %>
+    <div class="empty"><p class="empty__title"><%= q ? `“${q}” ile eşleşen ${isM ? 'yönetici' : 'sakin'} yok` : `Kayıtlı ${isM ? 'yönetici' : 'sakin'} yok` %></p></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table table--cards">
+      <thead><tr><th scope="col">Ad</th><th scope="col">Telefon</th><th scope="col"><%= isM ? 'Abonelik' : 'Daire' %></th><th scope="col">Kayıt</th></tr></thead>
+      <tbody>
+      <% b.data.items.forEach(u => { %>
+        <tr>
+          <td class="is-primary" data-label=""><a class="cell-main" href="/users/<%= u.id %>"><%= u.name %></a><div class="cell-sub break"><%= u.email || 'E-posta yok' %></div></td>
+          <td data-label="Telefon" class="num"><%= u.phone || '—' %></td>
+          <% if (isM) { %>
+            <td data-label="Abonelik"><%- include('sub-badge', { sub: u.subscription }) %></td>
+          <% } else { %>
+            <td data-label="Daire"><% if (u.apartment) { %><%= u.apartment.building?.name %>, daire <%= u.apartment.number %><div class="cell-sub">Yönetici: <%= u.apartment.building?.manager?.name || '—' %></div><% } else { %>—<% } %></td>
+          <% } %>
+          <td data-label="Kayıt" class="num"><%= fmt.date(u.createdAt) %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
   </div>
   <% } %>
-
-  <% if (!managers.length && !residents.length) { %>
-  <div class="card"><div class="empty-state"><p class="empty-state__title">Sonuç bulunamadı</p></div></div>
-  <% } %>
-<% } else { %>
-  <div class="card"><div class="empty-state"><p class="empty-state__title">Aramaya başlayın</p><p>Üstteki kutuya ad, e-posta veya telefon yazın.</p></div></div>
-<% } %>
+  <% if (role) { %><%- include('pager', { pagination: b.data, basePath: '/search', query: { q, role } }) %><% } %>
+</section>
+<% }) %>

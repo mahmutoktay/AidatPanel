@@ -1,0 +1,54 @@
+<%
+  const statusTr = { ok: 'Çalışıyor', warning: 'Dikkat', error: 'Hata', off: 'Kapalı', pending: 'Bekliyor' };
+  const uptime = (s) => s >= 86400 ? `${Math.floor(s / 86400)} gün ${Math.floor((s % 86400) / 3600)} saat` : s >= 3600 ? `${Math.floor(s / 3600)} saat ${Math.floor((s % 3600) / 60)} dk` : `${Math.floor(s / 60)} dk`;
+%>
+<%- include('page-head', {
+  heading: 'Sistem durumu',
+  desc: 'API sunucusu, veritabanı, yedekler ve zamanlanmış işler. Sayfayı yenilediğinizde değerler güncellenir.'
+}) %>
+
+<% if (h) { const bad = h.checks.filter(c => c.status === 'error' || c.status === 'warning').length; %>
+<div class="stack">
+  <div class="notice <%= bad ? 'notice--warn' : 'notice--ok' %> mb-0" role="status"><div class="notice__body"><%= bad ? `${bad} kontrol dikkat istiyor.` : 'Tüm kontroller sorunsuz.' %></div></div>
+
+  <div class="metrics">
+    <div class="metric"><div class="metric__label">API çalışma süresi</div><div class="metric__value"><%= uptime(h.process.uptimeSeconds) %></div><div class="metric__note">Node <%= h.process.node %>, <%= h.process.env === 'production' ? 'canlı ortam' : h.process.env %></div></div>
+    <div class="metric"><div class="metric__label">Bellek</div><div class="metric__value"><%= fmt.num(h.process.rssMb) %> MB</div><div class="metric__note">Yığın <%= fmt.num(h.process.heapUsedMb) %> MB</div></div>
+    <div class="metric"><div class="metric__label">Veritabanı</div><div class="metric__value"><%= h.database.ok ? fmt.bytes(h.database.sizeBytes) : 'Erişilemiyor' %></div><div class="metric__note">Yanıt <%= h.database.latencyMs ?? '—' %> ms</div></div>
+    <div class="metric"><div class="metric__label">Açık ekip oturumu</div><div class="metric__value"><%= fmt.num(h.admin.activeSessions) %></div><div class="metric__note"><%= h.admin.lockedAccounts ? h.admin.lockedAccounts + ' kilitli hesap' : 'Kilitli hesap yok' %></div></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="panel" aria-labelledby="ck-t">
+      <div class="panel__head"><h2 class="panel__title" id="ck-t">Kontroller</h2></div>
+      <ul class="check-list">
+        <% h.checks.forEach(c => { %>
+        <li><span class="status-dot status-dot--<%= c.status %>" aria-hidden="true"></span><span class="check-list__label"><%= c.label %><br><span class="meta break"><%= c.detail %></span></span><span class="small"><%= statusTr[c.status] || c.status %></span></li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <div class="stack">
+      <section class="panel" aria-labelledby="bk-t">
+        <div class="panel__head"><h2 class="panel__title" id="bk-t">Yedekler</h2><% if (can('backups.manage')) { %><a class="small" href="/backups">Yedekleri aç</a><% } %></div>
+        <div class="panel__body">
+          <dl class="facts">
+            <dt>Son başarılı</dt><dd><%= h.backups.last ? fmt.dateTime(h.backups.last.completedAt) : 'yok' %></dd>
+            <dt>Son 7 günde başarısız</dt><dd class="num"><%= fmt.num(h.backups.failedLast7Days) %></dd>
+            <% if (h.backups.lastFailed) { %><dt>Son hata</dt><dd class="break"><%= fmt.dateTime(h.backups.lastFailed.createdAt) %>: <%= h.backups.lastFailed.errorMessage || 'ayrıntı yok' %></dd><% } %>
+          </dl>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="cf-t">
+        <div class="panel__head"><div><h2 class="panel__title" id="cf-t">Yapılandırma</h2><p class="panel__sub">Yalnız tanımlı olup olmadığı gösterilir, değerler gösterilmez</p></div></div>
+        <ul class="check-list">
+          <% h.config.forEach(c => { %>
+          <li><span class="status-dot status-dot--<%= c.configured ? 'ok' : 'warning' %>" aria-hidden="true"></span><span class="check-list__label"><%= c.label %></span><span class="small"><%= c.configured ? 'Tanımlı' : 'Eksik' %></span></li>
+          <% }) %>
+        </ul>
+      </section>
+    </div>
+  </div>
+  <p class="meta">Zamanlanmış işlerin bilgisi API süreci yeniden başlatılınca sıfırlanır.</p>
+</div>
+<% } %>

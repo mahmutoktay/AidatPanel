@@ -20,7 +20,7 @@ PostgreSQL (AdminUser, AdminAuditLog, PromoGrant, UserActivityDaily, DbBackup, �
 
 ## 3. Tasarım Sistemi ve Responsive Gereksinimler
 
-- **Mobile-first CSS:** `adminpanel/public/css/` (`tokens.css`, `layout.css`, `components.css`)
+- **Mobile-first CSS:** `adminpanel/public/css/` (`tokens.css` iki tema, `app.css` yerleşim ve bileşenler)
 - **Breakpoint'ler:** xs &lt;480 · sm 480–767 · md 768–1023 · lg 1024–1279 · xl ≥1280
 - **Sidebar:** mobil drawer · md ikon-only · lg+ tam panel
 - **Tablolar:** lg+ tablo · &lt;lg kart görünümü

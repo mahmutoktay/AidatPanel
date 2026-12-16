@@ -1,0 +1,92 @@
+<%
+  const ua = (s) => {
+    const v = String(s || '');
+    const browser = /Edg\//.test(v) ? 'Edge' : /Firefox\//.test(v) ? 'Firefox' : /Chrome\//.test(v) ? 'Chrome' : /Safari\//.test(v) ? 'Safari' : 'Tarayıcı';
+    const os = /Windows/.test(v) ? 'Windows' : /Android/.test(v) ? 'Android' : /iPhone|iPad/.test(v) ? 'iOS' : /Mac OS X/.test(v) ? 'macOS' : /Linux/.test(v) ? 'Linux' : '';
+    return os ? `${browser}, ${os}` : browser;
+  };
+%>
+<%- include('page-head', {
+  heading: 'Hesap güvenliği',
+  desc: 'Şifreniz, iki adımlı doğrulama ve hesabınızın açık olduğu cihazlar.'
+}) %>
+
+<div class="grid-2">
+  <div class="stack">
+    <section class="panel" aria-labelledby="me-t">
+      <div class="panel__head"><h2 class="panel__title" id="me-t">Hesabım</h2><span class="badge badge--brand badge--plain"><%= admin.roleLabel %></span></div>
+      <div class="panel__body">
+        <dl class="facts">
+          <dt>Ad</dt><dd><%= admin.name %></dd>
+          <dt>E-posta</dt><dd class="break"><%= admin.email %></dd>
+          <dt>Şifre değişikliği</dt><dd><%= admin.passwordChangedAt ? fmt.date(admin.passwordChangedAt) : 'hiç değiştirilmedi' %></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="tf-t">
+      <div class="panel__head"><h2 class="panel__title" id="tf-t">İki adımlı doğrulama</h2><%- admin.totpEnabled ? '<span class="badge badge--ok">Açık</span>' : '<span class="badge badge--warn">Kapalı</span>' %></div>
+      <div class="panel__body stack stack--sm">
+        <% if (!admin.totpEnabled) { %>
+          <p class="small">Girişte şifrenize ek olarak telefonunuzdaki doğrulama uygulamasının (Google Authenticator, Microsoft Authenticator vb.) ürettiği kod istenir. Şifreniz ele geçse bile hesabınız korunur.</p>
+          <a class="btn btn--primary" href="/security/totp">Kurulumu başlat</a>
+        <% } else { %>
+          <p class="small">Kalan kurtarma kodu: <strong><%= admin.recoveryCodesLeft ?? '—' %></strong>. Telefonunuza ulaşamazsanız bu kodlarla giriş yapabilirsiniz.</p>
+          <details>
+            <summary class="btn btn--secondary btn--block">Yeni kurtarma kodları oluştur</summary>
+            <form method="post" action="/security/totp/recovery-codes" class="form-grid mt-4" data-confirm="Eski kurtarma kodlarınız geçersiz olacak." data-confirm-action="Yeni kodlar oluştur">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="field"><label for="rc-code">Uygulamadaki 6 haneli kod</label><input class="input input--code" id="rc-code" name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required></div>
+              <button type="submit" class="btn btn--primary">Kodları oluştur</button>
+            </form>
+          </details>
+          <% if (admin.role !== 'SUPER_ADMIN') { %>
+          <details>
+            <summary class="btn btn--ghost btn--block">İki adımlı doğrulamayı kapat</summary>
+            <form method="post" action="/security/totp/disable" class="form-grid mt-4" data-confirm="Hesabınız yalnız şifreyle korunacak." data-confirm-action="Kapat" data-confirm-danger>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="field"><label for="td-pw">Şifreniz</label><input class="input" id="td-pw" name="password" type="password" autocomplete="current-password" required></div>
+              <div class="field"><label for="td-code">Uygulamadaki 6 haneli kod</label><input class="input input--code" id="td-code" name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required></div>
+              <button type="submit" class="btn btn--danger-outline">Kapat</button>
+            </form>
+          </details>
+          <% } else { %>
+          <p class="meta">Süper Admin rolünde iki adımlı doğrulama zorunludur, kapatılamaz.</p>
+          <% } %>
+        <% } %>
+      </div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="pw-t">
+      <div class="panel__head"><h2 class="panel__title" id="pw-t">Şifre değiştir</h2></div>
+      <form method="post" action="/security/password" class="panel__body form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label for="pw-cur">Mevcut şifre</label><input class="input" id="pw-cur" name="currentPassword" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="pw-new">Yeni şifre</label><input class="input" id="pw-new" name="newPassword" type="password" autocomplete="new-password" minlength="12" required aria-describedby="pw-h"><span class="field__hint" id="pw-h">En az 12 karakter; en az bir harf ve bir rakam.</span></div>
+        <div class="field"><label for="pw-new2">Yeni şifre (tekrar)</label><input class="input" id="pw-new2" name="newPasswordConfirm" type="password" autocomplete="new-password" minlength="12" required></div>
+        <button type="submit" class="btn btn--primary">Şifreyi değiştir</button>
+        <p class="meta">Şifre değişince diğer cihazlardaki oturumlarınız kapanır.</p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="ss-t">
+      <div class="panel__head">
+        <h2 class="panel__title" id="ss-t">Açık oturumlar</h2>
+        <% if (sessions.length > 1) { %>
+        <form method="post" action="/security/sessions/revoke-others" data-confirm="Bu cihaz dışındaki tüm oturumlarınız kapanacak." data-confirm-action="Diğerlerini kapat"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn--ghost">Diğerlerini kapat</button></form>
+        <% } %>
+      </div>
+      <ul class="check-list">
+        <% sessions.forEach(s => { %>
+        <li>
+          <span class="check-list__label"><%= ua(s.userAgent) %><% if (s.current) { %> <span class="badge badge--ok">Bu cihaz</span><% } %><br><span class="meta">Son kullanım <%= fmt.ago(s.lastUsedAt) %>, açılış <%= fmt.dateTime(s.createdAt) %></span></span>
+          <% if (!s.current) { %><form method="post" action="/security/sessions/<%= s.id %>/revoke"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn--ghost">Kapat</button></form><% } %>
+        </li>
+        <% }) %>
+      </ul>
+      <div class="panel__foot meta">Oturum IP adresi şimdilik yönetim panelinin sunucu adresi olarak kaydediliyor.</div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,3 @@
+<select class="select" id="<%= id %>" name="plan">
+  <% Object.entries(labels.SUBSCRIPTION_PLAN_TR).forEach(([k, v]) => { %><option value="<%= k %>"<%= typeof selected !== 'undefined' && selected === k ? ' selected' : '' %>><%= v %></option><% }) %>
+</select>

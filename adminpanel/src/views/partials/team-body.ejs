@@ -1,0 +1,100 @@
+<%- include('page-head', {
+  heading: 'Ekip',
+  desc: 'Yönetim paneline erişen ekip üyeleri, rolleri ve bekleyen davetler. Rol veya durum değişince üyenin açık oturumları kapanır.'
+}) %>
+
+<div class="grid-main">
+  <div class="stack">
+    <section class="panel" aria-labelledby="tm-t">
+      <div class="panel__head"><h2 class="panel__title" id="tm-t">Üyeler</h2><span class="meta"><%= members.filter(m => m.isActive).length %> aktif</span></div>
+      <% if (!members.length) { %>
+        <div class="empty"><p class="empty__title">Ekip listesi yüklenemedi</p></div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <thead><tr><th scope="col">Üye</th><th scope="col">Rol</th><th scope="col">Güvenlik</th><th scope="col">Son giriş</th><th scope="col"><span class="sr-only">İşlemler</span></th></tr></thead>
+          <tbody>
+          <% members.forEach(m => { const self = m.id === admin.id; %>
+            <tr>
+              <td class="is-primary" data-label="">
+                <span class="cell-main"><%= m.name %><%= self ? ' (siz)' : '' %></span>
+                <div class="cell-sub break"><%= m.email %></div>
+                <% if (!m.isActive) { %><span class="badge">Devre dışı</span><% } %>
+                <% if (m.locked) { %><span class="badge badge--danger">Kilitli</span><% } %>
+              </td>
+              <td data-label="Rol">
+                <% if (self || !m.isActive) { %>
+                  <span class="badge badge--brand badge--plain"><%= m.roleLabel %></span>
+                <% } else { %>
+                <form method="post" action="/team/<%= m.id %>" data-autosubmit data-confirm="<%= m.name %> adlı üyenin rolü değişecek ve açık oturumları kapanacak." data-confirm-action="Rolü değiştir">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <label class="sr-only" for="role-<%= m.id %>"><%= m.name %> rolü</label>
+                  <select class="select" id="role-<%= m.id %>" name="role">
+                    <% Object.entries(labels.ADMIN_ROLE_TR).forEach(([k, v]) => { %><option value="<%= k %>"<%= m.role === k ? ' selected' : '' %>><%= v %></option><% }) %>
+                  </select>
+                </form>
+                <% } %>
+              </td>
+              <td data-label="Güvenlik">
+                <%- m.totpEnabled ? '<span class="badge badge--ok">2 adımlı açık</span>' : (m.role === 'SUPER_ADMIN' ? '<span class="badge badge--warn">2 adımlı kurulmadı</span>' : '<span class="badge">2 adımlı kapalı</span>') %>
+                <div class="cell-sub"><%= m.activeSessions %> açık oturum</div>
+              </td>
+              <td data-label="Son giriş" class="num"><%= m.lastLoginAt ? fmt.ago(m.lastLoginAt) : 'hiç' %></td>
+              <td data-label="">
+                <% if (!self) { %>
+                <details class="row-menu">
+                  <summary class="btn btn--ghost" aria-label="<%= m.name %> için işlemler">İşlemler</summary>
+                  <div class="row-menu__list">
+                    <form method="post" action="/team/<%= m.id %>/password-link" data-confirm="<%= m.name %> için yeni şifre belirleme bağlantısı oluşturulacak. Mevcut şifresi bağlantı kullanılana kadar geçerli kalır." data-confirm-action="Bağlantı oluştur"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="menu-item" type="submit">Şifre belirleme bağlantısı</button></form>
+                    <% if (m.totpEnabled) { %><form method="post" action="/team/<%= m.id %>/reset-totp" data-confirm="<%= m.name %> adlı üyenin iki adımlı doğrulaması sıfırlanacak. Telefonunu kaybettiyse kullanın." data-confirm-action="Sıfırla" data-confirm-danger><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="menu-item" type="submit">İki adımlı doğrulamayı sıfırla</button></form><% } %>
+                    <% if (m.locked) { %><form method="post" action="/team/<%= m.id %>/unlock"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="menu-item" type="submit">Kilidi kaldır</button></form><% } %>
+                    <% if (m.activeSessions) { %><form method="post" action="/team/<%= m.id %>/revoke-sessions" data-confirm="<%= m.name %> tüm cihazlardan çıkarılacak." data-confirm-action="Oturumları kapat"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="menu-item" type="submit">Tüm oturumlarını kapat</button></form><% } %>
+                    <form method="post" action="/team/<%= m.id %>" <% if (m.isActive) { %>data-confirm="<%= m.name %> panele giriş yapamayacak ve oturumları kapanacak." data-confirm-action="Devre dışı bırak" data-confirm-danger<% } %>><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="isActive" value="<%= m.isActive ? 'false' : 'true' %>"><button class="menu-item" type="submit"><%= m.isActive ? 'Devre dışı bırak' : 'Yeniden etkinleştir' %></button></form>
+                  </div>
+                </details>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </section>
+
+    <section class="panel" aria-labelledby="inv-t">
+      <div class="panel__head"><h2 class="panel__title" id="inv-t">Bekleyen davetler ve bağlantılar</h2></div>
+      <% if (!invites.length) { %>
+        <div class="empty"><p class="empty__title">Bekleyen davet yok</p></div>
+      <% } else { %>
+      <ul class="check-list">
+        <% invites.forEach(i => { %>
+        <li>
+          <span class="check-list__label"><%= i.email %> <span class="muted"><%= i.targetAdminId ? 'şifre bağlantısı' : labels.tr(labels.ADMIN_ROLE_TR, i.role) %></span><br><span class="meta">Gönderen <%= i.invitedBy?.name || '—' %>, son geçerlilik <%= fmt.dateTime(i.expiresAt) %></span></span>
+          <form method="post" action="/team/invites/<%= i.id %>/revoke" data-confirm="<%= i.email %> için bağlantı iptal edilecek." data-confirm-action="İptal et"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn btn--ghost">İptal et</button></form>
+        </li>
+        <% }) %>
+      </ul>
+      <% } %>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="ni-t">
+      <div class="panel__head"><h2 class="panel__title" id="ni-t">Ekibe davet et</h2></div>
+      <form method="post" action="/team/invites" class="panel__body form-grid">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label for="i-email">E-posta adresi</label><input class="input" id="i-email" name="email" type="email" required autocomplete="off"></div>
+        <div class="field"><label for="i-name">Ad soyad <span class="muted">(isteğe bağlı)</span></label><input class="input" id="i-name" name="name" maxlength="80"></div>
+        <fieldset class="field role-pick">
+          <legend class="field__label">Rol</legend>
+          <% Object.entries(labels.ADMIN_ROLE_TR).forEach(([k, v]) => { %>
+          <label class="check"><input type="radio" name="role" value="<%= k %>"<%= k === 'SUPPORT' ? ' checked' : '' %>><span><strong><%= v %></strong><br><span class="meta"><%= labels.ADMIN_ROLE_DESC[k] %></span></span></label>
+          <% }) %>
+        </fieldset>
+        <button type="submit" class="btn btn--primary">Davet gönder</button>
+        <p class="meta">Davet bağlantısı e-postayla gider ve 72 saat geçerlidir. E-posta gönderilemezse bağlantıyı burada kopyalayabilirsiniz.</p>
+      </form>
+    </section>
+  </div>
+</div>

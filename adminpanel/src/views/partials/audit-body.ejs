@@ -1,40 +1,54 @@
-<%- include('flash') %>
-<%- include('page-header', { title: 'Denetim Kayıtları', description: 'Tüm hassas admin işlemlerinin iz kaydı.' }) %>
+<%
+  const targetLink = (l) => {
+    if (!l.targetId) return null;
+    if (l.targetType === 'User') return '/users/' + l.targetId;
+    if (l.targetType === 'Building') return '/explorer?building=' + l.targetId;
+    if (l.targetType === 'Apartment') return '/explorer?apartment=' + l.targetId;
+    if (l.targetType === 'AdminUser' || l.targetType === 'AdminInvite') return '/team';
+    if (l.targetType === 'DbBackup') return '/backups';
+    return null;
+  };
+  const targetTr = { User: 'Müşteri', Building: 'Bina', Apartment: 'Daire', AdminUser: 'Ekip üyesi', AdminInvite: 'Davet', DbBackup: 'Yedek', Subscription: 'Abonelik', Notification: 'Bildirim' };
+%>
+<%- include('page-head', {
+  heading: 'Denetim kayıtları',
+  desc: 'Ekibin panelde yaptığı her işlem: kim, ne zaman, neyi. Kayıtlar değiştirilemez.',
+  actions: can('data.export') ? `<a class="btn btn--secondary" href="/export/audit">${include('icon', { name: 'download' })}CSV indir</a>` : ''
+}) %>
 
-<div class="filter-panel" x-data="{ open: false }" :class="{ 'is-open': open }">
-  <button type="button" class="filter-panel__toggle mobile-only" @click="open = !open"><span>Filtreler</span><span>▼</span></button>
-  <form class="filter-panel__body" method="get" action="/audit">
-    <div class="form-group" style="margin:0;min-width:200px">
-      <label for="action">İşlem türü</label>
-      <select class="form-control" id="action" name="action">
-        <option value="">Tümü</option>
-        <% const actions = ['ADMIN_LOGIN','ADMIN_LOGOUT','USER_VIEW','PASSWORD_RESET','ACCOUNT_DELETE','SUBSCRIPTION_GRANT','PROMO_CREATE','NOTIFICATION_BROADCAST','BACKUP_CREATE','BACKUP_DOWNLOAD_TOKEN']; %>
-        <% actions.forEach(a => { %>
-        <option value="<%= a %>" <%= filters.action === a ? 'selected' : '' %>><%= a %></option>
-        <% }) %>
-      </select>
-    </div>
-    <button type="submit" class="btn btn--primary">Filtrele</button>
+<section class="panel">
+  <form class="filters" method="get" action="/audit" data-autosubmit>
+    <div class="field field--wide"><label for="a-act">İşlem</label>
+      <select class="select" id="a-act" name="action"><option value="">Tüm işlemler</option>
+        <% Object.entries(labels.AUDIT_ACTION_TR).sort((a, b) => a[1].localeCompare(b[1], 'tr')).forEach(([k, v]) => { %><option value="<%= k %>"<%= filters.action === k ? ' selected' : '' %>><%= v %></option><% }) %>
+      </select></div>
+    <% if (members.length) { %>
+    <div class="field"><label for="a-adm">Ekip üyesi</label>
+      <select class="select" id="a-adm" name="adminId"><option value="">Herkes</option>
+        <% members.forEach(m => { %><option value="<%= m.id %>"<%= filters.adminId === m.id ? ' selected' : '' %>><%= m.name %></option><% }) %>
+      </select></div>
+    <% } %>
+    <% if (filters.action || filters.adminId) { %><a class="btn btn--ghost" href="/audit">Temizle</a><% } %>
   </form>
-</div>
-
-<% if (!logs.length) { %>
-<div class="card"><div class="empty-state"><p class="empty-state__title">Kayıt bulunamadı</p></div></div>
-<% } else { %>
-<div class="data-row-list">
-  <% logs.forEach(log => { %>
-  <div class="data-row" style="cursor:default">
-    <div class="data-row__avatar"><%= (log.admin?.name || 'A').charAt(0) %></div>
-    <div class="data-row__body">
-      <p class="data-row__title"><%= log.action %></p>
-      <p class="data-row__meta"><%= log.admin?.name %> · <%= new Date(log.createdAt).toLocaleString('tr-TR') %><% if (log.targetType) { %> · <%= log.targetType %><% } %></p>
-    </div>
-    <div class="data-row__end">
-      <span class="text-muted" style="font-size:var(--font-size-xs)"><%= log.ipAddress || '' %></span>
-    </div>
+  <% if (!logs.length) { %>
+    <div class="empty"><p class="empty__title">Bu filtrede kayıt yok</p></div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table table--cards">
+      <thead><tr><th scope="col">Zaman</th><th scope="col">Ekip üyesi</th><th scope="col">İşlem</th><th scope="col">Hedef</th><th scope="col">IP</th></tr></thead>
+      <tbody>
+      <% logs.forEach(l => { const href = targetLink(l); %>
+        <tr>
+          <td class="is-primary num" data-label=""><span class="cell-main"><%= fmt.dateTime(l.createdAt) %></span></td>
+          <td data-label="Ekip üyesi"><%= l.admin?.name || 'Sistem' %></td>
+          <td data-label="İşlem"><%= labels.tr(labels.AUDIT_ACTION_TR, l.action) %><% if (l.metadata && l.metadata.reason) { %><div class="cell-sub break">Gerekçe: <%= l.metadata.reason %></div><% } %></td>
+          <td data-label="Hedef"><% if (l.targetType) { %><% if (href) { %><a href="<%= href %>"><%= targetTr[l.targetType] || l.targetType %></a><% } else { %><%= targetTr[l.targetType] || l.targetType %><% } %><% } else { %>—<% } %></td>
+          <td data-label="IP" class="num meta"><%= l.ipAddress || '—' %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
   </div>
-  <% }) %>
-</div>
-<% } %>
-
-<%- include('./pagination', { pagination, basePath: '/audit', query: filters }) %>
+  <% } %>
+  <%- include('pager', { pagination, basePath: '/audit', query: filters }) %>
+</section>

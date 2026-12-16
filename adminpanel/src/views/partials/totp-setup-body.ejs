@@ -1,0 +1,37 @@
+<%- include('page-head', {
+  heading: 'İki adımlı doğrulamayı kurun',
+  desc: forced ? 'Rolünüz için iki adımlı doğrulama zorunlu. Kurulumu tamamlayana kadar diğer sayfalar açılmaz; yaklaşık iki dakika sürer.' : 'Kurulum yaklaşık iki dakika sürer.'
+}) %>
+
+<section class="panel totp-setup">
+  <div class="panel__body">
+    <ol class="steps">
+      <li>
+        <h2 class="panel__title">Doğrulama uygulamasını açın</h2>
+        <p class="small">Telefonunuzda Google Authenticator, Microsoft Authenticator veya benzeri bir uygulama kullanın. Yoksa uygulama mağazasından indirin.</p>
+      </li>
+      <li>
+        <h2 class="panel__title">Karekodu okutun</h2>
+        <div class="totp-setup__qr">
+          <div class="qr" data-qr="<%= setup.otpauthUri %>"></div>
+          <div class="stack stack--sm">
+            <p class="small">Karekodu okutamıyorsanız uygulamada "anahtarı elle gir" seçeneğine şu kodu yazın:</p>
+            <div class="code-box" x-data="copyText()">
+              <code><%= setup.secret.replace(/(.{4})/g, '$1 ').trim() %></code>
+              <button type="button" class="btn btn--secondary" @click="copy(<%= safeJson(setup.secret) %>)" x-text="copied ? 'Kopyalandı' : 'Kopyala'">Kopyala</button>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li>
+        <h2 class="panel__title">Uygulamadaki kodu girin</h2>
+        <form method="post" action="/security/totp/enable" class="form-grid totp-setup__form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label for="ts-code">6 haneli kod</label><input class="input input--code" id="ts-code" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" required autofocus></div>
+          <button type="submit" class="btn btn--primary">Doğrula ve aç</button>
+        </form>
+      </li>
+    </ol>
+  </div>
+</section>
+<script defer src="/js/vendor/qrcode-generator-1.4.4.js"></script>
