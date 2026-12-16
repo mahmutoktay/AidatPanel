@@ -90,7 +90,7 @@
       "inviteCodeExpired": "This invite code has expired. Ask your manager for a new one.",
       "resetTokenInvalid": "Code is invalid or expired. Request a new code and try again.",
       "recordConflict": "This record already exists.",
-      "relatedRecordMissing": "A related record required for this action was not found.",
+      "relatedRecordMissing": "A related record was not found. Refresh the list and try again.",
       "buildingAccessDenied": "Building not found or you do not have access.",
       "invalidIban": "Invalid IBAN. Enter a 26-digit TR IBAN.",
       "apartmentNoResident": "There is no resident to remove from this apartment.",
@@ -121,7 +121,8 @@
       "buildingQuotaReached": "You have reached your building limit. Upgrade your subscription to add more buildings.",
       "subscriptionRequired": "A subscription is needed to add a new building. Choose a plan on the Subscription screen.",
       "ticketAttachmentClosed": "Photos can only be added to open requests.",
-      "deleteBlockedByRelated": "This record cannot be deleted because other records depend on it. Remove those first."
+      "deleteBlockedByRelated": "This record cannot be deleted because other records depend on it. Remove those first.",
+      "accountClosed": "Your account was not found or has been closed. Sign in or create a new account."
     },
     "rateLimitHint": "The server is currently busy. We'll retry shortly.",
     "tryAgain": "Try Again",

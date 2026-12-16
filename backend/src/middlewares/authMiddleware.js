@@ -14,7 +14,7 @@ export const authMiddleware = async (req, res, next) => {
   }
 
   if (!token) {
-    return res.status(401).json({ success: false, message: "Token gerekli." });
+    return res.status(401).json({ success: false, message: "Oturumunuz sona erdi. Tekrar giriş yapın." });
   }
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -26,7 +26,7 @@ export const authMiddleware = async (req, res, next) => {
         select: { id: true, role: true },
       });
       if (!user) {
-        return res.status(401).json({ success: false, message: "Hesap bulunamadı veya kapatılmış." });
+        return res.status(401).json({ success: false, message: "Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun." });
       }
 
       // Session revoked kontrolü
@@ -37,7 +37,7 @@ export const authMiddleware = async (req, res, next) => {
           select: { id: true },
         });
         if (!session) {
-          return res.status(401).json({ success: false, message: "Oturum sonlandırılmış." });
+          return res.status(401).json({ success: false, message: "Oturumunuz sona erdi. Tekrar giriş yapın." });
         }
       }
     } catch (dbErr) {

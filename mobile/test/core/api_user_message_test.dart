@@ -18,8 +18,8 @@ String map(
 void main() {
   late Translations t;
 
-  setUp(() {
-    LocaleSettings.setLocale(AppLocale.tr);
+  setUp(() async {
+    await LocaleSettings.setLocale(AppLocale.tr);
     t = LocaleSettings.instance.currentTranslations;
   });
 
@@ -145,5 +145,83 @@ void main() {
     ) as ApiException;
     expect(wrapped.userFacing, isTrue);
     expect(userFacingError(wrapped), t.common.api.buildingQuotaReached);
+  });
+
+  group('genel hata sözleşmesi [ERR-06, ERR-07, ERR-08, ERR-24, ERR-26]', () {
+    test('P2002 409 → kayıt zaten mevcut', () {
+      expect(map('Bu kayıt zaten mevcut.', code: 409), t.common.api.recordConflict);
+    });
+
+    test('P2003 → bağlı kayıt bulunamadı', () {
+      expect(
+        map('Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.', code: 400),
+        t.common.api.relatedRecordMissing,
+      );
+    });
+
+    test('Türkçe alan hataları gösterilir, tekrarlar birleşir', () {
+      expect(
+        map('Girdiğiniz bilgilerde hata var.', code: 400, data: {
+          'errors': [
+            {'field': 'name', 'message': 'Bu alan boş bırakılamaz.'},
+            {'field': 'title', 'message': 'Bu alan boş bırakılamaz.'},
+            {'field': 'body', 'message': 'En fazla 3 karakter girebilirsiniz.'},
+          ],
+        }),
+        'Bu alan boş bırakılamaz.\nEn fazla 3 karakter girebilirsiniz.',
+      );
+    });
+
+    test('İngilizce/teknik alan hatası sızmaz', () {
+      expect(
+        map('Validasyon hatası', code: 400, data: {
+          'errors': [
+            {'field': 'name', 'message': 'Required'},
+          ],
+        }),
+        t.common.api.validationError,
+      );
+      expect(
+        map('Girdiğiniz bilgilerde hata var.', code: 400, data: {
+          'errors': [
+            {'field': 'cursor', 'message': 'Geçersiz cursor'},
+          ],
+        }),
+        t.common.api.validationError,
+      );
+    });
+
+    test('İngilizce arayüzde Türkçe alan hatası yerine genel metin', () async {
+      await LocaleSettings.setLocale(AppLocale.en);
+      final en = LocaleSettings.instance.currentTranslations;
+      expect(
+        map('Girdiğiniz bilgilerde hata var.', code: 400, data: {
+          'errors': [
+            {'field': 'name', 'message': 'Bu alan boş bırakılamaz.'},
+          ],
+        }),
+        en.common.api.validationError,
+      );
+    });
+
+    test('oturum ve hesap kapalı', () {
+      expect(
+        map('Oturumunuz sona erdi. Tekrar giriş yapın.', code: 401),
+        t.common.api.unauthorized,
+      );
+      expect(
+        map('Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.',
+            code: 401),
+        t.common.api.accountClosed,
+      );
+    });
+
+    test('404 adres ve genel 500', () {
+      expect(map('İstenen adres bulunamadı.', code: 404), t.common.api.serviceUnavailable);
+      expect(
+        map('Bir sorun oluştu. Biraz sonra tekrar deneyin.', code: 500),
+        t.common.api.serverError,
+      );
+    });
   });
 }

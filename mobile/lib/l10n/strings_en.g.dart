@@ -1592,8 +1592,8 @@ class Translations$common$api$en {
 	/// en: 'This record already exists.'
 	String get recordConflict => 'This record already exists.';
 
-	/// en: 'A related record required for this action was not found.'
-	String get relatedRecordMissing => 'A related record required for this action was not found.';
+	/// en: 'A related record was not found. Refresh the list and try again.'
+	String get relatedRecordMissing => 'A related record was not found. Refresh the list and try again.';
 
 	/// en: 'Building not found or you do not have access.'
 	String get buildingAccessDenied => 'Building not found or you do not have access.';
@@ -1687,6 +1687,9 @@ class Translations$common$api$en {
 
 	/// en: 'This record cannot be deleted because other records depend on it. Remove those first.'
 	String get deleteBlockedByRelated => 'This record cannot be deleted because other records depend on it. Remove those first.';
+
+	/// en: 'Your account was not found or has been closed. Sign in or create a new account.'
+	String get accountClosed => 'Your account was not found or has been closed. Sign in or create a new account.';
 }
 
 // Path: common.documentPreview
@@ -5818,7 +5821,7 @@ extension on Translations {
 			'common.api.inviteCodeExpired' => 'This invite code has expired. Ask your manager for a new one.',
 			'common.api.resetTokenInvalid' => 'Code is invalid or expired. Request a new code and try again.',
 			'common.api.recordConflict' => 'This record already exists.',
-			'common.api.relatedRecordMissing' => 'A related record required for this action was not found.',
+			'common.api.relatedRecordMissing' => 'A related record was not found. Refresh the list and try again.',
 			'common.api.buildingAccessDenied' => 'Building not found or you do not have access.',
 			'common.api.invalidIban' => 'Invalid IBAN. Enter a 26-digit TR IBAN.',
 			'common.api.apartmentNoResident' => 'There is no resident to remove from this apartment.',
@@ -5850,6 +5853,7 @@ extension on Translations {
 			'common.api.subscriptionRequired' => 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.',
 			'common.api.ticketAttachmentClosed' => 'Photos can only be added to open requests.',
 			'common.api.deleteBlockedByRelated' => 'This record cannot be deleted because other records depend on it. Remove those first.',
+			'common.api.accountClosed' => 'Your account was not found or has been closed. Sign in or create a new account.',
 			'common.rateLimitHint' => 'The server is currently busy. We\'ll retry shortly.',
 			'common.tryAgain' => 'Try Again',
 			'common.documentPreview.title' => 'View document',
@@ -6241,9 +6245,9 @@ extension on Translations {
 			'common.errorKeys.ticketCreateFailed' => 'Could not create the request. Try again.',
 			'common.errorKeys.ticketNoteAddFailed' => 'Could not add the note. Try again.',
 			'common.errorKeys.ticketStatusUpdateFailed' => 'Could not update the request status. Try again.',
-			'common.errorKeys.expensesFetchFailed' => 'Could not load expenses. Try again.',
 			_ => null,
 		} ?? switch (path) {
+			'common.errorKeys.expensesFetchFailed' => 'Could not load expenses. Try again.',
 			'common.errorKeys.expenseSummaryFetchFailed' => 'Could not load the expense summary. Try again.',
 			'common.errorKeys.expenseCreateFailed' => 'Could not save the expense. Try again.',
 			'common.errorKeys.expenseUpdateFailed' => 'Could not update the expense. Try again.',
@@ -6755,9 +6759,9 @@ extension on Translations {
 			'features.tickets.confirmChanges' => 'Confirm',
 			'features.tickets.residentInfoTitle' => 'Resident details',
 			'features.tickets.defaultResidentName' => 'Resident',
-			'features.tickets.apartmentNumberTag' => 'Apt {number}',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.apartmentNumberTag' => 'Apt {number}',
 			'features.tickets.apartmentInfoMissing' => 'No apartment info',
 			'features.tickets.managerNoteOptional' => 'Manager note (optional)',
 			'features.tickets.templateTeamDispatched' => 'Team dispatched',
@@ -7269,9 +7273,9 @@ extension on Translations {
 			'features.subscription.ctaSubscribe' => 'Subscribe',
 			'features.subscription.ctaUpgrade' => 'Upgrade to Business',
 			'features.subscription.ctaAlreadyBusiness' => 'You are already on Business',
-			'features.subscription.giftBannerTitle' => 'Complimentary subscription active',
 			_ => null,
 		} ?? switch (path) {
+			'features.subscription.giftBannerTitle' => 'Complimentary subscription active',
 			'features.subscription.giftBannerBody' => 'Free access until {date}. If you purchase, your complimentary period is kept.',
 			'features.subscription.sourceGift' => 'Gift',
 			'features.subscription.sourceStore' => 'Store',

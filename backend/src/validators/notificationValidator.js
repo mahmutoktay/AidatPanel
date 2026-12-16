@@ -22,18 +22,18 @@ export const listNotificationsQuerySchema = z.object({
     .optional()
     .transform((v) => (v ? parseInt(v, 10) : NOTIFICATION_DEFAULT_LIMIT))
     .pipe(z.number().int().min(NOTIFICATION_MIN_LIMIT).max(NOTIFICATION_MAX_LIMIT)),
-  cursor: z.string().uuid("Geçersiz cursor").optional(),
+  cursor: z.string().uuid("Liste yenilenemedi. Sayfayı yenileyip tekrar deneyin.").optional(),
 });
 
 /** PATCH /api/v1/notifications/:id/read params */
 export const markNotificationReadParamsSchema = z.object({
-  id: z.string().uuid("Geçerli bir bildirim ID'si giriniz"),
+  id: z.string().uuid("Bildirim bulunamadı. Listeyi yenileyip tekrar deneyin."),
 });
 
 /** POST /api/v1/buildings/:id/announcements */
 export const buildingAnnouncementSchema = {
   params: z.object({
-    id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+    id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
   }),
   body: z.object({
     body: z.string().min(1).max(2000),

@@ -6,7 +6,7 @@ const carryForwardPolicyEnum = z.enum(["CARRY_TO_NEXT_MONTH", "WARN_ONLY"]);
 export const expenseSchemas = {
   listByBuilding: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       month: z.string().optional(),
@@ -18,7 +18,7 @@ export const expenseSchemas = {
 
   summaryByBuilding: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       month: z.string().regex(/^\d{1,2}$/, "Ay 1-12 arasında olmalıdır"),
@@ -28,7 +28,7 @@ export const expenseSchemas = {
 
   create: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       title: z.string().min(1).max(200),
@@ -46,7 +46,7 @@ export const expenseSchemas = {
 
   update: {
     params: z.object({
-      expenseId: z.string().uuid("Geçerli bir gider ID'si giriniz"),
+      expenseId: z.string().uuid("Gider bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z
       .object({
@@ -66,13 +66,13 @@ export const expenseSchemas = {
 
   delete: {
     params: z.object({
-      expenseId: z.string().uuid("Geçerli bir gider ID'si giriniz"),
+      expenseId: z.string().uuid("Gider bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 
   uploadProof: {
     params: z.object({
-      expenseId: z.string().uuid("Geçerli bir gider ID'si giriniz"),
+      expenseId: z.string().uuid("Gider bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 };

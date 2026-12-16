@@ -76,8 +76,13 @@ String mapApiUserMessage(
     return api.networkError;
   }
 
+  if (_has(raw, 'hesabınız bulunamadı veya kapatılmış')) {
+    return api.accountClosed;
+  }
+
   if (error is UnauthorizedException ||
       code == 401 ||
+      _has(raw, 'oturumunuz sona erdi') ||
       _has(raw, 'geçersiz token') ||
       _has(raw, 'token süresi') ||
       _has(raw, 'yetkisiz')) {
@@ -97,17 +102,15 @@ String mapApiUserMessage(
     return api.notFound;
   }
 
+  final fieldErrors = error.responseData?['errors'];
+  final hasFieldErrors = fieldErrors is List && fieldErrors.isNotEmpty;
   if (error is ValidationException ||
-      (code == 400 && (_has(raw, 'validasyon') || _has(raw, 'geçersiz')))) {
-    final errors = error.responseData?['errors'];
-    if (errors is List && errors.isNotEmpty) {
-      final messages = errors
-          .map((e) => e['message']?.toString() ?? '')
-          .where((m) => m.isNotEmpty)
-          .join(', ');
-      if (messages.isNotEmpty) return messages;
-    }
-    return api.validationError;
+      (code == 400 &&
+          (hasFieldErrors ||
+              _has(raw, 'bilgilerde hata') ||
+              _has(raw, 'validasyon') ||
+              _has(raw, 'geçersiz')))) {
+    return _fieldErrorsText(fieldErrors) ?? api.validationError;
   }
 
   if (code == 429 ||
@@ -128,6 +131,7 @@ String mapApiUserMessage(
       code == 500 ||
       code == 502 ||
       _has(raw, 'sunucu hatası') ||
+      _has(raw, 'bir sorun oluştu') ||
       _has(raw, 'bir hata oluştu')) {
     return api.serverError;
   }
@@ -442,6 +446,10 @@ String? _mapBuilding(
   if (_has(raw, 'bina bulunamadı')) {
     return api.buildingAccessDenied as String;
   }
+  if (_has(raw, 'bağlı kayıt bulunamadı') ||
+      _has(raw, 'ilişkili kayıt bulunamadı')) {
+    return api.relatedRecordMissing as String;
+  }
   if (_has(raw, 'bağlı veriler nedeniyle silinemez')) {
     return api.deleteBlockedByRelated as String;
   }
@@ -530,7 +538,8 @@ String? _mapNotification(dynamic api, String raw, String msg, int? code) {
   if (_has(raw, 'bildirim bulunamadı')) {
     return api.notificationNotFound as String;
   }
-  if (_has(raw, 'geçersiz') && _has(raw, 'cursor')) {
+  if ((_has(raw, 'geçersiz') && _has(raw, 'cursor')) ||
+      _has(raw, 'liste yenilenemedi')) {
     return api.invalidCursor as String;
   }
   return null;
@@ -727,7 +736,30 @@ bool _isTechnicalLeak(String msg) {
 bool _isRouteLeak(String msg) {
   return (msg.contains('route') &&
           (msg.contains('not found') || msg.contains('bulunamad'))) ||
-      msg.contains('route bulunamad');
+      msg.contains('route bulunamad') ||
+      msg.contains('istenen adres bulunamadi');
+}
+
+/// İngilizce/teknik alan hatası (zod varsayılanı, "ID", "cursor", "token").
+final _technicalFieldError = RegExp(
+  r'\b(required|expected|invalid|must|string|number|array|uuid|cursor|token|id|null|undefined)\b',
+  caseSensitive: false,
+);
+
+/// Backend `errors[]` alan mesajları (Türkçe) → tek metin. Arayüz Türkçe değilse
+/// ya da mesaj teknikse `null` (çağıran genel "bilgileri kontrol edin" gösterir).
+String? _fieldErrorsText(Object? errors) {
+  if (errors is! List || errors.isEmpty) return null;
+  if (LocaleSettings.instance.currentLocale != AppLocale.tr) return null;
+  final messages = <String>[];
+  for (final e in errors) {
+    final m = e is Map ? (e['message']?.toString().trim() ?? '') : '';
+    if (m.isEmpty) continue;
+    if (_technicalFieldError.hasMatch(m)) return null;
+    if (!messages.contains(m)) messages.add(m);
+  }
+  if (messages.isEmpty) return null;
+  return messages.join('\n');
 }
 
 /// Mükerrer dekont: yalnız mesajla tanınır (409 tek başına yetmez; onay/red

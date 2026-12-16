@@ -32,12 +32,12 @@ export function moneySchema(positiveMessage = "Tutar pozitif olmalıdır") {
 
 export const optionalListLimit = z.coerce
   .number()
-  .int("limit tam sayı olmalıdır")
+  .int("Sayfa boyutu tam sayı olmalıdır.")
   .min(1)
   .max(LIST_MAX_ROWS)
   .optional();
 
-export const optionalListCursor = z.string().uuid("Geçersiz cursor").optional();
+export const optionalListCursor = z.string().uuid("Liste yenilenemedi. Sayfayı yenileyip tekrar deneyin.").optional();
 
 export const optionalPaginatedFlag = z.enum(["true", "false"]).optional();
 

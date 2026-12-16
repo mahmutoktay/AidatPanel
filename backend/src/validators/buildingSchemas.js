@@ -83,7 +83,7 @@ export const buildingSchemas = {
 
   updateCollection: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z
       .object({

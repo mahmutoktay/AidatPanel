@@ -369,7 +369,7 @@ export async function loginService(body) {
  */
 export async function refreshAccessTokenService(refreshToken, body = {}) {
   if (!refreshToken) {
-    throw new HttpError(401, "Refresh token gerekli.");
+    throw new HttpError(401, "Oturumunuz sona erdi. Tekrar giriş yapın.");
   }
 
   let decoded;

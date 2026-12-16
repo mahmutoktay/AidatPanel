@@ -8,7 +8,7 @@ const monthField = z
 export const reportSchemas = {
   buildingReport: {
     params: z.object({
-      id: z.string().uuid("Gecerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z
       .object({

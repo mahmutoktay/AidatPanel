@@ -90,7 +90,7 @@
       "inviteCodeExpired": "Davet kodunun süresi dolmuş. Yöneticinizden yeni kod isteyin.",
       "resetTokenInvalid": "Kod hatalı veya süresi dolmuş. Yeni kod isteyip tekrar deneyin.",
       "recordConflict": "Bu kayıt zaten mevcut.",
-      "relatedRecordMissing": "İşlem için gerekli bağlı kayıt bulunamadı.",
+      "relatedRecordMissing": "Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.",
       "buildingAccessDenied": "Bina bulunamadı veya bu binaya erişim yetkiniz yok.",
       "invalidIban": "IBAN geçersiz. TR ile başlayan 26 haneli IBAN girin.",
       "apartmentNoResident": "Bu dairede çıkarılacak sakin yok.",
@@ -121,7 +121,8 @@
       "buildingQuotaReached": "Bina hakkınız doldu. Daha fazla bina eklemek için aboneliğinizi yükseltin.",
       "subscriptionRequired": "Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.",
       "ticketAttachmentClosed": "Yalnızca açık taleplere fotoğraf eklenebilir.",
-      "deleteBlockedByRelated": "Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın."
+      "deleteBlockedByRelated": "Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.",
+      "accountClosed": "Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun."
     },
     "rateLimitHint": "Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.",
     "tryAgain": "Tekrar Dene",

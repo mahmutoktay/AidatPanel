@@ -65,7 +65,7 @@ export const authSchemas = {
 
   refreshToken: {
     body: z.object({
-      refreshToken: z.string().min(1, "Refresh token gereklidir"),
+      refreshToken: z.string().min(1, "Oturumunuz sona erdi. Tekrar giriş yapın."),
       ...deviceMetaFields,
     }),
   },

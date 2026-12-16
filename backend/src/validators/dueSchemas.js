@@ -32,7 +32,7 @@ const monthYearBodyFields = {
 export const dueSchemas = {
   getByBuilding: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: duesListQuery,
   },
@@ -43,8 +43,8 @@ export const dueSchemas = {
 
   updateStatus: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
-      dueId: z.string().uuid("Geçerli bir aidat ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
+      dueId: z.string().uuid("Aidat bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       status: z.literal("PAID", {
@@ -59,13 +59,13 @@ export const dueSchemas = {
 
   remind: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z
       .object({
         ...monthYearBodyFields,
         dueIds: z
-          .array(z.string().uuid("Geçerli bir aidat ID'si giriniz"))
+          .array(z.string().uuid("Aidat bulunamadı. Listeyi yenileyip tekrar deneyin."))
           .optional(),
       })
       .refine(monthYearPairRefine, monthYearPairMessage),
@@ -73,7 +73,7 @@ export const dueSchemas = {
 
   bulk: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z
       .object(monthYearBodyFields)
@@ -84,7 +84,7 @@ export const dueSchemas = {
 
   updateAmount: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       dueAmount: moneySchema("Aidat tutarı pozitif olmalıdır"),
@@ -101,7 +101,7 @@ export const dueSchemas = {
 
   transactions: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       ...listPaginationFields,

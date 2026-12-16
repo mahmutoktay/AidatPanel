@@ -29,11 +29,14 @@ describe("errorHandler teknik ayrıntı sızıntısı [SEC-25]", () => {
   test("üretimde Prisma/JWT ayrıntısı yanıta girmez", () => {
     process.env.NODE_ENV = "production";
     const a = run(prismaP2002());
-    expect(a.statusCode).toBe(400);
-    expect(a.body).toEqual({ success: false, message: "Bu kayıt zaten mevcut" });
+    expect(a.statusCode).toBe(409);
+    expect(a.body).toEqual({ success: false, message: "Bu kayıt zaten mevcut." });
 
     const jwt = run(Object.assign(new Error("jwt malformed"), { name: "JsonWebTokenError" }));
-    expect(jwt.body).toEqual({ success: false, message: "Geçersiz token" });
+    expect(jwt.body).toEqual({
+      success: false,
+      message: "Oturumunuz sona erdi. Tekrar giriş yapın.",
+    });
 
     const nf = run(Object.assign(new Error("x"), { code: "P2025", meta: { cause: "tablo adı" } }));
     expect(nf.body.error).toBeUndefined();

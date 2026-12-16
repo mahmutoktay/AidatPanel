@@ -606,7 +606,7 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 	@override String get inviteCodeExpired => 'Davet kodunun süresi dolmuş. Yöneticinizden yeni kod isteyin.';
 	@override String get resetTokenInvalid => 'Kod hatalı veya süresi dolmuş. Yeni kod isteyip tekrar deneyin.';
 	@override String get recordConflict => 'Bu kayıt zaten mevcut.';
-	@override String get relatedRecordMissing => 'İşlem için gerekli bağlı kayıt bulunamadı.';
+	@override String get relatedRecordMissing => 'Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.';
 	@override String get buildingAccessDenied => 'Bina bulunamadı veya bu binaya erişim yetkiniz yok.';
 	@override String get invalidIban => 'IBAN geçersiz. TR ile başlayan 26 haneli IBAN girin.';
 	@override String get apartmentNoResident => 'Bu dairede çıkarılacak sakin yok.';
@@ -638,6 +638,7 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 	@override String get subscriptionRequired => 'Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.';
 	@override String get ticketAttachmentClosed => 'Yalnızca açık taleplere fotoğraf eklenebilir.';
 	@override String get deleteBlockedByRelated => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.';
+	@override String get accountClosed => 'Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.';
 }
 
 // Path: common.documentPreview
@@ -2278,7 +2279,7 @@ extension on TranslationsTr {
 			'common.api.inviteCodeExpired' => 'Davet kodunun süresi dolmuş. Yöneticinizden yeni kod isteyin.',
 			'common.api.resetTokenInvalid' => 'Kod hatalı veya süresi dolmuş. Yeni kod isteyip tekrar deneyin.',
 			'common.api.recordConflict' => 'Bu kayıt zaten mevcut.',
-			'common.api.relatedRecordMissing' => 'İşlem için gerekli bağlı kayıt bulunamadı.',
+			'common.api.relatedRecordMissing' => 'Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.',
 			'common.api.buildingAccessDenied' => 'Bina bulunamadı veya bu binaya erişim yetkiniz yok.',
 			'common.api.invalidIban' => 'IBAN geçersiz. TR ile başlayan 26 haneli IBAN girin.',
 			'common.api.apartmentNoResident' => 'Bu dairede çıkarılacak sakin yok.',
@@ -2310,6 +2311,7 @@ extension on TranslationsTr {
 			'common.api.subscriptionRequired' => 'Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.',
 			'common.api.ticketAttachmentClosed' => 'Yalnızca açık taleplere fotoğraf eklenebilir.',
 			'common.api.deleteBlockedByRelated' => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.',
+			'common.api.accountClosed' => 'Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.',
 			'common.rateLimitHint' => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.',
 			'common.tryAgain' => 'Tekrar Dene',
 			'common.documentPreview.title' => 'Belge görüntüle',
@@ -2701,9 +2703,9 @@ extension on TranslationsTr {
 			'common.errorKeys.ticketCreateFailed' => 'Talep oluşturulamadı. Tekrar deneyin.',
 			'common.errorKeys.ticketNoteAddFailed' => 'Not eklenemedi. Tekrar deneyin.',
 			'common.errorKeys.ticketStatusUpdateFailed' => 'Talep durumu güncellenemedi. Tekrar deneyin.',
-			'common.errorKeys.expensesFetchFailed' => 'Gider listesi alınamadı. Tekrar deneyin.',
 			_ => null,
 		} ?? switch (path) {
+			'common.errorKeys.expensesFetchFailed' => 'Gider listesi alınamadı. Tekrar deneyin.',
 			'common.errorKeys.expenseSummaryFetchFailed' => 'Gider özeti alınamadı. Tekrar deneyin.',
 			'common.errorKeys.expenseCreateFailed' => 'Gider kaydedilemedi. Tekrar deneyin.',
 			'common.errorKeys.expenseUpdateFailed' => 'Gider güncellenemedi. Tekrar deneyin.',
@@ -3215,9 +3217,9 @@ extension on TranslationsTr {
 			'features.tickets.confirmChanges' => 'Onayla',
 			'features.tickets.residentInfoTitle' => 'Sakin bilgileri',
 			'features.tickets.defaultResidentName' => 'Daire sakini',
-			'features.tickets.apartmentNumberTag' => 'Daire {number}',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.apartmentNumberTag' => 'Daire {number}',
 			'features.tickets.apartmentInfoMissing' => 'Daire bilgisi yok',
 			'features.tickets.managerNoteOptional' => 'Yönetici notu (opsiyonel)',
 			'features.tickets.templateTeamDispatched' => 'Ekip yönlendirildi',
@@ -3729,9 +3731,9 @@ extension on TranslationsTr {
 			'features.subscription.ctaSubscribe' => 'Abone ol',
 			'features.subscription.ctaUpgrade' => 'Business’a yükselt',
 			'features.subscription.ctaAlreadyBusiness' => 'Zaten Business planındasınız',
-			'features.subscription.giftBannerTitle' => 'Hediye abonelik aktif',
 			_ => null,
 		} ?? switch (path) {
+			'features.subscription.giftBannerTitle' => 'Hediye abonelik aktif',
 			'features.subscription.giftBannerBody' => '{date} tarihine kadar ücretsiz kullanım. Satın alırsanız hediye süreniz korunur.',
 			'features.subscription.sourceGift' => 'Hediye',
 			'features.subscription.sourceStore' => 'Mağaza',
