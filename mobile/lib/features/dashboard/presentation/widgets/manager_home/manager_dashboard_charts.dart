@@ -69,7 +69,7 @@ class ManagerFinanceBarChart extends StatelessWidget {
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
-                        reservedSize: 44,
+                        reservedSize: 52, // 14sp kısaltılmış tutar sığsın [UX-33]
                         getTitlesWidget: (value, meta) {
                           if (value == 0 || value == meta.max) {
                             return const SizedBox.shrink();
@@ -78,7 +78,6 @@ class ManagerFinanceBarChart extends StatelessWidget {
                             CompactNumberFormat.number(value),
                             style: AppTypography.caption.copyWith(
                               color: AppColors.textSecondary,
-                              fontSize: 11,
                             ),
                           );
                         },
@@ -136,11 +135,13 @@ class ManagerFinanceBarChart extends StatelessWidget {
             ),
           if (hasData) ...[
             const SizedBox(height: AppSizes.spacingS),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // Row büyük yazıda taşıyordu. [UX-33]
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSizes.spacingM,
+              runSpacing: AppSizes.spacingXS,
               children: [
                 _BarLegend(color: AppColors.chartBlue, label: t.collectedDues),
-                const SizedBox(width: AppSizes.spacingM),
                 _BarLegend(color: AppColors.chartOrange, label: t.totalExpense),
               ],
             ),

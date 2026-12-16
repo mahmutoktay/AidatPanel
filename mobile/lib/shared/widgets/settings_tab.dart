@@ -593,7 +593,7 @@ class _LogoutConfirmBottomSheet extends ConsumerWidget {
                     const SizedBox(height: 4),
                     Text(
                       t.common.logoutConfirm,
-                      style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                      style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

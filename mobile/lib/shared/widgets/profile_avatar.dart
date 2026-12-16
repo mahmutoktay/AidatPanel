@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,6 +7,8 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_typography.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/profile/presentation/providers/profile_notifier.dart';
+import 'auth_network_image.dart';
+import '../../core/utils/tr_text_case.dart';
 
 class ProfileAvatar extends ConsumerWidget {
   final String userName;
@@ -30,9 +31,9 @@ class ProfileAvatar extends ConsumerWidget {
         .where((p) => p.isNotEmpty)
         .toList();
     if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCaseTr();
     }
-    return parts.isNotEmpty ? parts[0][0].toUpperCase() : '?';
+    return parts.isNotEmpty ? parts[0][0].toUpperCaseTr() : '?';
   }
 
   @override
@@ -49,22 +50,19 @@ class ProfileAvatar extends ConsumerWidget {
 
     Widget avatarChild;
     if (hasPicture && !profileState.isSaving) {
-      avatarChild = CachedNetworkImage(
-        imageUrl: '${ApiConstants.baseUrl}/uploads/avatars/${user.profilePicture!}',
+      avatarChild = AuthNetworkImage(
+        path: ApiConstants.avatarFile(user.profilePicture!),
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorWidget: (context, url, error) => _buildChild(profileState, false, fontSize),
-        placeholder: (context, url) => Center(
+        errorBuilder: (context) => _buildChild(profileState, false, fontSize),
+        placeholderBuilder: (context) => Center(
           child: SizedBox(
             width: size * 0.35,
             height: size * 0.35,
             child: const CircularProgressIndicator(strokeWidth: 2),
           ),
         ),
-        // Önbellekten geliyorsa placeholder fade geçişini atla
-        fadeInDuration: Duration.zero,
-        fadeOutDuration: Duration.zero,
       );
     } else {
       avatarChild = _buildChild(profileState, hasPicture, fontSize);

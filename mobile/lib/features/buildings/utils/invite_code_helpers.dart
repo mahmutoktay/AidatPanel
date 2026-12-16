@@ -1,29 +1,14 @@
-import '../../apartments/domain/entities/apartment_entity.dart';
 import '../domain/entities/building_entity.dart';
+import '../../../core/utils/app_date_format.dart';
+import '../../../l10n/strings.g.dart';
 
 /// Davet kodu özelliği için yardımcı saf fonksiyonlar.
 class InviteCodeHelpers {
   InviteCodeHelpers._();
 
-  /// "12" → "Daire 12", "1A" → "1. Kat - Daire A" (eski şema).
-  static String formatApartmentLabel(String apartmentNumber) {
-    final trimmed = apartmentNumber.trim();
-    if (trimmed.isEmpty) return trimmed;
-    if (RegExp(r'^\d+$').hasMatch(trimmed)) {
-      return 'Daire $trimmed';
-    }
-    final match = RegExp(r'^(\d+)([A-Za-z]+)$').firstMatch(trimmed);
-    if (match != null) {
-      return '${match.group(1)}. Kat - Daire ${match.group(2)}';
-    }
-    return trimmed;
-  }
-
   /// DateTime → "06.05.2026"
   static String formatDate(DateTime date) {
-    final d = date.day.toString().padLeft(2, '0');
-    final m = date.month.toString().padLeft(2, '0');
-    return '$d.$m.${date.year}';
+    return AppDateFormat.dateNumeric(date);
   }
 
   /// Liste kartları: üst satır kod, alt satır kalan süre.
@@ -38,45 +23,60 @@ class InviteCodeHelpers {
     );
   }
 
-  /// Süre: "5 gün 3 saat", "12 saat 30 dk", "45 dk", "Süresi doldu"
+  /// Süre: "5 gün 3 saat", "12 saat 30 dk", "45 dk", "Süresi doldu" (slang). [UX-32]
   static String remainingText(Duration d) {
-    if (d.isNegative) return 'Süresi doldu';
+    final t = LocaleSettings.instance.currentTranslations
+        .features.buildings.inviteTime;
+    if (d.isNegative) return t.expired;
     if (d.inDays > 0) {
       final hours = d.inHours - d.inDays * 24;
-      return hours > 0 ? '${d.inDays} gün $hours saat' : '${d.inDays} gün';
+      return hours > 0
+          ? t.daysHours
+              .replaceAll('{days}', '${d.inDays}')
+              .replaceAll('{hours}', '$hours')
+          : t.days.replaceAll('{days}', '${d.inDays}');
     }
     if (d.inHours > 0) {
       final mins = d.inMinutes - d.inHours * 60;
-      return mins > 0 ? '${d.inHours} saat $mins dk' : '${d.inHours} saat';
+      return mins > 0
+          ? t.hoursMinutes
+              .replaceAll('{hours}', '${d.inHours}')
+              .replaceAll('{minutes}', '$mins')
+          : t.hours.replaceAll('{hours}', '${d.inHours}');
     }
-    return '${d.inMinutes} dk';
+    return t.minutes.replaceAll('{minutes}', '${d.inMinutes}');
   }
 
-  /// Paylaşılacak mesajı oluşturur.
+  /// Paylaşılacak mesajı oluşturur (uygulama dilinde). [apartmentLabel]
+  /// ekranda gösterilen etikettir ("Daire 12"); "Daire: Daire 12" tekrarı yok.
   static String buildShareMessage({
     required String code,
     required BuildingEntity building,
-    required ApartmentEntity apartment,
+    required String apartmentLabel,
     required DateTime expiresAt,
   }) {
-    final buffer = StringBuffer('AidatPanel davet kodu\n\n');
+    final t = LocaleSettings.instance.currentTranslations
+        .features.buildings.inviteShare;
+    String line(String template, String value) =>
+        template.replaceAll('{value}', value);
+    final buffer = StringBuffer('${t.header}\n\n');
     final siteName = building.siteName?.trim();
     if (siteName != null && siteName.isNotEmpty) {
-      buffer.writeln('Site: $siteName');
+      buffer.writeln(line(t.site, siteName));
     }
     final blockLabel = building.blockLabel?.trim();
     if (blockLabel != null && blockLabel.isNotEmpty) {
-      buffer.writeln('Blok: $blockLabel');
+      buffer.writeln(line(t.block, blockLabel));
     }
     buffer
-      ..writeln('Bina: ${building.displayName}')
-      ..writeln('Daire: ${formatApartmentLabel(apartment.apartmentNumber)}')
-      ..writeln('Kod: $code\n')
-      ..writeln('Katıl: https://aidatpanel.com/join?code=$code\n')
-      ..writeln('Son kullanma: ${formatDate(expiresAt)} (7 gün geçerli)\n')
-      ..write(
-        'Linke dokunun veya AidatPanel uygulamasını indirip bu kodu kullanın.',
-      );
+      ..writeln(line(t.building, building.displayName))
+      ..writeln(apartmentLabel)
+      ..writeln('${line(t.code, code)}\n')
+      ..writeln(
+        '${t.join.replaceAll('{url}', 'https://aidatpanel.com/join?code=$code')}\n',
+      )
+      ..writeln('${t.expires.replaceAll('{date}', formatDate(expiresAt))}\n')
+      ..write(t.footer);
     return buffer.toString();
   }
 

@@ -21,7 +21,13 @@ import '../../../../shared/widgets/number_grid_selector.dart';
 import '../../../../shared/widgets/show_due_day_picker.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
 import '../../data/buildings_store.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/api_user_message.dart';
+import '../../../../core/utils/user_error_message.dart';
+import '../../../subscription/presentation/widgets/subscription_limit_dialog.dart';
 import '../widgets/building_collection_fields.dart';
+import '../../../../core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 const int _kFloorsMin = 1;
 const int _kFloorsMax = 200;
@@ -158,7 +164,7 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
         return true;
       case 5:
         final dueAmount =
-            double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+            AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
         if (dueAmount <= 0) {
           ref.read(toastProvider.notifier).show(
                 context.t.common.fillRequiredFields,
@@ -203,7 +209,7 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
     if (_totalFloors == null || _apartmentsPerFloor == null) return;
 
     final dueAmount =
-        double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+        AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
     if (dueAmount <= 0) {
       ref.read(toastProvider.notifier).show(
             context.t.common.fillRequiredFields,
@@ -239,8 +245,19 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
 
       if (!mounted) return;
       if (id == null) {
+        final error =
+            ref.read(buildingsStoreProvider.notifier).lastCreateError;
+        if (error != null && isSubscriptionLimitError(error)) {
+          await showSubscriptionLimitDialog(
+            context,
+            message: userFacingError(error),
+          );
+          return;
+        }
         ref.read(toastProvider.notifier).show(
-              context.t.common.buildingAddFailed,
+              error is ApiException
+                  ? userFacingError(error)
+                  : context.t.common.buildingAddFailed,
               type: ToastType.error,
             );
         return;
@@ -392,10 +409,12 @@ class _AddBuildingScreenState extends ConsumerState<AddBuildingScreen> {
               icon: Icons.payments_outlined,
               iconColor: AppColors.warning,
               required: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               suffix: Text(
-                '₺',
+                AppCurrencyFormat.symbol,
                 style: ProfileSettingsUi.fieldValue.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

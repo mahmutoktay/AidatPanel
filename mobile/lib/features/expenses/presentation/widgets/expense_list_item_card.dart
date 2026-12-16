@@ -9,6 +9,8 @@ import '../../../../l10n/strings.g.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/expense_entity.dart';
 import '../utils/expense_labels.dart';
+import '../../../../core/utils/app_currency_format.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 class ExpenseListItemCard extends StatelessWidget {
   final ExpenseEntity expense;
@@ -24,31 +26,10 @@ class ExpenseListItemCard extends StatelessWidget {
     this.onTap,
   });
 
-  IconData _categoryIcon(ExpenseCategory category) {
-    switch (category) {
-      case ExpenseCategory.cleaning:
-        return Icons.cleaning_services_outlined;
-      case ExpenseCategory.elevator:
-        return Icons.elevator_outlined;
-      case ExpenseCategory.electricity:
-        return Icons.bolt_outlined;
-      case ExpenseCategory.water:
-        return Icons.water_drop_outlined;
-      case ExpenseCategory.insurance:
-        return Icons.shield_outlined;
-      case ExpenseCategory.repair:
-        return Icons.build_outlined;
-      case ExpenseCategory.garden:
-        return Icons.yard_outlined;
-      case ExpenseCategory.other:
-        return Icons.receipt_long_outlined;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final date =
-        '${expense.date.day}.${expense.date.month}.${expense.date.year}';
+        AppDateFormat.dateNumeric(expense.date);
     final categoryColor = AppColors.brand;
     final canSwipe = onEdit != null || onDelete != null;
 
@@ -77,7 +58,7 @@ class ExpenseListItemCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
-                    _categoryIcon(expense.category),
+                    expense.category.icon,
                     color: categoryColor,
                     size: 24,
                   ),
@@ -116,7 +97,7 @@ class ExpenseListItemCard extends StatelessWidget {
                       const SizedBox(height: AppSizes.spacingS),
                       Text(
                         expense.amount != null
-                            ? '${expense.amount!.toStringAsFixed(2)} ₺'
+                            ? AppCurrencyFormat.formatWithCode(expense.amount!, null)
                             : context.t.features.expenses.amountPending,
                         style: AppTypography.body1.copyWith(
                           fontWeight: FontWeight.w700,
@@ -126,7 +107,13 @@ class ExpenseListItemCard extends StatelessWidget {
                       if (expense.parsedAmount != null &&
                           expense.parsedAmount != expense.amount)
                         Text(
-                          '(OCR: ${expense.parsedAmount!.toStringAsFixed(2)} ₺)',
+                          context.t.features.expenses.amountFromReceipt.replaceAll(
+                            '{amount}',
+                            AppCurrencyFormat.formatWithCode(
+                              expense.parsedAmount!,
+                              null,
+                            ),
+                          ),
                           style: AppTypography.caption.copyWith(
                             color: AppColors.brand,
                           ),

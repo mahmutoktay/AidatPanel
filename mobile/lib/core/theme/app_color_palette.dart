@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Açık ve koyu tema renk paleti — logo-öncelikli.
 ///
 /// Sabit marka: lacivert `#082860`, turuncu `#F86000`
-/// ([resources/AIDATPANEL.md], `assets/brand/app_logo.png`).
+/// ([docs/API.md], `assets/brand/app_logo.png`).
 ///
 /// Semantik kurallar:
 /// - [ink] / [textPrimary] — gövde metni (dolgu değildir)
@@ -29,6 +29,7 @@ class AppColorPalette {
     required this.successBg,
     required this.errorBg,
     required this.warningBg,
+    required this.warningText,
     required this.infoBg,
     required this.expenseAccentBg,
     required this.systemMuted,
@@ -56,6 +57,10 @@ class AppColorPalette {
 
   /// Logo turuncu — tek kaynak.
   static const Color brandOrange = Color(0xFFF86000);
+
+  /// Beyaz metinli turuncu dolgu (CTA). [brandOrange] + beyaz ~3.1:1 idi;
+  /// bu ton beyazla ≥4.5:1. [UX-36]
+  static const Color brandOrangeFill = Color(0xFFC2410C);
 
   /// Koyu temada marka hissi (lacivert tint).
   static const Color brandOnDark = Color(0xFF8BA3C7);
@@ -88,6 +93,10 @@ class AppColorPalette {
   final Color successBg;
   final Color errorBg;
   final Color warningBg;
+
+  /// Uyarı rengi METİN için ([warningBg] üstünde okunur, ≥4.5:1).
+  /// `AppColors.warning` (#F59E0B) yalnız ikon/kenarlık/dolgu içindir.
+  final Color warningText;
   final Color infoBg;
   final Color expenseAccentBg;
   final Color systemMuted;
@@ -135,6 +144,7 @@ class AppColorPalette {
     successBg: Color(0xFFDCFCE7),
     errorBg: Color(0xFFFEE2E2),
     warningBg: Color(0xFFFEF3C7),
+    warningText: Color(0xFF92400E),
     infoBg: Color(0xFFDBEAFE),
     expenseAccentBg: Color(0xFFF3E8FF),
     systemMuted: Color(0xFF64748B),
@@ -157,7 +167,7 @@ class AppColorPalette {
     brandSoft: Color(0xFFB8C9E8),
     ink: Color(0xFFE8EEF8),
     accent: brandOrange,
-    action: brandOrange,
+    action: brandOrangeFill,
     onAction: Color(0xFFFFFFFF),
     background: Color(0xFF121A2A),
     surface: Color(0xFF121A2A),
@@ -170,6 +180,7 @@ class AppColorPalette {
     successBg: Color(0x3316A34A),
     errorBg: Color(0x33DC2626),
     warningBg: Color(0x33F59E0B),
+    warningText: Color(0xFFFCD34D),
     infoBg: Color(0x332563EB),
     expenseAccentBg: Color(0x339333EA),
     systemMuted: Color(0xFF94A3B8),

@@ -76,7 +76,7 @@ BuildingStatusChip resolveBuildingStatusChip(
   if (pendingCount > 0) {
     return BuildingStatusChip(
       label: t.unitsWaiting.replaceAll('{count}', '$pendingCount'),
-      color: AppColors.statusAmber,
+      color: AppColors.warningText,
       backgroundColor: AppColors.statusAmberBg,
       emoji: '⏳',
     );

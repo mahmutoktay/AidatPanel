@@ -1,0 +1,6 @@
+<%- include('../partials/message-page', {
+  code: '403',
+  title: 'Bu sayfaya erişim yetkiniz yok',
+  message: 'Rolünüz (' + ((typeof admin !== 'undefined' && admin && admin.roleLabel) || 'bilinmiyor') + ') bu sayfayı kapsamıyor. Gerekiyorsa ekibinizdeki bir Süper Admin\'den yetki isteyin.',
+  actions: [{ href: '/', label: 'Genel bakışa dön' }, { href: '/security', label: 'Hesabım' }]
+}) %>

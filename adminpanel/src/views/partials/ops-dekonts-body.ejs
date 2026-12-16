@@ -1,95 +1,85 @@
-<%- include('flash') %>
-<%- include('page-header', { title: 'Dekont Operasyonları', description: 'OCR kuyruğu, eşleştirme durumları ve ürün sağlığı metrikleri.' }) %>
+<%
+  const byStatus = Object.fromEntries((summary?.byStatus || []).map(s => [s.status, s.count]));
+  const queues = [
+    { status: 'NEEDS_MANAGER_REVIEW', hint: 'Yöneticinin onayını bekliyor' },
+    { status: 'UNMATCHED', hint: 'Daire veya aidatla eşleşmedi' },
+    { status: 'MATCH_AMBIGUOUS', hint: 'Birden çok aday var' },
+    { status: 'EXTRACT_FAILED', hint: 'Dosya okunamadı' },
+    { status: 'RECIPIENT_MISMATCH', hint: 'Alıcı IBAN farklı' },
+    { status: 'PARSE_LOW_CONFIDENCE', hint: 'Okunan tutar şüpheli' },
+  ];
+  const total = Object.values(byStatus).reduce((a, b) => a + b, 0);
+  const applied = (byStatus.PAYMENT_APPLIED || 0) + (byStatus.PAYMENT_PARTIAL || 0) + (byStatus.MATCHED || 0);
+%>
+<%- include('page-head', {
+  heading: 'Dekont kuyruğu',
+  desc: 'Sakinlerin yüklediği banka dekontlarının işlenme durumu. Dekontları yöneticiler onaylar; buradan takılan veya hatalı olanları izleyip yöneticiyle iletişime geçersiniz.'
+}) %>
 
-<div class="filter-panel mb-6" x-data="{ open: false }" :class="{ 'is-open': open }">
-  <button type="button" class="filter-panel__toggle mobile-only" @click="open = !open"><span>Filtreler</span><span>▼</span></button>
-  <form class="filter-panel__body" method="get" action="/ops/dekonts">
-    <div class="form-group" style="margin:0;min-width:180px">
-      <label for="status">Durum</label>
-      <select class="form-control" id="status" name="status">
-        <option value="">Tümü</option>
-        <% const dekontStatuses = Object.keys(labels.DEKONT_STATUS_TR); %>
-        <% dekontStatuses.forEach(s => { %>
-        <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= labels.DEKONT_STATUS_TR[s] %></option>
-        <% }) %>
-      </select>
-    </div>
-    <div class="form-group" style="margin:0;min-width:160px">
-      <label for="lowConfidence">Düşük güven</label>
-      <select class="form-control" id="lowConfidence" name="lowConfidence">
-        <option value="">Tümü</option>
-        <option value="true" <%= filters.lowConfidence === 'true' ? 'selected' : '' %>>Evet (&lt;70%)</option>
-        <option value="false" <%= filters.lowConfidence === 'false' ? 'selected' : '' %>>Hayır</option>
-      </select>
-    </div>
-    <button type="submit" class="btn btn--primary">Filtrele</button>
-  </form>
-</div>
-
-<div class="insight-grid mb-6">
-  <div class="insight-card">
-    <div class="insight-card__label">Hatalı Dekont</div>
-    <div class="insight-card__value"><%= summary.failedCount ?? 0 %></div>
+<div class="stack">
+  <% if (summary) { %>
+  <div class="metrics">
+    <div class="metric"><div class="metric__label">Toplam dekont</div><div class="metric__value"><%= fmt.num(total) %></div><div class="metric__note">%<%= total ? Math.round(applied / total * 100) : 0 %> ödemeye işlendi veya eşleşti</div></div>
+    <div class="metric"><div class="metric__label">Sorunlu</div><div class="metric__value"><%= fmt.num(summary.failedCount) %></div><div class="metric__note">Okunamayan, eşleşmeyen, reddedilen</div></div>
+    <div class="metric"><div class="metric__label">Ortalama okuma güveni</div><div class="metric__value"><%= summary.avgConfidence === null || summary.avgConfidence === undefined ? '—' : '%' + Math.round(summary.avgConfidence * 100) %></div></div>
   </div>
-  <div class="insight-card">
-    <div class="insight-card__label">Ort. Güven</div>
-    <div class="insight-card__value"><%= summary.avgConfidence ? (summary.avgConfidence * 100).toFixed(0) + '%' : '—' %></div>
-  </div>
-</div>
 
-<div class="card mb-6">
-  <div class="card__header"><div><h3 class="card__title">Durum Dağılımı</h3></div></div>
-  <div class="chart-container"><canvas id="dekontStatusChart"></canvas></div>
-</div>
+  <section aria-labelledby="q-title">
+    <h2 class="sr-only" id="q-title">Kuyruklar</h2>
+    <div class="attention">
+      <% queues.forEach(qq => { const n = byStatus[qq.status] || 0; %>
+      <a class="attention__item<%= n ? '' : ' attention__item--calm' %>" href="<%= fmt.qs('/ops/dekonts', { status: qq.status }) %>"<% if (filters.status === qq.status) { %> aria-current="true"<% } %>>
+        <span class="attention__count"><%= fmt.num(n) %></span>
+        <span class="attention__label"><%= labels.DEKONT_STATUS_TR[qq.status] %><br><span class="meta"><%= qq.hint %></span></span>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
 
-<% if (summary.topErrors && summary.topErrors.length) { %>
-<div class="card mb-6">
-  <div class="card__header"><div><h3 class="card__title">Sık OCR Hataları</h3></div></div>
-  <div class="data-row-list">
-    <% summary.topErrors.forEach(e => { %>
-    <div class="data-row" style="cursor:default">
-      <div class="data-row__body">
-        <p class="data-row__title"><%= e.error %></p>
+  <div class="grid-main">
+    <section class="panel">
+      <form class="filters" method="get" action="/ops/dekonts" data-autosubmit>
+        <div class="field"><label for="d-st">Durum</label>
+          <select class="select" id="d-st" name="status"><option value="">Tümü</option>
+            <% Object.entries(labels.DEKONT_STATUS_TR).forEach(([k, v]) => { %><option value="<%= k %>"<%= filters.status === k ? ' selected' : '' %>><%= v %> (<%= fmt.num(byStatus[k] || 0) %>)</option><% }) %>
+          </select></div>
+        <label class="check"><input type="checkbox" name="lowConfidence" value="true" <%= filters.lowConfidence ? 'checked' : '' %>> Yalnız düşük güvenli (%60 altı)</label>
+        <% if (filters.status || filters.lowConfidence) { %><a class="btn btn--ghost" href="/ops/dekonts">Temizle</a><% } %>
+      </form>
+      <% if (!items.length) { %>
+        <div class="empty"><p class="empty__title">Bu filtrede dekont yok</p><p class="empty__text"><%= filters.status ? 'Bu kuyruk boş.' : 'Henüz dekont yüklenmemiş.' %></p></div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <thead><tr><th scope="col">Bina ve yönetici</th><th scope="col">Yükleyen</th><th scope="col" class="is-num">Tutar</th><th scope="col">Durum</th><th scope="col">Güven</th><th scope="col">Yüklenme</th></tr></thead>
+          <tbody>
+          <% items.forEach(dk => { const tone = labels.DEKONT_TONE[dk.status]; const err = dk.parseError || dk.rejectionReason; %>
+            <tr>
+              <td class="is-primary" data-label=""><% if (dk.building) { %><a class="cell-main" href="/explorer?building=<%= dk.building.id %><%= dk.apartmentId ? '&apartment=' + dk.apartmentId : '' %>"><%= dk.building.name %></a><div class="cell-sub"><a href="/users/<%= dk.building.managerId %>"><%= dk.building.manager?.name || 'Yönetici' %></a><%= dk.building.city ? ', ' + dk.building.city : '' %></div><% } else { %>—<% } %></td>
+              <td data-label="Yükleyen"><% if (dk.uploadedBy) { %><a href="/users/<%= dk.uploadedBy.id %>"><%= dk.uploadedBy.name %></a><% } else { %>—<% } %></td>
+              <td data-label="Tutar" class="is-num"><%= dk.parsedAmount !== null && dk.parsedAmount !== undefined ? fmt.money(dk.parsedAmount) : '—' %></td>
+              <td data-label="Durum"><span class="badge<%= tone ? ' badge--' + tone : '' %>"><%= labels.tr(labels.DEKONT_STATUS_TR, dk.status) %></span><% if (err) { %><div class="cell-sub break"><%= err %></div><% } %></td>
+              <td data-label="Güven" class="num"><%= dk.aiConfidence === null || dk.aiConfidence === undefined ? '—' : '%' + Math.round(dk.aiConfidence * 100) %></td>
+              <td data-label="Yüklenme" class="num" title="<%= fmt.dateTime(dk.createdAt) %>"><%= fmt.ago(dk.createdAt) %></td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
       </div>
-      <div class="data-row__end"><span class="badge badge--muted"><%= e.count %></span></div>
-    </div>
-    <% }) %>
+      <% } %>
+      <%- include('pager', { pagination, basePath: '/ops/dekonts', query: filters }) %>
+    </section>
+
+    <section class="panel" aria-labelledby="err-t">
+      <div class="panel__head"><div><h2 class="panel__title" id="err-t">En sık okuma hataları</h2><p class="panel__sub">Tüm zamanlar</p></div></div>
+      <% if (!(summary?.topErrors || []).length) { %>
+        <div class="empty"><p class="empty__title">Kayıtlı okuma hatası yok</p></div>
+      <% } else { %>
+      <ul class="check-list">
+        <% summary.topErrors.forEach(e => { %><li><span class="check-list__label break"><%= e.error %></span><span class="num"><%= fmt.num(e.count) %></span></li><% }) %>
+      </ul>
+      <% } %>
+    </section>
   </div>
 </div>
-<% } %>
-
-<% if (!dekonts.length) { %>
-<div class="card"><div class="empty-state"><p class="empty-state__title">Dekont kaydı yok</p></div></div>
-<% } else { %>
-<div class="data-row-list">
-  <% dekonts.forEach(d => { %>
-  <div class="data-row" style="cursor:default">
-    <div class="data-row__avatar"><%- include('icon', { name: 'dekont' }) %></div>
-    <div class="data-row__body">
-      <p class="data-row__title"><%= d.building?.name || '—' %></p>
-      <p class="data-row__meta"><%= d.parsedAmount != null ? Number(d.parsedAmount).toLocaleString('tr-TR') + ' ₺' : '—' %> · <%= new Date(d.createdAt).toLocaleDateString('tr-TR') %></p>
-    </div>
-    <div class="data-row__end">
-      <span class="badge badge--<%= d.status === 'NEEDS_MANAGER_REVIEW' ? 'warning' : 'muted' %>"><%= labels.DEKONT_STATUS_TR[d.status] || d.status %></span>
-      <% if (d.aiConfidence) { %><span class="text-muted" style="font-size:var(--font-size-xs)"><%= (d.aiConfidence * 100).toFixed(0) %>%</span><% } %>
-    </div>
-  </div>
-  <% }) %>
-</div>
-<% } %>
-
-<%- include('./pagination', { pagination, basePath: '/ops/dekonts', query: filters }) %>
-
-<script>
-(function(){
-  const data = <%- JSON.stringify(summary.byStatus || []) %>;
-  if (typeof Chart !== 'undefined' && data.length) {
-    Chart.defaults.color = '#a1a1aa';
-    new Chart(document.getElementById('dekontStatusChart'), {
-      type: 'bar',
-      data: { labels: data.map(d=>d.status), datasets: [{ data: data.map(d=>d.count), backgroundColor: '#6366f1', borderRadius: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#27272a' } }, x: { grid: { display: false } } } }
-    });
-  }
-})();
-</script>

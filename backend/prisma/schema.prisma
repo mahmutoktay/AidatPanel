@@ -284,7 +284,7 @@ model Due {
   dekontAllocations DekontDueAllocation[]
 
   @@index([apartmentId])
-  @@index([apartmentId, year, month])
+  @@unique([apartmentId, year, month])
   @@index([status, dueDate])
 }
 
@@ -592,7 +592,9 @@ model DekontDueAllocation {
 
 enum AdminRole {
   SUPER_ADMIN
+  OPERATIONS
   SUPPORT
+  VIEWER
 }
 
 model AdminUser {
@@ -606,10 +608,55 @@ model AdminUser {
   lastLoginAt   DateTime?
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
+  /// AES-256-GCM ile şifreli TOTP anahtarı (utils/adminCrypto.js)
+  totpSecret        String?
+  totpEnabledAt     DateTime?
+  /// SHA-256 özetli tek kullanımlık kurtarma kodları
+  totpRecoveryCodes String[]            @default([])
+  failedLoginCount  Int                 @default(0)
+  lockedUntil       DateTime?
+  passwordChangedAt DateTime?
+  invitedById       String?
   auditLogs     AdminAuditLog[]
   promoGrants   PromoGrant[]
   notifications AdminNotification[]
   dbBackups     DbBackup[]
+  sessions      AdminSession[]
+  invitesSent   AdminInvite[]       @relation("AdminInviteInviter")
+}
+
+/// Admin panel oturumu: refresh rotasyonu ve uzaktan sonlandırma için.
+model AdminSession {
+  id          String    @id @default(uuid())
+  adminId     String
+  admin       AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  refreshHash String
+  userAgent   String?
+  ipAddress   String?
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime  @default(now())
+  expiresAt   DateTime
+  revokedAt   DateTime?
+
+  @@index([adminId, revokedAt])
+}
+
+/// Ekip daveti veya mevcut üyeye şifre belirleme bağlantısı (targetAdminId dolu).
+model AdminInvite {
+  id            String    @id @default(uuid())
+  email         String
+  name          String?
+  role          AdminRole @default(SUPPORT)
+  tokenHash     String    @unique
+  invitedById   String
+  invitedBy     AdminUser @relation("AdminInviteInviter", fields: [invitedById], references: [id], onDelete: Cascade)
+  targetAdminId String?
+  expiresAt     DateTime
+  acceptedAt    DateTime?
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([email])
 }
 
 model AdminAuditLog {
@@ -704,6 +751,7 @@ model DuePayment {
   note      String?
   createdAt DateTime @default(now())
 
+  @@unique([dekontId, dueId])
   @@index([dueId])
   @@index([dekontId])
 }

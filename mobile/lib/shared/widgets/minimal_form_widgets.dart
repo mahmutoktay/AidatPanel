@@ -6,6 +6,8 @@ import '../../core/theme/app_sizes.dart';
 import '../../features/profile/presentation/theme/profile_settings_ui.dart';
 import 'action_chevron.dart';
 import 'app_back_button.dart';
+import '../../l10n/strings.g.dart';
+import '../../core/utils/tr_text_case.dart';
 
 /// Bölüm başlığı — uppercase gri, geniş letter-spacing.
 class MinimalSectionLabel extends StatelessWidget {
@@ -19,7 +21,7 @@ class MinimalSectionLabel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(title.toUpperCase(), style: ProfileSettingsUi.fieldLabelUppercase),
+        Text(title.toUpperCaseUi(), style: ProfileSettingsUi.fieldLabelUppercase),
         if (subtitle != null) ...[
           const SizedBox(height: AppSizes.spacingXS),
           Text(
@@ -110,17 +112,19 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
   }
 
   String get _displayLabel => widget.required
-      ? '${widget.label.toUpperCase()} *'
-      : widget.label.toUpperCase();
+      ? '${widget.label.toUpperCaseUi()} *'
+      : widget.label.toUpperCaseUi();
 
-  double get _fieldLabelSlotHeight {
+  /// Sistem yazı ölçeği hesaba katılır; büyük yazıda etiket kesilmesin. [UX-35]
+  double _fieldLabelSlotHeight(BuildContext context) {
     final style = ProfileSettingsUi.fieldLabelUppercase;
     final fontSize = style.fontSize ?? 11;
     final lineHeight = style.height ?? 1.2;
-    return fontSize * lineHeight * widget.labelMinLines;
+    final scaled = MediaQuery.textScalerOf(context).scale(fontSize);
+    return scaled * lineHeight * widget.labelMinLines;
   }
 
-  Widget _buildLabel() {
+  Widget _buildLabel(BuildContext context) {
     final label = Text(
       _displayLabel,
       style: ProfileSettingsUi.fieldLabelUppercase,
@@ -131,7 +135,7 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
     if (widget.labelMinLines <= 1) return label;
 
     return SizedBox(
-      height: _fieldLabelSlotHeight,
+      height: _fieldLabelSlotHeight(context),
       child: Align(alignment: Alignment.centerLeft, child: label),
     );
   }
@@ -173,7 +177,7 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildLabel(),
+                _buildLabel(context),
                 const SizedBox(height: 2),
                 TextFormField(
                   controller: widget.controller,
@@ -204,7 +208,7 @@ class _MinimalTextFieldState extends State<MinimalTextField> {
                     counterText: widget.maxLength != null ? null : '',
                     errorStyle: ProfileSettingsUi.fieldLabel.copyWith(
                       color: ProfileSettingsUi.danger,
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                   ),
                 ),
@@ -294,8 +298,8 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
   }
 
   String get _displayLabel => widget.required
-      ? '${widget.label.toUpperCase()} *'
-      : widget.label.toUpperCase();
+      ? '${widget.label.toUpperCaseUi()} *'
+      : widget.label.toUpperCaseUi();
 
   @override
   Widget build(BuildContext context) {
@@ -366,7 +370,7 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
                     hintStyle: ProfileSettingsUi.fieldPlaceholder,
                     errorStyle: ProfileSettingsUi.fieldLabel.copyWith(
                       color: ProfileSettingsUi.danger,
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                   ),
                 ),
@@ -375,6 +379,7 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
           ),
           const SizedBox(width: AppSizes.spacingXS),
           IconButton(
+            tooltip: _obscureText ? context.t.common.showPassword : context.t.common.hidePassword,
             onPressed: widget.enabled
                 ? () => setState(() => _obscureText = !_obscureText)
                 : null,
@@ -444,8 +449,8 @@ class MinimalPickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasValue = value != null && value!.isNotEmpty;
     final displayLabel = required
-        ? '${label.toUpperCase()} *'
-        : label.toUpperCase();
+        ? '${label.toUpperCaseUi()} *'
+        : label.toUpperCaseUi();
 
     final content = Material(
       color: Colors.transparent,

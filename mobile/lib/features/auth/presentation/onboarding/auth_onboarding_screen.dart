@@ -1479,6 +1479,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                 decoration: InputDecoration(
                   labelText: context.t.features.auth.password,
                   suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? context.t.common.showPassword : context.t.common.hidePassword,
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_off
@@ -1499,6 +1500,7 @@ class _AuthOnboardingScreenState extends ConsumerState<AuthOnboardingScreen> {
                   decoration: InputDecoration(
                     labelText: context.t.features.auth.confirmPassword,
                     suffixIcon: IconButton(
+                      tooltip: _obscureConfirmPassword ? context.t.common.showPassword : context.t.common.hidePassword,
                       icon: Icon(
                         _obscureConfirmPassword
                             ? Icons.visibility_off

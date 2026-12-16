@@ -1,50 +1,46 @@
 import express from "express";
-import { adminApi, cookieHeader } from "../services/apiClient.js";
-import { renderPage } from "../utils/renderPage.js";
+import { api } from "../services/apiClient.js";
+import { renderPage, collectErrors } from "../utils/renderPage.js";
+import { requirePermission } from "../middleware/requireAdminSession.js";
+import { DEKONT_STATUS_TR } from "../utils/enumLabels.js";
 
 const router = express.Router();
 
-router.get("/dekonts", async (req, res) => {
-  const { status, lowConfidence, page = 1 } = req.query;
+router.get("/dekonts", requirePermission("dekonts.view"), async (req, res) => {
+  const status = DEKONT_STATUS_TR[req.query.status] ? req.query.status : undefined;
+  const lowConfidence = req.query.lowConfidence === "true" ? "true" : undefined;
+  const page = Math.max(1, Number(req.query.page) || 1);
   const [summary, list] = await Promise.all([
-    adminApi("/dekonts/summary", { cookies: cookieHeader(req) }),
-    adminApi("/dekonts", {
-      cookies: cookieHeader(req),
-      query: { status, lowConfidence, page, limit: 25 },
-    }),
+    api(req, "/dekonts/summary"),
+    api(req, "/dekonts", { query: { status, lowConfidence, page, limit: 25 } }),
   ]);
-
   await renderPage(res, "ops-dekonts-body", {
-    title: "Dekont Operasyonları",
-    admin: req.admin,
-    summary: summary.json?.data || {},
-    dekonts: list.json?.data?.items || [],
-    pagination: list.json?.data || {},
+    title: "Dekont kuyruğu",
+    crumbs: [{ label: "Operasyon" }, { label: "Dekont kuyruğu" }],
+    summary: summary.ok ? summary.json.data : null,
+    items: list.ok ? list.json.data.items : [],
+    pagination: list.ok ? list.json.data : {},
     filters: { status, lowConfidence },
-    currentPath: "/ops/dekonts",
-    includeCharts: true,
+    errors: collectErrors(summary, list),
   });
 });
 
-router.get("/tickets", async (req, res) => {
-  const { moderation, page = 1 } = req.query;
+router.get("/tickets", requirePermission("tickets.view"), async (req, res) => {
+  const moderation = ["reported", "needsReview"].includes(req.query.moderation) ? req.query.moderation : undefined;
+  const status = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"].includes(req.query.status) ? req.query.status : undefined;
+  const page = Math.max(1, Number(req.query.page) || 1);
   const [summary, list] = await Promise.all([
-    adminApi("/tickets/summary", { cookies: cookieHeader(req) }),
-    adminApi("/tickets", {
-      cookies: cookieHeader(req),
-      query: { moderation, page, limit: 25 },
-    }),
+    api(req, "/tickets/summary"),
+    api(req, "/tickets", { query: { moderation, status, page, limit: 25 } }),
   ]);
-
   await renderPage(res, "ops-tickets-body", {
-    title: "Talep Moderasyonu",
-    admin: req.admin,
-    summary: summary.json?.data || {},
-    tickets: list.json?.data?.items || [],
-    pagination: list.json?.data || {},
-    filters: { moderation },
-    currentPath: "/ops/tickets",
-    includeCharts: false,
+    title: "Talep moderasyonu",
+    crumbs: [{ label: "Operasyon" }, { label: "Talep moderasyonu" }],
+    summary: summary.ok ? summary.json.data : null,
+    items: list.ok ? list.json.data.items : [],
+    pagination: list.ok ? list.json.data : {},
+    filters: { moderation, status },
+    errors: collectErrors(summary, list),
   });
 });
 

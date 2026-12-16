@@ -45,7 +45,7 @@ class NotificationIconBody extends ConsumerWidget {
         style: AppTypography.caption.copyWith(
           color: Colors.white,
           fontWeight: FontWeight.w800,
-          fontSize: 10,
+          fontSize: 14,
           height: 1.1,
         ),
       ),

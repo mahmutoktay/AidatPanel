@@ -15,6 +15,7 @@ import '../../data/buildings_store.dart';
 import '../../domain/entities/collection_preset_entity.dart';
 import '../utils/collection_preset_display.dart';
 import '../utils/collection_usage_label.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 enum _IbanEntryMode { saved, manual }
 
@@ -434,7 +435,7 @@ class _CollectionPresetPickerSheetState
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSizes.spacingL),
                 child: Text(
-                  t.savedListSectionLabel.toUpperCase(),
+                  t.savedListSectionLabel.toUpperCaseUi(),
                   style: ProfileSettingsUi.fieldLabelUppercase,
                 ),
               ),
@@ -555,20 +556,20 @@ class _PresetSelectTile extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         IbanUtils.formatDisplay(preset.collectionIban),
-                        style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                        style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                       ),
                     ],
                     for (final row in detailRows) ...[
                       const SizedBox(height: 6),
-                      RichText(
-                        text: TextSpan(
-                          style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+                      Text.rich(
+                        TextSpan(
+                          style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                           children: [
                             TextSpan(text: '${row.label} '),
                             TextSpan(
                               text: row.value,
                               style: ProfileSettingsUi.fieldValue.copyWith(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -607,7 +608,7 @@ class _PresetSelectTile extends StatelessWidget {
                               style: ProfileSettingsUi.fieldLabel.copyWith(
                                 color: AppColors.statusGreen,
                                 fontWeight: FontWeight.w700,
-                                fontSize: 12,
+                                fontSize: 14,
                               ),
                             ),
                           ],

@@ -7,10 +7,9 @@ import {
   endOfDueDayIstanbul,
   getIstanbulYearMonth,
 } from "../utils/trDueDate.js";
+import { roundMoney } from "../utils/money.js";
 
-export function roundMoney(value) {
-  return Math.round(Number(value) * 100) / 100;
-}
+export { roundMoney };
 
 export function nextPeriod(month, year) {
   const m = parseInt(String(month), 10);

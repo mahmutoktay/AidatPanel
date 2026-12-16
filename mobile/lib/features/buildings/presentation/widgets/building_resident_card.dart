@@ -8,6 +8,8 @@ import '../../../../shared/widgets/user_profile_avatar.dart';
 import '../../../apartments/domain/entities/apartment_entity.dart';
 import '../utils/apartment_ui_utils.dart';
 import 'building_summary_card.dart';
+import '../../../../core/utils/app_currency_format.dart';
+import '../../../dues/presentation/widgets/due_status_badge.dart';
 
 class BuildingResidentCard extends StatelessWidget {
   final ApartmentEntity apt;
@@ -174,7 +176,7 @@ class _OccupiedResidentCard extends StatelessWidget {
         ApartmentUiUtils.getDuesStatusInfo(context, apt.paymentStatus);
     final apartmentLabel =
         ApartmentUiUtils.formatApartmentLabel(context, apt.apartmentNumber);
-    final duesText = '₺${apt.monthlyDues.toStringAsFixed(0)}';
+    final duesText = AppCurrencyFormat.formatAuto(apt.monthlyDues);
 
     const tileRadius = BorderRadius.all(Radius.circular(20));
 
@@ -200,7 +202,10 @@ class _OccupiedResidentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (showSelection) ...[
-                  SizedBox(
+                  // Seçim durumu ekran okuyucuya da bildirilir. [UX-29]
+                  Semantics(
+                    checked: selected,
+                    child: SizedBox(
                     width: AppSizes.minTouchTarget,
                     height: AppSizes.minTouchTarget,
                     child: Icon(
@@ -212,6 +217,7 @@ class _OccupiedResidentCard extends StatelessWidget {
                           : AppColors.textSecondary,
                       size: 28,
                     ),
+                  ),
                   ),
                   const SizedBox(width: AppSizes.spacingS),
                 ],
@@ -249,10 +255,11 @@ class _OccupiedResidentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                _StatusChip(
+                DueStatusBadge(
                   label: duesStatus.label,
-                  color: duesStatus.color,
-                  backgroundColor: duesStatus.bgColor,
+                  foreground: duesStatus.color,
+                  background: duesStatus.bgColor,
+                  maxWidth: 120,
                 ),
               ],
             ),
@@ -293,7 +300,6 @@ class _OccupiedResidentCard extends StatelessWidget {
                           style: AppTypography.caption.copyWith(
                             color: AppColors.mutedText,
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -335,42 +341,6 @@ class _OccupiedResidentCard extends StatelessWidget {
         borderRadius: tileRadius,
         onTap: onShowDetails,
         child: card,
-      ),
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({
-    required this.label,
-    required this.color,
-    required this.backgroundColor,
-  });
-
-  final String label;
-  final Color color;
-  final Color backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 120),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.caption.copyWith(
-          color: color,
-          fontWeight: FontWeight.w700,
-          fontSize: 13,
-          height: 1.2,
-        ),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
       ),
     );
   }

@@ -32,7 +32,7 @@ export const getSiteReport = asyncHandler(async (req, res) => {
     const slug = sanitizeFilenamePart(data.site.name);
     filename = `site-rapor-yillik-${slug}-${data.period.year}.pdf`;
   } else {
-    throw new HttpError(400, "Gecerli bir rapor turu secin (monthly veya annual).");
+    throw new HttpError(400, "Rapor türü seçin: aylık veya yıllık.");
   }
 
   res.setHeader("Content-Type", "application/pdf");

@@ -31,7 +31,12 @@ export async function getSiteAggregationService(siteId, managerId, { month, year
       month: m,
       year: y,
     },
-    select: { amount: true, status: true, currency: true },
+    select: {
+      amount: true,
+      status: true,
+      currency: true,
+      payments: { select: { amount: true } },
+    },
   });
 
   const summary = summarizeDues(dues);

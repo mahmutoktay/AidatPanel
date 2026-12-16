@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'auth_form_styles.dart';
+import '../../l10n/strings.g.dart';
 
 /// Password input field with visibility toggle
 class PasswordField extends StatelessWidget {
@@ -53,20 +54,23 @@ class PasswordField extends StatelessWidget {
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
           autofillHints: autofillHints,
-          decoration: _buildDecoration(),
+          decoration: _buildDecoration(context),
         ),
         ...?passwordCriteria != null ? [passwordCriteria!] : null,
       ],
     );
   }
 
-  InputDecoration _buildDecoration() {
+  InputDecoration _buildDecoration(BuildContext context) {
     if (whiteBackground) {
       return AuthFormStyles.whiteField(
         labelText: labelText,
         hintText: hintText ?? '••••••••',
         prefixIcon: const Icon(Icons.lock_outlined),
         suffixIcon: IconButton(
+          tooltip: obscureText
+              ? context.t.common.showPassword
+              : context.t.common.hidePassword,
           icon: Icon(obscureText ? Icons.visibility_off : Icons.visibility),
           onPressed: onToggleVisibility,
         ),
@@ -79,6 +83,9 @@ class PasswordField extends StatelessWidget {
       hintText: hintText ?? '••••••••',
       prefixIcon: const Icon(Icons.lock_outlined),
       suffixIcon: IconButton(
+          tooltip: obscureText
+              ? context.t.common.showPassword
+              : context.t.common.hidePassword,
         icon: Icon(obscureText ? Icons.visibility_off : Icons.visibility),
         onPressed: onToggleVisibility,
       ),

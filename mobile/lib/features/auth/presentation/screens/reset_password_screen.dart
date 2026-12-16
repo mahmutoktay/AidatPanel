@@ -330,6 +330,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   size: AppSizes.iconSize,
                 ),
                 suffixIcon: IconButton(
+                  tooltip: _obscureNew ? context.t.common.showPassword : context.t.common.hidePassword,
                   icon: Icon(
                     _obscureNew ? Icons.visibility_off : Icons.visibility,
                     size: AppSizes.iconSize,
@@ -354,6 +355,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   size: AppSizes.iconSize,
                 ),
                 suffixIcon: IconButton(
+                  tooltip: _obscureConfirm ? context.t.common.showPassword : context.t.common.hidePassword,
                   icon: Icon(
                     _obscureConfirm ? Icons.visibility_off : Icons.visibility,
                     size: AppSizes.iconSize,

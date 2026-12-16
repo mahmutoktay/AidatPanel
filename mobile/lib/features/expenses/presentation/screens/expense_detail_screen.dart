@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/utils/app_currency_format.dart';
@@ -154,13 +153,12 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
   String _formatAmount(
     BuildContext context,
     ExpenseEntity expense,
-    NumberFormat currencyFormat,
   ) {
     final value = expense.amount ?? expense.parsedAmount;
     if (value == null) {
       return context.t.features.expenses.amountPending;
     }
-    return currencyFormat.format(value);
+    return AppCurrencyFormat.format(value);
   }
 
   Widget _buildFileIcon(IconData icon, Color color) {
@@ -210,6 +208,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
               ),
             ),
             IconButton(
+              tooltip: context.t.common.refresh,
               onPressed: () => _loadFile(url),
               icon: const Icon(Icons.refresh),
               color: AppColors.brand,
@@ -228,7 +227,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
         children: [
           _buildFileIcon(
             isPdf ? Icons.picture_as_pdf_outlined : Icons.image_outlined,
-            isPdf ? Colors.red[700]! : AppColors.brand,
+            isPdf ? AppColors.error : AppColors.brand,
           ),
           const SizedBox(width: AppSizes.spacingM),
           Expanded(
@@ -287,7 +286,6 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
   Widget _buildHeaderCard(
     BuildContext context,
     ExpenseEntity expense,
-    NumberFormat currencyFormat,
     String createdAtDate,
     String expenseDate,
   ) {
@@ -347,7 +345,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
           Divider(height: 1, color: AppColors.border.withValues(alpha: 0.5)),
           const SizedBox(height: AppSizes.spacingM),
           Text(
-            '${context.t.features.dekont.amount}: ${_formatAmount(context, expense, currencyFormat)}',
+            '${context.t.features.dekont.amount}: ${_formatAmount(context, expense)}',
             style: AppTypography.h3.copyWith(
               fontWeight: FontWeight.w700,
               color: AppColors.error,
@@ -397,7 +395,6 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
       );
     }
 
-    final currencyFormat = AppCurrencyFormat.standard();
     final createdAtDate = AppDateFormat.dateTimeMedium(expense.createdAt);
     final expenseDate = AppDateFormat.dateMedium(expense.date);
 
@@ -414,7 +411,6 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
               child: _buildHeaderCard(
                 context,
                 expense,
-                currencyFormat,
                 createdAtDate,
                 expenseDate,
               ),

@@ -13,7 +13,22 @@ export function toMoneyDecimal(value) {
 }
 
 /**
- * @param {Array<{ amount: unknown, status: string }>} dues
+ * Aidatın tahsil edilen kısmı. `payments` verilmişse DuePayment toplamı esas alınır
+ * (kısmi ödemeler dahil, tutarı aşmaz); verilmemişse ya da eski PAID kayıtta hiç
+ * ödeme satırı yoksa durumdan türetilir [ARC-06].
+ * @param {{ amount: unknown, status: string, payments?: Array<{ amount: unknown }> }} due
+ */
+export function collectedAmountOfDue(due) {
+  if (due.status === "WAIVED") return 0;
+  const amt = toMoneyDecimal(due.amount);
+  if (!Array.isArray(due.payments)) return due.status === "PAID" ? amt : 0;
+  if (due.payments.length === 0) return due.status === "PAID" ? amt : 0;
+  const paid = due.payments.reduce((sum, p) => sum + toMoneyDecimal(p.amount), 0);
+  return Math.min(Math.round(paid * 100) / 100, amt);
+}
+
+/**
+ * @param {Array<{ amount: unknown, status: string, payments?: Array<{ amount: unknown }> }>} dues
  */
 export function summarizeDues(dues) {
   let expected = 0;
@@ -28,18 +43,20 @@ export function summarizeDues(dues) {
 
   for (const due of dues) {
     const amt = toMoneyDecimal(due.amount);
+    const paid = collectedAmountOfDue(due);
+    const remaining = Math.round((amt - paid) * 100) / 100;
     expected += amt;
+    collected += paid;
     switch (due.status) {
       case "PAID":
-        collected += amt;
         paidCount += 1;
         break;
       case "OVERDUE":
-        overdueAmount += amt;
+        overdueAmount += remaining;
         overdueCount += 1;
         break;
       case "PENDING":
-        pendingAmount += amt;
+        pendingAmount += remaining;
         pendingCount += 1;
         break;
       case "WAIVED":

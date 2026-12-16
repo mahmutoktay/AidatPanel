@@ -3,8 +3,10 @@ import { HttpError } from "../../utils/httpError.js";
 import { maskEmail, maskPhone, adminDisplayEmail, adminDisplayPhone, adminDisplayName } from "../../utils/piiMasking.js";
 import { writeAdminAuditLog } from "./adminAuditService.js";
 import { requestPasswordResetService } from "../passwordResetService.js";
-import { revokeAllUserSessions } from "../sessionService.js";
-import bcrypt from "bcryptjs";
+import {
+  anonymizeUserInTx,
+  finalizeAnonymization,
+} from "../me/accountAnonymizationService.js";
 
 function buildUserSearchWhere({ q, role, deleted, hasSubscription }) {
   const where = {};
@@ -108,7 +110,15 @@ export async function getAdminUserDetailService(adminId, userId, ipAddress) {
     ipAddress,
   });
 
-  return user;
+  // Never expose credentials or device tokens to the admin panel. [SEC-02]
+  const {
+    passwordHash: _passwordHash,
+    fcmToken: _fcmToken,
+    firebaseUid: _firebaseUid,
+    refreshTokenVersion: _refreshTokenVersion,
+    ...safeUser
+  } = user;
+  return safeUser;
 }
 
 export async function adminResetPasswordService(adminId, userId, ipAddress) {
@@ -135,7 +145,7 @@ export async function adminResetPasswordService(adminId, userId, ipAddress) {
 
 export async function adminCloseAccountService(adminId, userId, { reason, forceManager = false }, adminRole, ipAddress) {
   if (adminRole !== "SUPER_ADMIN") {
-    throw new HttpError(403, "Hesap kapatma yalnızca SUPER_ADMIN tarafından yapılabilir.");
+    throw new HttpError(403, "Hesap kapatma yalnızca Süper Admin tarafından yapılabilir.");
   }
   if (!reason || reason.trim().length < 5) {
     throw new HttpError(400, "Kapatma gerekçesi en az 5 karakter olmalıdır.");
@@ -152,36 +162,19 @@ export async function adminCloseAccountService(adminId, userId, { reason, forceM
   if (!forceManager && (user._count.managedBuildings > 0 || user._count.managedSites > 0)) {
     throw new HttpError(
       409,
-      "Yönettiği bina/site varken hesap kapatılamaz. forceManager=true ile SUPER_ADMIN override gerekir."
+      "Bu yöneticinin yönettiği bina veya site var. Kapatmak için \"Binaları olsa da kapat\" seçeneğini işaretleyin."
     );
   }
 
-  const ghostEmail = `deleted.${user.id}@closed.aidatpanel.invalid`;
-  const random = await bcrypt.hash(`${user.id}:${Date.now()}`, 4);
-
-  await prisma.$transaction(async (tx) => {
-    await tx.passwordResetToken.deleteMany({ where: { userId } });
-    await tx.user.update({
-      where: { id: userId },
-      data: {
-        deletedAt: new Date(),
-        email: ghostEmail,
-        phone: null,
-        name: "Silinmiş kullanıcı",
-        passwordHash: random,
-        apartmentId: null,
-        fcmToken: null,
-        profilePicture: null,
-        refreshTokenVersion: { increment: 1 },
-      },
-    });
+  const cleanup = await prisma.$transaction(async (tx) => {
+    const result = await anonymizeUserInTx(tx, user);
     await tx.subscription.updateMany({
       where: { userId },
       data: { status: "CANCELLED" },
     });
+    return result;
   });
-
-  await revokeAllUserSessions(userId);
+  await finalizeAnonymization(cleanup);
 
   await writeAdminAuditLog({
     adminId,

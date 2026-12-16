@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../apartments/domain/entities/apartment_entity.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 class StatusInfo {
   final String label;
@@ -56,8 +58,8 @@ class ApartmentUiUtils {
       case PaymentStatus.pending:
         return StatusInfo(
           label: context.t.common.pendingStatus,
-          color: AppColors.warning,
-          bgColor: AppColors.warning.withValues(alpha: 0.12),
+          color: AppColors.warningText,
+          bgColor: AppColors.warningBg,
         );
       case PaymentStatus.overdue:
         return StatusInfo(
@@ -95,14 +97,12 @@ class ApartmentUiUtils {
   static String initialsFromName(String name) {
     final parts = name.trim().split(' ').where((p) => p.isNotEmpty).toList();
     if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCaseTr();
     }
-    return parts.isNotEmpty ? parts[0][0].toUpperCase() : '?';
+    return parts.isNotEmpty ? parts[0][0].toUpperCaseTr() : '?';
   }
 
   static String formatShortDate(DateTime d) {
-    final day = d.day.toString().padLeft(2, '0');
-    final month = d.month.toString().padLeft(2, '0');
-    return '$day.$month.${d.year}';
+    return AppDateFormat.dateNumeric(d);
   }
 }

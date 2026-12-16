@@ -79,6 +79,24 @@ class Translations$common$en {
 	/// en: 'Close'
 	String get close => 'Close';
 
+	/// en: 'Show password'
+	String get showPassword => 'Show password';
+
+	/// en: 'Previous month'
+	String get previousMonth => 'Previous month';
+
+	/// en: 'Next month'
+	String get nextMonth => 'Next month';
+
+	/// en: 'Hide password'
+	String get hidePassword => 'Hide password';
+
+	/// en: 'Download'
+	String get download => 'Download';
+
+	/// en: 'Refresh'
+	String get refresh => 'Refresh';
+
 	/// en: 'Yes'
 	String get yes => 'Yes';
 
@@ -172,14 +190,14 @@ class Translations$common$en {
 	/// en: 'You can change the app appearance here.'
 	String get themeSheetDescription => 'You can change the app appearance here.';
 
-	/// en: 'Light'
-	String get themeLightSubtitle => 'Light';
+	/// en: 'Light theme'
+	String get themeLightSubtitle => 'Light theme';
 
-	/// en: 'Dark'
-	String get themeDarkSubtitle => 'Dark';
+	/// en: 'Dark theme'
+	String get themeDarkSubtitle => 'Dark theme';
 
-	/// en: 'System'
-	String get themeSystemSubtitle => 'System';
+	/// en: 'Device setting'
+	String get themeSystemSubtitle => 'Device setting';
 
 	/// en: 'Turkish'
 	String get turkish => 'Turkish';
@@ -223,8 +241,8 @@ class Translations$common$en {
 	/// en: 'Token Expiry Check (Test)'
 	String get tokenExpiryTest => 'Token Expiry Check (Test)';
 
-	/// en: 'Token EXPIRED! Redirecting to login screen.'
-	String get tokenExpired => 'Token EXPIRED! Redirecting to login screen.';
+	/// en: 'Your session has ended. Taking you to the sign-in screen.'
+	String get tokenExpired => 'Your session has ended. Taking you to the sign-in screen.';
 
 	/// en: 'Token active! Remaining time'
 	String get tokenActive => 'Token active! Remaining time';
@@ -246,8 +264,8 @@ class Translations$common$en {
 
 	late final Translations$common$api$en api = Translations$common$api$en._(_root);
 
-	/// en: 'The server is currently busy. We'll retry shortly.'
-	String get rateLimitHint => 'The server is currently busy. We\'ll retry shortly.';
+	/// en: 'Too many requests in a short time. The information will reload in a moment.'
+	String get rateLimitHint => 'Too many requests in a short time. The information will reload in a moment.';
 
 	/// en: 'Try Again'
 	String get tryAgain => 'Try Again';
@@ -1134,8 +1152,8 @@ class Translations$common$en {
 	/// en: 'Could not change password. Try again.'
 	String get changePasswordFailed => 'Could not change password. Try again.';
 
-	/// en: 'Current password is incorrect.'
-	String get changePasswordWrongCurrent => 'Current password is incorrect.';
+	/// en: 'Your current password is incorrect. Check it and try again.'
+	String get changePasswordWrongCurrent => 'Your current password is incorrect. Check it and try again.';
 
 	/// en: 'You can change the application language here.'
 	String get languageSheetDescription => 'You can change the application language here.';
@@ -1266,6 +1284,15 @@ class Translations$common$en {
 	String get kNew => 'New';
 
 	late final Translations$common$errorKeys$en errorKeys = Translations$common$errorKeys$en._(_root);
+
+	/// en: 'Clear'
+	String get clearField => 'Clear';
+
+	/// en: 'Subscription needed'
+	String get subscriptionLimitTitle => 'Subscription needed';
+
+	/// en: 'Go to subscription'
+	String get goToSubscription => 'Go to subscription';
 }
 
 // Path: validation
@@ -1288,8 +1315,8 @@ class Translations$validation$en {
 	/// en: 'Phone number cannot be empty'
 	String get phoneRequired => 'Phone number cannot be empty';
 
-	/// en: 'Phone number must be 10 digits'
-	String get phoneInvalid => 'Phone number must be 10 digits';
+	/// en: 'Enter the phone number as 5XX XXX XX XX.'
+	String get phoneInvalid => 'Enter the phone number as 5XX XXX XX XX.';
 
 	/// en: 'Password cannot be empty'
 	String get passwordRequired => 'Password cannot be empty';
@@ -1329,6 +1356,18 @@ class Translations$validation$en {
 
 	/// en: 'Please enter a valid value'
 	String get field_invalid => 'Please enter a valid value';
+
+	/// en: 'Full name is required'
+	String get nameRequired => 'Full name is required';
+
+	/// en: 'Full name must be at least 2 characters'
+	String get nameTooShort => 'Full name must be at least 2 characters';
+
+	/// en: 'Full name can be at most 50 characters'
+	String get nameTooLong => 'Full name can be at most 50 characters';
+
+	/// en: 'Full name may only contain letters and spaces'
+	String get nameInvalid => 'Full name may only contain letters and spaces';
 }
 
 // Path: features
@@ -1499,8 +1538,8 @@ class Translations$common$api$en {
 	/// en: 'Check your internet connection and try again.'
 	String get networkError => 'Check your internet connection and try again.';
 
-	/// en: 'Could not reach the server. Try again later.'
-	String get serverError => 'Could not reach the server. Try again later.';
+	/// en: 'Something went wrong. Try again in a little while; if it continues, contact support.'
+	String get serverError => 'Something went wrong. Try again in a little while; if it continues, contact support.';
 
 	/// en: 'Please check the information you entered.'
 	String get validationError => 'Please check the information you entered.';
@@ -1511,8 +1550,8 @@ class Translations$common$api$en {
 	/// en: 'Your session has ended. Sign in again.'
 	String get unauthorized => 'Your session has ended. Sign in again.';
 
-	/// en: 'Too many attempts. Please wait a moment and try again.'
-	String get rateLimit => 'Too many attempts. Please wait a moment and try again.';
+	/// en: 'Too many attempts. For security, please wait a while (up to 1 hour), then try again.'
+	String get rateLimit => 'Too many attempts. For security, please wait a while (up to 1 hour), then try again.';
 
 	/// en: 'You do not have permission for this action.'
 	String get forbidden => 'You do not have permission for this action.';
@@ -1553,8 +1592,8 @@ class Translations$common$api$en {
 	/// en: 'This record already exists.'
 	String get recordConflict => 'This record already exists.';
 
-	/// en: 'A related record required for this action was not found.'
-	String get relatedRecordMissing => 'A related record required for this action was not found.';
+	/// en: 'A related record was not found. Refresh the list and try again.'
+	String get relatedRecordMissing => 'A related record was not found. Refresh the list and try again.';
 
 	/// en: 'Building not found or you do not have access.'
 	String get buildingAccessDenied => 'Building not found or you do not have access.';
@@ -1609,6 +1648,93 @@ class Translations$common$api$en {
 
 	/// en: 'This apartment already has a resident.'
 	String get apartmentAlreadyOccupied => 'This apartment already has a resident.';
+
+	/// en: 'This record was changed by another action. Refresh the list and try again.'
+	String get recordChanged => 'This record was changed by another action. Refresh the list and try again.';
+
+	/// en: 'This due has already been paid. Refresh the list to check.'
+	String get dueAlreadyPaid => 'This due has already been paid. Refresh the list to check.';
+
+	/// en: 'This due is waived; it cannot be marked as paid.'
+	String get dueWaived => 'This due is waived; it cannot be marked as paid.';
+
+	/// en: 'There is nothing left to pay on the selected dues. Refresh the list.'
+	String get dueNothingToPay => 'There is nothing left to pay on the selected dues. Refresh the list.';
+
+	/// en: 'This apartment has no resident; the due cannot be marked as paid.'
+	String get duePaidNeedsResident => 'This apartment has no resident; the due cannot be marked as paid.';
+
+	/// en: 'The selected due does not belong to this apartment. Refresh the list and select again.'
+	String get dueNotInApartment => 'The selected due does not belong to this apartment. Refresh the list and select again.';
+
+	/// en: 'The selected dues must belong to the same apartment.'
+	String get duesSameApartment => 'The selected dues must belong to the same apartment.';
+
+	/// en: 'Phone verification is invalid or has expired. Request a new code.'
+	String get phoneVerificationInvalid => 'Phone verification is invalid or has expired. Request a new code.';
+
+	/// en: 'This phone number belongs to a different type of account. Use another number.'
+	String get phoneUsedByOtherRole => 'This phone number belongs to a different type of account. Use another number.';
+
+	/// en: 'You have reached your building limit. Upgrade your subscription to add more buildings.'
+	String get buildingQuotaReached => 'You have reached your building limit. Upgrade your subscription to add more buildings.';
+
+	/// en: 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.'
+	String get subscriptionRequired => 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.';
+
+	/// en: 'Photos can only be added to open requests.'
+	String get ticketAttachmentClosed => 'Photos can only be added to open requests.';
+
+	/// en: 'This record cannot be deleted because other records depend on it. Remove those first.'
+	String get deleteBlockedByRelated => 'This record cannot be deleted because other records depend on it. Remove those first.';
+
+	/// en: 'Your account was not found or has been closed. Sign in or create a new account.'
+	String get accountClosed => 'Your account was not found or has been closed. Sign in or create a new account.';
+
+	/// en: 'The photo can be at most 5 MB. Choose a smaller photo.'
+	String get photoTooLarge => 'The photo can be at most 5 MB. Choose a smaller photo.';
+
+	/// en: 'This file type is not supported. Choose a JPG or PNG photo.'
+	String get photoTypeUnsupported => 'This file type is not supported. Choose a JPG or PNG photo.';
+
+	/// en: 'The image could not be read. Choose another photo.'
+	String get photoUnreadable => 'The image could not be read. Choose another photo.';
+
+	/// en: 'The file is too large. Choose a smaller file.'
+	String get fileTooLarge => 'The file is too large. Choose a smaller file.';
+
+	/// en: 'You do not have permission to manage this apartment.'
+	String get apartmentForbidden => 'You do not have permission to manage this apartment.';
+
+	/// en: 'The site has no apartments yet. Add a block first.'
+	String get siteHasNoApartments => 'The site has no apartments yet. Add a block first.';
+
+	/// en: 'The building has no apartments yet. Add apartments first.'
+	String get buildingHasNoApartments => 'The building has no apartments yet. Add apartments first.';
+
+	/// en: 'Upload a receipt first to split the expense across months.'
+	String get expenseSplitNeedsReceipt => 'Upload a receipt first to split the expense across months.';
+
+	/// en: 'Your ability to send requests is temporarily restricted. Talk to your manager for details.'
+	String get ticketRestricted => 'Your ability to send requests is temporarily restricted. Talk to your manager for details.';
+
+	/// en: 'At least one contact detail (email or phone) must remain on your account.'
+	String get contactRequired => 'At least one contact detail (email or phone) must remain on your account.';
+
+	/// en: 'Enter your current password to change your phone or email.'
+	String get currentPasswordRequired => 'Enter your current password to change your phone or email.';
+
+	/// en: 'To end the session on this device, use Sign out.'
+	String get currentSessionRevoke => 'To end the session on this device, use Sign out.';
+
+	/// en: 'The SMS could not be sent. Please try again in a little while.'
+	String get smsSendFailed => 'The SMS could not be sent. Please try again in a little while.';
+
+	/// en: 'Select a due before uploading a receipt.'
+	String get selectDueFirst => 'Select a due before uploading a receipt.';
+
+	/// en: 'You are not linked to an apartment yet. Ask your manager for an invite code.'
+	String get noApartmentLinked => 'You are not linked to an apartment yet. Ask your manager for an invite code.';
 }
 
 // Path: common.documentPreview
@@ -1670,11 +1796,11 @@ class Translations$common$friendlyError$en {
 	/// en: 'Session ended'
 	String get unauthorizedTitle => 'Session ended';
 
-	/// en: 'Please close the app and sign in again.'
-	String get unauthorizedMessage => 'Please close the app and sign in again.';
+	/// en: 'Your session has ended. Please sign in again.'
+	String get unauthorizedMessage => 'Your session has ended. Please sign in again.';
 
-	/// en: 'Cannot reach the server'
-	String get serverTitle => 'Cannot reach the server';
+	/// en: 'This can't be done right now'
+	String get serverTitle => 'This can\'t be done right now';
 
 	/// en: 'Please try again in a moment.'
 	String get serverMessage => 'Please try again in a moment.';
@@ -1972,6 +2098,21 @@ class Translations$common$errorKeys$en {
 
 	/// en: 'Gallery access permission was denied.'
 	String get galleryPermissionDenied => 'Gallery access permission was denied.';
+
+	/// en: 'Phone could not be verified. Request a new code and try again.'
+	String get otpVerifyFailed => 'Phone could not be verified. Request a new code and try again.';
+
+	/// en: 'Could not send the inappropriate content report. Try again.'
+	String get ticketReportFailed => 'Could not send the inappropriate content report. Try again.';
+
+	/// en: 'Could not load the request restriction. Try again.'
+	String get ticketRestrictionFetchFailed => 'Could not load the request restriction. Try again.';
+
+	/// en: 'Could not apply the request restriction. Try again.'
+	String get ticketRestrictionCreateFailed => 'Could not apply the request restriction. Try again.';
+
+	/// en: 'Could not lift the request restriction. Try again.'
+	String get ticketRestrictionLiftFailed => 'Could not lift the request restriction. Try again.';
 }
 
 // Path: features.buildings
@@ -2068,6 +2209,8 @@ class Translations$features$buildings$en {
 
 	late final Translations$features$buildings$collection$en collection = Translations$features$buildings$collection$en._(_root);
 	late final Translations$features$buildings$list$en list = Translations$features$buildings$list$en._(_root);
+	late final Translations$features$buildings$inviteTime$en inviteTime = Translations$features$buildings$inviteTime$en._(_root);
+	late final Translations$features$buildings$inviteShare$en inviteShare = Translations$features$buildings$inviteShare$en._(_root);
 }
 
 // Path: features.sites
@@ -2300,8 +2443,8 @@ class Translations$features$auth$en {
 	/// en: 'Apartment Management System'
 	String get appSubtitle => 'Apartment Management System';
 
-	/// en: 'Could not connect to server'
-	String get splashConnectionError => 'Could not connect to server';
+	/// en: 'Could not connect'
+	String get splashConnectionError => 'Could not connect';
 
 	/// en: 'Check your connection and try again.'
 	String get splashConnectionHint => 'Check your connection and try again.';
@@ -2372,8 +2515,8 @@ class Translations$features$auth$en {
 	/// en: 'Full Name'
 	String get name => 'Full Name';
 
-	/// en: 'Ex: Furkan Kaya'
-	String get nameHint => 'Ex: Furkan Kaya';
+	/// en: 'Ex: Jane Doe'
+	String get nameHint => 'Ex: Jane Doe';
 
 	/// en: 'Phone (Optional)'
 	String get phoneOptional => 'Phone (Optional)';
@@ -2709,6 +2852,99 @@ class Translations$features$tickets$en {
 
 	/// en: 'Issue fixed; verification completed.'
 	String get templateResolvedCheckText => 'Issue fixed; verification completed.';
+
+	/// en: 'Report inappropriate content'
+	String get reportInappropriate => 'Report inappropriate content';
+
+	/// en: 'Your report has been received'
+	String get reportSuccess => 'Your report has been received';
+
+	/// en: 'You cannot report your own content'
+	String get reportOwnContentBlocked => 'You cannot report your own content';
+
+	/// en: 'Reported'
+	String get badgeReported => 'Reported';
+
+	/// en: 'Needs review'
+	String get badgeNeedsReview => 'Needs review';
+
+	/// en: 'All'
+	String get moderationFilterAll => 'All';
+
+	/// en: 'Reported'
+	String get moderationFilterReported => 'Reported';
+
+	/// en: 'Needs review'
+	String get moderationFilterNeedsReview => 'Needs review';
+
+	/// en: 'Restrict new requests'
+	String get restrictionSheetTitle => 'Restrict new requests';
+
+	/// en: 'The resident cannot create new requests; past requests stay visible.'
+	String get restrictionSheetSubtitle => 'The resident cannot create new requests; past requests stay visible.';
+
+	/// en: 'Select a request for the reason'
+	String get restrictionSelectTicket => 'Select a request for the reason';
+
+	/// en: 'Please select a request for the reason'
+	String get restrictionTicketRequired => 'Please select a request for the reason';
+
+	/// en: 'No requests found for this resident.'
+	String get restrictionNoTickets => 'No requests found for this resident.';
+
+	/// en: 'Reason (shown to the resident)'
+	String get restrictionNoteLabel => 'Reason (shown to the resident)';
+
+	/// en: 'Write the reason briefly (at least 3 characters)'
+	String get restrictionNoteHint => 'Write the reason briefly (at least 3 characters)';
+
+	/// en: 'Reason must be at least 3 characters'
+	String get restrictionReasonTooShort => 'Reason must be at least 3 characters';
+
+	/// en: 'Restrict'
+	String get restrictionApplyAction => 'Restrict';
+
+	/// en: 'Restriction'
+	String get restrictionManageAction => 'Restriction';
+
+	/// en: 'Lift restriction'
+	String get restrictionLiftAction => 'Lift restriction';
+
+	/// en: 'Request submission restricted'
+	String get restrictionApplied => 'Request submission restricted';
+
+	/// en: 'Restriction lifted'
+	String get restrictionLifted => 'Restriction lifted';
+
+	/// en: 'Active restriction'
+	String get restrictionActiveTitle => 'Active restriction';
+
+	/// en: 'Quoted request'
+	String get restrictionQuotedTicket => 'Quoted request';
+
+	/// en: 'Manager note'
+	String get restrictionManagerNote => 'Manager note';
+
+	/// en: 'Ends: {expiresAt}'
+	String get restrictionEndsAt => 'Ends: {expiresAt}';
+
+	/// en: 'Your ability to submit new requests is temporarily restricted.'
+	String get restrictionBannerIntro => 'Your ability to submit new requests is temporarily restricted.';
+
+	/// en: 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.'
+	String get restrictionBannerBody => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.';
+
+	/// en: 'Report content'
+	String get reportConfirmTitle => 'Report content';
+
+	/// en: 'This content will be reported as inappropriate and reviewed. Continue?'
+	String get reportConfirmBody => 'This content will be reported as inappropriate and reviewed. Continue?';
+
+	/// en: 'Report'
+	String get reportConfirmAction => 'Report';
+
+	/// en: 'Long-press a message to report it as inappropriate.'
+	String get reportLongPressHint => 'Long-press a message to report it as inappropriate.';
 }
 
 // Path: features.dekont
@@ -2740,8 +2976,8 @@ class Translations$features$dekont$en {
 	/// en: 'Card payments coming soon.'
 	String get paymentCardComingSoon => 'Card payments coming soon.';
 
-	/// en: 'Upload receipt (jpg, png, webp, PDF — max 5 MB).'
-	String get uploadReceiptHint => 'Upload receipt (jpg, png, webp, PDF — max 5 MB).';
+	/// en: 'Upload receipt (jpg, png, webp, PDF — max 10 MB).'
+	String get uploadReceiptHint => 'Upload receipt (jpg, png, webp, PDF — max 10 MB).';
 
 	/// en: 'My Receipts'
 	String get myDekontsTitle => 'My Receipts';
@@ -2818,8 +3054,8 @@ class Translations$features$dekont$en {
 	/// en: 'You uploaded too many receipts in a short time. Please wait.'
 	String get errorUploadRateLimit => 'You uploaded too many receipts in a short time. Please wait.';
 
-	/// en: 'Receipt could not be saved on the server. Try again later.'
-	String get errorUploadServer => 'Receipt could not be saved on the server. Try again later.';
+	/// en: 'The receipt could not be saved. Try again in a little while.'
+	String get errorUploadServer => 'The receipt could not be saved. Try again in a little while.';
 
 	/// en: 'Please select a file.'
 	String get errorUploadFileRequired => 'Please select a file.';
@@ -2845,14 +3081,14 @@ class Translations$features$dekont$en {
 	/// en: 'Select a due to approve.'
 	String get errorReviewNeedDue => 'Select a due to approve.';
 
-	/// en: 'Receipt amount could not be read. Enter the amount to approve.'
-	String get errorReviewNeedAmount => 'Receipt amount could not be read. Enter the amount to approve.';
+	/// en: 'The amount could not be read from this receipt. Enter the paid amount to approve.'
+	String get errorReviewNeedAmount => 'The amount could not be read from this receipt. Enter the paid amount to approve.';
 
 	/// en: 'Amount to approve (₺)'
 	String get reviewAmountLabel => 'Amount to approve (₺)';
 
-	/// en: 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.'
-	String get reviewAmountRequiredHint => 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.';
+	/// en: 'The amount could not be read from this receipt. Enter the paid amount to approve.'
+	String get reviewAmountRequiredHint => 'The amount could not be read from this receipt. Enter the paid amount to approve.';
 
 	/// en: 'Amount to apply: {amount}'
 	String get reviewApplyAmount => 'Amount to apply: {amount}';
@@ -2995,6 +3231,18 @@ class Translations$features$dekont$en {
 	/// en: 'Reject'
 	String get reject => 'Reject';
 
+	/// en: 'Approve this receipt?'
+	String get reviewConfirmApproveTitle => 'Approve this receipt?';
+
+	/// en: '{amount} will be recorded as a payment on the dues. This cannot be undone.'
+	String get reviewConfirmApproveBody => '{amount} will be recorded as a payment on the dues. This cannot be undone.';
+
+	/// en: 'Reject this receipt?'
+	String get reviewConfirmRejectTitle => 'Reject this receipt?';
+
+	/// en: 'The resident will see that the receipt was rejected. This cannot be undone.'
+	String get reviewConfirmRejectBody => 'The resident will see that the receipt was rejected. This cannot be undone.';
+
 	/// en: 'Note (optional)'
 	String get reviewNote => 'Note (optional)';
 
@@ -3129,6 +3377,12 @@ class Translations$features$dekont$en {
 
 	/// en: 'Bank could not be read'
 	String get bankUnknown => 'Bank could not be read';
+
+	/// en: 'Send receipt'
+	String get submitReceipt => 'Send receipt';
+
+	/// en: 'Remove file'
+	String get removeFile => 'Remove file';
 }
 
 // Path: features.expenses
@@ -3292,8 +3546,8 @@ class Translations$features$expenses$en {
 	/// en: 'Could not pick a file'
 	String get receiptPickFailed => 'Could not pick a file';
 
-	/// en: 'File stored on server'
-	String get receiptStoredOnServer => 'File stored on server';
+	/// en: 'Saved receipt file'
+	String get receiptStoredOnServer => 'Saved receipt file';
 
 	/// en: 'Expense Detail'
 	String get detailTitle => 'Expense Detail';
@@ -3345,6 +3599,9 @@ class Translations$features$expenses$en {
 
 	/// en: 'I'll handle it manually'
 	String get carryForwardManual => 'I\'ll handle it manually';
+
+	/// en: 'Read from receipt: {amount}'
+	String get amountFromReceipt => 'Read from receipt: {amount}';
 }
 
 // Path: features.notifications
@@ -3544,6 +3801,12 @@ class Translations$features$notifications$en {
 
 	/// en: 'Add a building first'
 	String get noBuilding => 'Add a building first';
+
+	/// en: 'Send to all buildings'
+	String get sendAllConfirmTitle => 'Send to all buildings';
+
+	/// en: 'The announcement will be sent to all residents of {count} buildings. Are you sure?'
+	String get sendAllConfirmBody => 'The announcement will be sent to all residents of {count} buildings. Are you sure?';
 }
 
 // Path: features.profile
@@ -4739,6 +5002,69 @@ class Translations$features$buildings$list$en {
 	String get monthlyDuesShort => 'Monthly Dues';
 }
 
+// Path: features.buildings.inviteTime
+class Translations$features$buildings$inviteTime$en {
+	Translations$features$buildings$inviteTime$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Expired'
+	String get expired => 'Expired';
+
+	/// en: '{days} d {hours} h'
+	String get daysHours => '{days} d {hours} h';
+
+	/// en: '{days} days'
+	String get days => '{days} days';
+
+	/// en: '{hours} h {minutes} min'
+	String get hoursMinutes => '{hours} h {minutes} min';
+
+	/// en: '{hours} h'
+	String get hours => '{hours} h';
+
+	/// en: '{minutes} min'
+	String get minutes => '{minutes} min';
+}
+
+// Path: features.buildings.inviteShare
+class Translations$features$buildings$inviteShare$en {
+	Translations$features$buildings$inviteShare$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'AidatPanel Invite Code'
+	String get subject => 'AidatPanel Invite Code';
+
+	/// en: 'AidatPanel invite code'
+	String get header => 'AidatPanel invite code';
+
+	/// en: 'Site: {value}'
+	String get site => 'Site: {value}';
+
+	/// en: 'Block: {value}'
+	String get block => 'Block: {value}';
+
+	/// en: 'Building: {value}'
+	String get building => 'Building: {value}';
+
+	/// en: 'Code: {value}'
+	String get code => 'Code: {value}';
+
+	/// en: 'Join: {url}'
+	String get join => 'Join: {url}';
+
+	/// en: 'Expires: {date} (valid for 7 days)'
+	String get expires => 'Expires: {date} (valid for 7 days)';
+
+	/// en: 'Tap the link, or download the AidatPanel app and enter this code.'
+	String get footer => 'Tap the link, or download the AidatPanel app and enter this code.';
+}
+
 // Path: features.auth.onboarding
 class Translations$features$auth$onboarding$en {
 	Translations$features$auth$onboarding$en._(this._root);
@@ -4834,8 +5160,8 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Enter your email or phone'
 	String get identifierRequired => 'Enter your email or phone';
 
-	/// en: 'Enter an 11-digit phone number starting with 0'
-	String get phoneInvalidElevenDigits => 'Enter an 11-digit phone number starting with 0';
+	/// en: 'Enter the phone number as 5XX XXX XX XX.'
+	String get phoneInvalidElevenDigits => 'Enter the phone number as 5XX XXX XX XX.';
 
 	/// en: 'Enter your password'
 	String get managerLoginPasswordTitle => 'Enter your password';
@@ -4879,8 +5205,8 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Your phone number'
 	String get residentPhoneTitle => 'Your phone number';
 
-	/// en: 'We will send you a one-time sign-in password.'
-	String get residentPhoneSubtitle => 'We will send you a one-time sign-in password.';
+	/// en: 'We will send a verification code to your phone to sign you in.'
+	String get residentPhoneSubtitle => 'We will send a verification code to your phone to sign you in.';
 
 	/// en: 'Country code +90 is fixed. Enter your number as (5XX) XXX XX XX.'
 	String get residentPhoneNote => 'Country code +90 is fixed. Enter your number as (5XX) XXX XX XX.';
@@ -4939,11 +5265,11 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'If using a test number, enter the one-time password from Firebase Console.'
 	String get step3DevOtpHint => 'If using a test number, enter the one-time password from Firebase Console.';
 
-	/// en: 'Your one-time password'
-	String get residentOtpTitle => 'Your one-time password';
+	/// en: 'Your verification code'
+	String get residentOtpTitle => 'Your verification code';
 
-	/// en: 'Enter the 6-digit one-time password sent to {phone}.'
-	String get residentOtpSubtitlePhone => 'Enter the 6-digit one-time password sent to {phone}.';
+	/// en: 'Enter the 6-digit verification code sent to {phone}.'
+	String get residentOtpSubtitlePhone => 'Enter the 6-digit verification code sent to {phone}.';
 
 	/// en: 'Enter Your Invite Code'
 	String get step4InviteTitle => 'Enter Your Invite Code';
@@ -5044,20 +5370,20 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Track your dues and payments from here.'
 	String get step6ResidentSubtitle => 'Track your dues and payments from here.';
 
-	/// en: 'Wrong one-time password. Try again.'
-	String get otpInvalid => 'Wrong one-time password. Try again.';
+	/// en: 'Wrong verification code. Try again.'
+	String get otpInvalid => 'Wrong verification code. Try again.';
 
-	/// en: 'One-time password expired. Request a new one.'
-	String get otpExpired => 'One-time password expired. Request a new one.';
+	/// en: 'The verification code has expired. Request a new one.'
+	String get otpExpired => 'The verification code has expired. Request a new one.';
 
-	/// en: 'Enter a valid phone number (5XX XXX XX XX).'
-	String get phoneInvalid => 'Enter a valid phone number (5XX XXX XX XX).';
+	/// en: 'Enter the phone number as 5XX XXX XX XX.'
+	String get phoneInvalid => 'Enter the phone number as 5XX XXX XX XX.';
 
 	/// en: 'Invite code is invalid or expired.'
 	String get inviteInvalid => 'Invite code is invalid or expired.';
 
-	/// en: 'Could not send the one-time password. Try again.'
-	String get otpSendFailed => 'Could not send the one-time password. Try again.';
+	/// en: 'Could not send the verification code. Try again.'
+	String get otpSendFailed => 'Could not send the verification code. Try again.';
 
 	/// en: 'Phone sign-in coming soon. You can use email for now.'
 	String get phoneOtpDisabledHint => 'Phone sign-in coming soon. You can use email for now.';
@@ -5074,17 +5400,17 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Welcome back, {name}!'
 	String get residentLoginWelcomeNamedTitle => 'Welcome back, {name}!';
 
-	/// en: 'Enter your one-time password to continue'
-	String get residentLoginWelcomeSubtitle => 'Enter your one-time password to continue';
+	/// en: 'Enter the verification code to continue'
+	String get residentLoginWelcomeSubtitle => 'Enter the verification code to continue';
 
 	/// en: 'Send Password'
 	String get residentSendCodeButton => 'Send Password';
 
-	/// en: 'A one-time password will be sent to your phone number.'
-	String get residentPhoneVerifyNote => 'A one-time password will be sent to your phone number.';
+	/// en: 'A verification code will be sent to your phone number.'
+	String get residentPhoneVerifyNote => 'A verification code will be sent to your phone number.';
 
-	/// en: 'Enter the 6-digit one-time password sent to your phone.'
-	String get residentOtpSubtitle => 'Enter the 6-digit one-time password sent to your phone.';
+	/// en: 'Enter the 6-digit verification code sent to your phone.'
+	String get residentOtpSubtitle => 'Enter the 6-digit verification code sent to your phone.';
 
 	/// en: 'Didn't get the password?'
 	String get residentResendPrompt => 'Didn\'t get the password?';
@@ -5104,8 +5430,8 @@ class Translations$features$auth$onboarding$en {
 	/// en: 'Invitation Code'
 	String get residentInviteCodeLabel => 'Invitation Code';
 
-	/// en: 'e.g. APF-45532'
-	String get residentInviteCodeHint => 'e.g. APF-45532';
+	/// en: 'e.g. APB-794-11FF'
+	String get residentInviteCodeHint => 'e.g. APB-794-11FF';
 
 	/// en: 'Please enter your full name.'
 	String get residentNameRequired => 'Please enter your full name.';
@@ -5475,6 +5801,12 @@ extension on Translations {
 			'common.delete' => 'Delete',
 			'common.edit' => 'Edit',
 			'common.close' => 'Close',
+			'common.showPassword' => 'Show password',
+			'common.previousMonth' => 'Previous month',
+			'common.nextMonth' => 'Next month',
+			'common.hidePassword' => 'Hide password',
+			'common.download' => 'Download',
+			'common.refresh' => 'Refresh',
 			'common.yes' => 'Yes',
 			'common.no' => 'No',
 			'common.register' => 'Register',
@@ -5506,9 +5838,9 @@ extension on Translations {
 			'common.themeDark' => 'Dark',
 			'common.themeSystem' => 'System',
 			'common.themeSheetDescription' => 'You can change the app appearance here.',
-			'common.themeLightSubtitle' => 'Light',
-			'common.themeDarkSubtitle' => 'Dark',
-			'common.themeSystemSubtitle' => 'System',
+			'common.themeLightSubtitle' => 'Light theme',
+			'common.themeDarkSubtitle' => 'Dark theme',
+			'common.themeSystemSubtitle' => 'Device setting',
 			'common.turkish' => 'Turkish',
 			'common.notifications' => 'Notifications',
 			'common.info' => 'Info',
@@ -5523,7 +5855,7 @@ extension on Translations {
 			'common.manager' => 'Manager',
 			'common.resident' => 'Resident',
 			'common.tokenExpiryTest' => 'Token Expiry Check (Test)',
-			'common.tokenExpired' => 'Token EXPIRED! Redirecting to login screen.',
+			'common.tokenExpired' => 'Your session has ended. Taking you to the sign-in screen.',
 			'common.tokenActive' => 'Token active! Remaining time',
 			'common.pressBackAgainToExit' => 'Press back again to exit',
 			'common.loading' => 'Loading…',
@@ -5531,11 +5863,11 @@ extension on Translations {
 			'common.loadFailed' => 'Failed to load',
 			'common.unexpectedError' => 'Something went wrong. Try again.',
 			'common.api.networkError' => 'Check your internet connection and try again.',
-			'common.api.serverError' => 'Could not reach the server. Try again later.',
+			'common.api.serverError' => 'Something went wrong. Try again in a little while; if it continues, contact support.',
 			'common.api.validationError' => 'Please check the information you entered.',
 			'common.api.notFound' => 'The requested record was not found.',
 			'common.api.unauthorized' => 'Your session has ended. Sign in again.',
-			'common.api.rateLimit' => 'Too many attempts. Please wait a moment and try again.',
+			'common.api.rateLimit' => 'Too many attempts. For security, please wait a while (up to 1 hour), then try again.',
 			'common.api.forbidden' => 'You do not have permission for this action.',
 			'common.api.genericError' => 'Something went wrong. Try again.',
 			'common.api.invalidCredentials' => 'Email, phone, or password is incorrect. Please check and try again.',
@@ -5549,7 +5881,7 @@ extension on Translations {
 			'common.api.inviteCodeExpired' => 'This invite code has expired. Ask your manager for a new one.',
 			'common.api.resetTokenInvalid' => 'Code is invalid or expired. Request a new code and try again.',
 			'common.api.recordConflict' => 'This record already exists.',
-			'common.api.relatedRecordMissing' => 'A related record required for this action was not found.',
+			'common.api.relatedRecordMissing' => 'A related record was not found. Refresh the list and try again.',
 			'common.api.buildingAccessDenied' => 'Building not found or you do not have access.',
 			'common.api.invalidIban' => 'Invalid IBAN. Enter a 26-digit TR IBAN.',
 			'common.api.apartmentNoResident' => 'There is no resident to remove from this apartment.',
@@ -5568,7 +5900,36 @@ extension on Translations {
 			'common.api.noApartmentForPayment' => 'You must be assigned to an apartment before viewing payment details.',
 			'common.api.alreadyLinkedToApartment' => 'You are already linked to an apartment.',
 			'common.api.apartmentAlreadyOccupied' => 'This apartment already has a resident.',
-			'common.rateLimitHint' => 'The server is currently busy. We\'ll retry shortly.',
+			'common.api.recordChanged' => 'This record was changed by another action. Refresh the list and try again.',
+			'common.api.dueAlreadyPaid' => 'This due has already been paid. Refresh the list to check.',
+			'common.api.dueWaived' => 'This due is waived; it cannot be marked as paid.',
+			'common.api.dueNothingToPay' => 'There is nothing left to pay on the selected dues. Refresh the list.',
+			'common.api.duePaidNeedsResident' => 'This apartment has no resident; the due cannot be marked as paid.',
+			'common.api.dueNotInApartment' => 'The selected due does not belong to this apartment. Refresh the list and select again.',
+			'common.api.duesSameApartment' => 'The selected dues must belong to the same apartment.',
+			'common.api.phoneVerificationInvalid' => 'Phone verification is invalid or has expired. Request a new code.',
+			'common.api.phoneUsedByOtherRole' => 'This phone number belongs to a different type of account. Use another number.',
+			'common.api.buildingQuotaReached' => 'You have reached your building limit. Upgrade your subscription to add more buildings.',
+			'common.api.subscriptionRequired' => 'A subscription is needed to add a new building. Choose a plan on the Subscription screen.',
+			'common.api.ticketAttachmentClosed' => 'Photos can only be added to open requests.',
+			'common.api.deleteBlockedByRelated' => 'This record cannot be deleted because other records depend on it. Remove those first.',
+			'common.api.accountClosed' => 'Your account was not found or has been closed. Sign in or create a new account.',
+			'common.api.photoTooLarge' => 'The photo can be at most 5 MB. Choose a smaller photo.',
+			'common.api.photoTypeUnsupported' => 'This file type is not supported. Choose a JPG or PNG photo.',
+			'common.api.photoUnreadable' => 'The image could not be read. Choose another photo.',
+			'common.api.fileTooLarge' => 'The file is too large. Choose a smaller file.',
+			'common.api.apartmentForbidden' => 'You do not have permission to manage this apartment.',
+			'common.api.siteHasNoApartments' => 'The site has no apartments yet. Add a block first.',
+			'common.api.buildingHasNoApartments' => 'The building has no apartments yet. Add apartments first.',
+			'common.api.expenseSplitNeedsReceipt' => 'Upload a receipt first to split the expense across months.',
+			'common.api.ticketRestricted' => 'Your ability to send requests is temporarily restricted. Talk to your manager for details.',
+			'common.api.contactRequired' => 'At least one contact detail (email or phone) must remain on your account.',
+			'common.api.currentPasswordRequired' => 'Enter your current password to change your phone or email.',
+			'common.api.currentSessionRevoke' => 'To end the session on this device, use Sign out.',
+			'common.api.smsSendFailed' => 'The SMS could not be sent. Please try again in a little while.',
+			'common.api.selectDueFirst' => 'Select a due before uploading a receipt.',
+			'common.api.noApartmentLinked' => 'You are not linked to an apartment yet. Ask your manager for an invite code.',
+			'common.rateLimitHint' => 'Too many requests in a short time. The information will reload in a moment.',
 			'common.tryAgain' => 'Try Again',
 			'common.documentPreview.title' => 'View document',
 			'common.documentPreview.share' => 'Share',
@@ -5871,13 +6232,13 @@ extension on Translations {
 			'common.changePasswordSubtitle' => 'Update your password regularly to keep your account secure.',
 			'common.changePasswordSuccess' => 'Your password was changed successfully.',
 			'common.changePasswordFailed' => 'Could not change password. Try again.',
-			'common.changePasswordWrongCurrent' => 'Current password is incorrect.',
+			'common.changePasswordWrongCurrent' => 'Your current password is incorrect. Check it and try again.',
 			'common.languageSheetDescription' => 'You can change the application language here.',
 			'common.friendlyError.networkTitle' => 'No internet connection',
 			'common.friendlyError.networkMessage' => 'Please make sure your phone is connected to the internet and try again.',
 			'common.friendlyError.unauthorizedTitle' => 'Session ended',
-			'common.friendlyError.unauthorizedMessage' => 'Please close the app and sign in again.',
-			'common.friendlyError.serverTitle' => 'Cannot reach the server',
+			'common.friendlyError.unauthorizedMessage' => 'Your session has ended. Please sign in again.',
+			'common.friendlyError.serverTitle' => 'This can\'t be done right now',
 			'common.friendlyError.serverMessage' => 'Please try again in a moment.',
 			'common.friendlyError.genericTitle' => 'This page could not be opened',
 			'common.friendlyError.genericMessage' => 'Please close and reopen the app.',
@@ -5944,6 +6305,8 @@ extension on Translations {
 			'common.errorKeys.apartmentsFetchFailed' => 'Could not load apartments. Try again.',
 			'common.errorKeys.apartmentCreateFailed' => 'Could not add the apartment. Try again.',
 			'common.errorKeys.apartmentUpdateFailed' => 'Could not update the apartment. Try again.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.apartmentDeleteFailed' => 'Could not delete the apartment. Try again.',
 			'common.errorKeys.residentRemoveFailed' => 'Could not remove the resident. Try again.',
 			'common.errorKeys.rejoinFailed' => 'Could not join the building. Try again.',
@@ -5979,8 +6342,6 @@ extension on Translations {
 			'common.errorKeys.notificationsMarkAllReadFailed' => 'Could not mark notifications as read. Try again.',
 			'common.errorKeys.announcementSendFailed' => 'Could not send the announcement. Try again.',
 			'common.errorKeys.sitesFetchFailed' => 'Could not load sites. Try again.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.siteDetailFetchFailed' => 'Could not load site details. Try again.',
 			'common.errorKeys.siteBuildingsFetchFailed' => 'Could not load blocks. Try again.',
 			'common.errorKeys.siteCreateFailed' => 'Could not add the site. Try again.',
@@ -6017,11 +6378,19 @@ extension on Translations {
 			'common.errorKeys.downloadFallbackShare' => 'Share screen opened.',
 			'common.errorKeys.downloadError' => 'An error occurred while downloading the file.',
 			'common.errorKeys.galleryPermissionDenied' => 'Gallery access permission was denied.',
+			'common.errorKeys.otpVerifyFailed' => 'Phone could not be verified. Request a new code and try again.',
+			'common.errorKeys.ticketReportFailed' => 'Could not send the inappropriate content report. Try again.',
+			'common.errorKeys.ticketRestrictionFetchFailed' => 'Could not load the request restriction. Try again.',
+			'common.errorKeys.ticketRestrictionCreateFailed' => 'Could not apply the request restriction. Try again.',
+			'common.errorKeys.ticketRestrictionLiftFailed' => 'Could not lift the request restriction. Try again.',
+			'common.clearField' => 'Clear',
+			'common.subscriptionLimitTitle' => 'Subscription needed',
+			'common.goToSubscription' => 'Go to subscription',
 			'validation.emailRequired' => 'Email address cannot be empty',
 			'validation.emailInvalid' => 'Please enter a valid email address',
 			'validation.emailTooLong' => 'Email address is too long',
 			'validation.phoneRequired' => 'Phone number cannot be empty',
-			'validation.phoneInvalid' => 'Phone number must be 10 digits',
+			'validation.phoneInvalid' => 'Enter the phone number as 5XX XXX XX XX.',
 			'validation.passwordRequired' => 'Password cannot be empty',
 			'validation.passwordTooShort' => 'Password must be at least 6 characters',
 			'validation.passwordTooLong' => 'Password is too long',
@@ -6035,6 +6404,10 @@ extension on Translations {
 			'validation.field_too_short' => 'Value is too short',
 			'validation.field_too_long' => 'Value is too long',
 			'validation.field_invalid' => 'Please enter a valid value',
+			'validation.nameRequired' => 'Full name is required',
+			'validation.nameTooShort' => 'Full name must be at least 2 characters',
+			'validation.nameTooLong' => 'Full name can be at most 50 characters',
+			'validation.nameInvalid' => 'Full name may only contain letters and spaces',
 			'features.buildings.managerPanel' => 'Manager',
 			'features.buildings.buildingDetail' => 'Building Detail',
 			'features.buildings.addBuilding' => 'Add Building',
@@ -6140,6 +6513,21 @@ extension on Translations {
 			'features.buildings.list.unitsWaiting' => '{count} units waiting',
 			'features.buildings.list.allPaymentsComplete' => 'All payments complete',
 			'features.buildings.list.monthlyDuesShort' => 'Monthly Dues',
+			'features.buildings.inviteTime.expired' => 'Expired',
+			'features.buildings.inviteTime.daysHours' => '{days} d {hours} h',
+			'features.buildings.inviteTime.days' => '{days} days',
+			'features.buildings.inviteTime.hoursMinutes' => '{hours} h {minutes} min',
+			'features.buildings.inviteTime.hours' => '{hours} h',
+			'features.buildings.inviteTime.minutes' => '{minutes} min',
+			'features.buildings.inviteShare.subject' => 'AidatPanel Invite Code',
+			'features.buildings.inviteShare.header' => 'AidatPanel invite code',
+			'features.buildings.inviteShare.site' => 'Site: {value}',
+			'features.buildings.inviteShare.block' => 'Block: {value}',
+			'features.buildings.inviteShare.building' => 'Building: {value}',
+			'features.buildings.inviteShare.code' => 'Code: {value}',
+			'features.buildings.inviteShare.join' => 'Join: {url}',
+			'features.buildings.inviteShare.expires' => 'Expires: {date} (valid for 7 days)',
+			'features.buildings.inviteShare.footer' => 'Tap the link, or download the AidatPanel app and enter this code.',
 			'features.sites.addSiteTitle' => 'Add New Site',
 			'features.sites.createSite' => 'Create Site',
 			'features.sites.siteName' => 'Site name',
@@ -6211,7 +6599,7 @@ extension on Translations {
 			'features.auth.loginSuccessWelcomeBackNamed' => 'Welcome back, {name}!',
 			'features.auth.appTitle' => 'AidatPanel',
 			'features.auth.appSubtitle' => 'Apartment Management System',
-			'features.auth.splashConnectionError' => 'Could not connect to server',
+			'features.auth.splashConnectionError' => 'Could not connect',
 			'features.auth.splashConnectionHint' => 'Check your connection and try again.',
 			'features.auth.skipToLogin' => 'Go to login',
 			'features.auth.phone' => 'Phone',
@@ -6235,7 +6623,7 @@ extension on Translations {
 			'features.auth.copyright' => '© Vefa Yazılım',
 			'features.auth.createAccount' => 'Create New Account',
 			'features.auth.name' => 'Full Name',
-			'features.auth.nameHint' => 'Ex: Furkan Kaya',
+			'features.auth.nameHint' => 'Ex: Jane Doe',
 			'features.auth.phoneOptional' => 'Phone (Optional)',
 			'features.auth.phoneHintOptional' => '5XX XXX XXXX',
 			'features.auth.minLength' => 'At least 6 characters',
@@ -6285,7 +6673,7 @@ extension on Translations {
 			'features.auth.onboarding.managerIdentifierHint' => 'example@mail.com or 05321234567',
 			'features.auth.onboarding.managerIdentifierPhoneNote' => 'For phone, enter 11 digits starting with 0.',
 			'features.auth.onboarding.identifierRequired' => 'Enter your email or phone',
-			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Enter an 11-digit phone number starting with 0',
+			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Enter the phone number as 5XX XXX XX XX.',
 			'features.auth.onboarding.managerLoginPasswordTitle' => 'Enter your password',
 			'features.auth.onboarding.managerLoginWelcomeTitle' => 'Welcome back!',
 			'features.auth.onboarding.managerLoginWelcomeNamedTitle' => 'Welcome back, {name}!',
@@ -6300,7 +6688,7 @@ extension on Translations {
 			'features.auth.onboarding.residentReturningOption' => 'I have signed in before',
 			'features.auth.onboarding.residentInviteOption' => 'I have an invite code',
 			'features.auth.onboarding.residentPhoneTitle' => 'Your phone number',
-			'features.auth.onboarding.residentPhoneSubtitle' => 'We will send you a one-time sign-in password.',
+			'features.auth.onboarding.residentPhoneSubtitle' => 'We will send a verification code to your phone to sign you in.',
 			'features.auth.onboarding.residentPhoneNote' => 'Country code +90 is fixed. Enter your number as (5XX) XXX XX XX.',
 			'features.auth.onboarding.residentWelcomeTitle' => 'What is your name?',
 			'features.auth.onboarding.residentWelcomeSubtitle' => 'Your phone is verified. How should we address you?',
@@ -6320,8 +6708,8 @@ extension on Translations {
 			'features.auth.onboarding.step3RegisterPasswordTitle' => 'Create your password',
 			'features.auth.onboarding.step3SecureVerify' => 'We protect your account with secure verification.',
 			'features.auth.onboarding.step3DevOtpHint' => 'If using a test number, enter the one-time password from Firebase Console.',
-			'features.auth.onboarding.residentOtpTitle' => 'Your one-time password',
-			'features.auth.onboarding.residentOtpSubtitlePhone' => 'Enter the 6-digit one-time password sent to {phone}.',
+			'features.auth.onboarding.residentOtpTitle' => 'Your verification code',
+			'features.auth.onboarding.residentOtpSubtitlePhone' => 'Enter the 6-digit verification code sent to {phone}.',
 			'features.auth.onboarding.step4InviteTitle' => 'Enter Your Invite Code',
 			'features.auth.onboarding.step4InviteSubtitle' => 'Enter the code from your manager.',
 			'features.auth.onboarding.step4InviteHint' => 'You can get your invite code from management or your manager.',
@@ -6355,27 +6743,27 @@ extension on Translations {
 			'features.auth.onboarding.step6ManagerSubtitle' => 'Welcome to the manager panel! You can now start managing your site and serving your residents better.',
 			'features.auth.onboarding.step6ResidentTitle' => 'Sign-in complete',
 			'features.auth.onboarding.step6ResidentSubtitle' => 'Track your dues and payments from here.',
-			'features.auth.onboarding.otpInvalid' => 'Wrong one-time password. Try again.',
-			'features.auth.onboarding.otpExpired' => 'One-time password expired. Request a new one.',
-			'features.auth.onboarding.phoneInvalid' => 'Enter a valid phone number (5XX XXX XX XX).',
+			'features.auth.onboarding.otpInvalid' => 'Wrong verification code. Try again.',
+			'features.auth.onboarding.otpExpired' => 'The verification code has expired. Request a new one.',
+			'features.auth.onboarding.phoneInvalid' => 'Enter the phone number as 5XX XXX XX XX.',
 			'features.auth.onboarding.inviteInvalid' => 'Invite code is invalid or expired.',
-			'features.auth.onboarding.otpSendFailed' => 'Could not send the one-time password. Try again.',
+			'features.auth.onboarding.otpSendFailed' => 'Could not send the verification code. Try again.',
 			'features.auth.onboarding.phoneOtpDisabledHint' => 'Phone sign-in coming soon. You can use email for now.',
 			'features.auth.onboarding.residentLoginTitle' => 'Resident Sign In',
 			'features.auth.onboarding.residentLoginSubtitle' => 'Enter your details to continue.',
 			'features.auth.onboarding.residentLoginWelcomeTitle' => 'Welcome back!',
 			'features.auth.onboarding.residentLoginWelcomeNamedTitle' => 'Welcome back, {name}!',
-			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Enter your one-time password to continue',
+			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Enter the verification code to continue',
 			'features.auth.onboarding.residentSendCodeButton' => 'Send Password',
-			'features.auth.onboarding.residentPhoneVerifyNote' => 'A one-time password will be sent to your phone number.',
-			'features.auth.onboarding.residentOtpSubtitle' => 'Enter the 6-digit one-time password sent to your phone.',
+			'features.auth.onboarding.residentPhoneVerifyNote' => 'A verification code will be sent to your phone number.',
+			'features.auth.onboarding.residentOtpSubtitle' => 'Enter the 6-digit verification code sent to your phone.',
 			'features.auth.onboarding.residentResendPrompt' => 'Didn\'t get the password?',
 			'features.auth.onboarding.residentResendLink' => 'Resend password',
 			'features.auth.onboarding.residentResendOtp' => 'Resend password ({time})',
 			'features.auth.onboarding.residentInviteSubtitle' => 'Please enter the invitation code you received from your manager to continue.',
 			'features.auth.onboarding.residentJoinButton' => 'Join Apartment',
 			'features.auth.onboarding.residentInviteCodeLabel' => 'Invitation Code',
-			'features.auth.onboarding.residentInviteCodeHint' => 'e.g. APF-45532',
+			'features.auth.onboarding.residentInviteCodeHint' => 'e.g. APB-794-11FF',
 			'features.auth.onboarding.residentNameRequired' => 'Please enter your full name.',
 			'features.apartments.residentPanel' => 'Resident',
 			'features.tickets.myTickets' => 'My requests',
@@ -6431,6 +6819,8 @@ extension on Translations {
 			'features.tickets.managerTitle' => 'Building requests',
 			'features.tickets.statusLabel' => 'Status',
 			'features.tickets.updatesTitle' => 'Updates',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.changeStatus' => 'Change status',
 			'features.tickets.managerNote' => 'Manager note',
 			'features.tickets.addNote' => 'Add note',
@@ -6462,6 +6852,37 @@ extension on Translations {
 			'features.tickets.templateAppointmentSetText' => 'Spoke with resident; appointment scheduled.',
 			'features.tickets.templateResolvedCheck' => 'Resolved / verified',
 			'features.tickets.templateResolvedCheckText' => 'Issue fixed; verification completed.',
+			'features.tickets.reportInappropriate' => 'Report inappropriate content',
+			'features.tickets.reportSuccess' => 'Your report has been received',
+			'features.tickets.reportOwnContentBlocked' => 'You cannot report your own content',
+			'features.tickets.badgeReported' => 'Reported',
+			'features.tickets.badgeNeedsReview' => 'Needs review',
+			'features.tickets.moderationFilterAll' => 'All',
+			'features.tickets.moderationFilterReported' => 'Reported',
+			'features.tickets.moderationFilterNeedsReview' => 'Needs review',
+			'features.tickets.restrictionSheetTitle' => 'Restrict new requests',
+			'features.tickets.restrictionSheetSubtitle' => 'The resident cannot create new requests; past requests stay visible.',
+			'features.tickets.restrictionSelectTicket' => 'Select a request for the reason',
+			'features.tickets.restrictionTicketRequired' => 'Please select a request for the reason',
+			'features.tickets.restrictionNoTickets' => 'No requests found for this resident.',
+			'features.tickets.restrictionNoteLabel' => 'Reason (shown to the resident)',
+			'features.tickets.restrictionNoteHint' => 'Write the reason briefly (at least 3 characters)',
+			'features.tickets.restrictionReasonTooShort' => 'Reason must be at least 3 characters',
+			'features.tickets.restrictionApplyAction' => 'Restrict',
+			'features.tickets.restrictionManageAction' => 'Restriction',
+			'features.tickets.restrictionLiftAction' => 'Lift restriction',
+			'features.tickets.restrictionApplied' => 'Request submission restricted',
+			'features.tickets.restrictionLifted' => 'Restriction lifted',
+			'features.tickets.restrictionActiveTitle' => 'Active restriction',
+			'features.tickets.restrictionQuotedTicket' => 'Quoted request',
+			'features.tickets.restrictionManagerNote' => 'Manager note',
+			'features.tickets.restrictionEndsAt' => 'Ends: {expiresAt}',
+			'features.tickets.restrictionBannerIntro' => 'Your ability to submit new requests is temporarily restricted.',
+			'features.tickets.restrictionBannerBody' => 'Your ability to submit new requests is temporarily restricted. Reason: {reason}. Ends: {expiresAt}.',
+			'features.tickets.reportConfirmTitle' => 'Report content',
+			'features.tickets.reportConfirmBody' => 'This content will be reported as inappropriate and reviewed. Continue?',
+			'features.tickets.reportConfirmAction' => 'Report',
+			'features.tickets.reportLongPressHint' => 'Long-press a message to report it as inappropriate.',
 			'features.dekont.makePaymentTitle' => 'Make Payment',
 			'features.dekont.payDebtTitle' => 'Pay debt',
 			'features.dekont.paymentMethodTitle' => 'Payment method',
@@ -6469,7 +6890,7 @@ extension on Translations {
 			'features.dekont.paymentMethodEft' => 'Bank transfer',
 			'features.dekont.paymentMethodDekont' => 'Upload receipt',
 			'features.dekont.paymentCardComingSoon' => 'Card payments coming soon.',
-			'features.dekont.uploadReceiptHint' => 'Upload receipt (jpg, png, webp, PDF — max 5 MB).',
+			'features.dekont.uploadReceiptHint' => 'Upload receipt (jpg, png, webp, PDF — max 10 MB).',
 			'features.dekont.myDekontsTitle' => 'My Receipts',
 			'features.dekont.managerTitle' => 'Receipt Review',
 			'features.dekont.reviewAction' => 'Review receipt',
@@ -6493,11 +6914,9 @@ extension on Translations {
 			'features.dekont.uploadSuccess' => 'Receipt uploaded',
 			'features.dekont.uploadRecoveredExisting' => 'This receipt was already on file; your existing record was opened.',
 			'features.dekont.uploadFailed' => 'Upload failed',
-			_ => null,
-		} ?? switch (path) {
 			'features.dekont.errorUploadDuplicate' => 'You have already uploaded this receipt. Check My Receipts.',
 			'features.dekont.errorUploadRateLimit' => 'You uploaded too many receipts in a short time. Please wait.',
-			'features.dekont.errorUploadServer' => 'Receipt could not be saved on the server. Try again later.',
+			'features.dekont.errorUploadServer' => 'The receipt could not be saved. Try again in a little while.',
 			'features.dekont.errorUploadFileRequired' => 'Please select a file.',
 			'features.dekont.errorPaymentInfo' => 'Payment details could not be loaded. Try again.',
 			'features.dekont.errorListLoad' => 'Receipt list could not be loaded. Try again.',
@@ -6506,9 +6925,9 @@ extension on Translations {
 			'features.dekont.errorReviewPaymentDone' => 'Payment for this receipt has already been processed.',
 			'features.dekont.errorReviewRejected' => 'A rejected receipt cannot be approved again.',
 			'features.dekont.errorReviewNeedDue' => 'Select a due to approve.',
-			'features.dekont.errorReviewNeedAmount' => 'Receipt amount could not be read. Enter the amount to approve.',
+			'features.dekont.errorReviewNeedAmount' => 'The amount could not be read from this receipt. Enter the paid amount to approve.',
 			'features.dekont.reviewAmountLabel' => 'Amount to approve (₺)',
-			'features.dekont.reviewAmountRequiredHint' => 'No amount was read from this receipt. Enter the amount manually — do not approve without an amount or the remaining balance will not be applied correctly.',
+			'features.dekont.reviewAmountRequiredHint' => 'The amount could not be read from this receipt. Enter the paid amount to approve.',
 			'features.dekont.reviewApplyAmount' => 'Amount to apply: {amount}',
 			'features.dekont.reviewRemainingAmount' => 'Remaining after approval: {amount}',
 			'features.dekont.errorReviewStatus' => 'This receipt cannot be approved or rejected right now. Try again later.',
@@ -6585,6 +7004,10 @@ extension on Translations {
 			'features.dekont.shareFile' => 'Share file',
 			'features.dekont.approve' => 'Approve',
 			'features.dekont.reject' => 'Reject',
+			'features.dekont.reviewConfirmApproveTitle' => 'Approve this receipt?',
+			'features.dekont.reviewConfirmApproveBody' => '{amount} will be recorded as a payment on the dues. This cannot be undone.',
+			'features.dekont.reviewConfirmRejectTitle' => 'Reject this receipt?',
+			'features.dekont.reviewConfirmRejectBody' => 'The resident will see that the receipt was rejected. This cannot be undone.',
 			'features.dekont.reviewNote' => 'Note (optional)',
 			'features.dekont.reviewSuccess' => 'Review saved',
 			'features.dekont.reviewFailed' => 'Review failed',
@@ -6630,6 +7053,8 @@ extension on Translations {
 			'features.dekont.bankQnb' => 'QNB Finansbank',
 			'features.dekont.bankGeneric' => 'Bank (generic)',
 			'features.dekont.bankUnknown' => 'Bank could not be read',
+			'features.dekont.submitReceipt' => 'Send receipt',
+			'features.dekont.removeFile' => 'Remove file',
 			'features.expenses.title' => 'Expenses',
 			'features.expenses.createTitle' => 'Add expense',
 			'features.expenses.fieldTitle' => 'Title',
@@ -6681,7 +7106,7 @@ extension on Translations {
 			'features.expenses.receiptPendingBackend' => 'Receipt will upload later.',
 			'features.expenses.receiptUploadFailed' => 'File upload failed. The expense was saved.',
 			'features.expenses.receiptPickFailed' => 'Could not pick a file',
-			'features.expenses.receiptStoredOnServer' => 'File stored on server',
+			'features.expenses.receiptStoredOnServer' => 'Saved receipt file',
 			'features.expenses.detailTitle' => 'Expense Detail',
 			'features.expenses.fieldCreatedAt' => 'Created at',
 			'features.expenses.viewReceipt' => 'View file',
@@ -6699,6 +7124,7 @@ extension on Translations {
 			'features.expenses.carryForwardDialogTitle' => 'Already paid dues',
 			'features.expenses.carryForwardAuto' => 'Add difference to next month',
 			'features.expenses.carryForwardManual' => 'I\'ll handle it manually',
+			'features.expenses.amountFromReceipt' => 'Read from receipt: {amount}',
 			'features.notifications.markAllRead' => 'Mark all read',
 			'features.notifications.markAllReadLong' => 'Mark all as read',
 			'features.notifications.viewRelated' => 'Open related item',
@@ -6783,6 +7209,8 @@ extension on Translations {
 			'features.notifications.titleTooLong' => 'Title must be at most 120 characters',
 			'features.notifications.bodyTooLong' => 'Message must be at most 2000 characters',
 			'features.notifications.noBuilding' => 'Add a building first',
+			'features.notifications.sendAllConfirmTitle' => 'Send to all buildings',
+			'features.notifications.sendAllConfirmBody' => 'The announcement will be sent to all residents of {count} buildings. Are you sure?',
 			'features.profile.title' => 'Profile Details',
 			'features.profile.fullName' => 'Full name',
 			'features.profile.email' => 'Email',
@@ -6905,6 +7333,8 @@ extension on Translations {
 			'features.subscription.toggleMonthly' => 'Monthly',
 			'features.subscription.toggleAnnual' => 'Annual',
 			'features.subscription.currentPlanBadge' => 'Your Current Plan',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.buildingProgress' => 'Building Usage',
 			'features.subscription.planBasic' => 'Basic',
 			'features.subscription.featureBasicBuildings' => 'Up to 20 buildings',
@@ -7007,8 +7437,6 @@ extension on Translations {
 			'features.dashboard.noBuildingTitle' => 'You are not in a building right now',
 			'features.dashboard.noBuildingBody' => 'Use your manager\'s invite code or share link to join your new building.',
 			'features.dashboard.joinBuildingCta' => 'Join Building',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.rejoinSheetTitle' => 'Join a New Building',
 			'features.dashboard.rejoinSheetSubtitle' => 'Enter the invite code from your manager',
 			'features.dashboard.rejoinBuildingLabel' => 'You will join',

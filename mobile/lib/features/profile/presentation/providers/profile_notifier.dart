@@ -1,9 +1,10 @@
-import 'package:flutter/painting.dart';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/network/auth_image_cache.dart';
 import '../../../../core/utils/user_error_message.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -119,15 +120,14 @@ class ProfileNotifier extends Notifier<ProfileState> {
     }
   }
 
-  /// Profil resmini [CachedNetworkImageProvider] ile arka planda önbelleğe alır.
+  /// Profil resmini arka planda bellek önbelleğine alır (erişim kontrollü uçtan).
   /// Ayarlar tab'ına geçildiğinde görsel hazır olur, loading spinner gösterilmez.
   void _precacheProfileImage(String? profilePicture) {
     if (profilePicture == null || profilePicture.isEmpty) return;
-    final url = '${ApiConstants.baseUrl}/uploads/avatars/$profilePicture';
-    final provider = CachedNetworkImageProvider(url);
-    // Fire-and-forget: CachedNetworkImageProvider image'ı cache'e yazar.
-    // Stream kısa ömürlü, GC toplar, listener leak olmaz.
-    provider.resolve(ImageConfiguration.empty);
+    AuthImageCache.fetch(
+      ref.read(dioClientProvider),
+      ApiConstants.avatarFile(profilePicture),
+    ).catchError((_) => Uint8List(0));
   }
 
   Future<bool> uploadAvatar(String filePath) async {

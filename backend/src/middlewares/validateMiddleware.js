@@ -1,3 +1,5 @@
+import "../validators/zodTurkish.js";
+
 /**
  * Express 5+: req.query / req.params çoğu durumda salt okunur; doğrudan atama TypeError verir.
  */

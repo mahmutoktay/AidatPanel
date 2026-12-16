@@ -42,6 +42,9 @@ class ToastNotifier extends Notifier<List<ToastMessage>> {
   static const int maxVisible = 3;
   static const Duration displayDuration = Duration(seconds: 3);
   static const Duration notificationDisplayDuration = Duration(seconds: 4);
+
+  /// Hata/uyarı metni 50+ kullanıcı için 3 sn'de okunamıyordu. [UX-29]
+  static const Duration errorDisplayDuration = Duration(seconds: 6);
   static const Duration fadeDuration = Duration(milliseconds: 200);
 
   int _idCounter = 0;
@@ -96,7 +99,10 @@ class ToastNotifier extends Notifier<List<ToastMessage>> {
     Duration? duration,
   }) {
     final id = '${DateTime.now().millisecondsSinceEpoch}_${_idCounter++}';
-    final visibleFor = duration ?? displayDuration;
+    final visibleFor = duration ??
+        (type == ToastType.error || type == ToastType.warning
+            ? errorDisplayDuration
+            : displayDuration);
     final toast = ToastMessage(
       id: id,
       message: message,
@@ -265,7 +271,11 @@ class _ToastItemState extends State<_ToastItem>
     final isExiting = widget.toast.exiting;
     final visible = _entered && !isExiting;
 
-    return AnimatedOpacity(
+    // Ekran okuyucu toast'u kendiliğinden okusun. [UX-29]
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: ToastNotifier.fadeDuration,
       curve: Curves.easeInOut,
@@ -352,6 +362,7 @@ class _ToastItemState extends State<_ToastItem>
             ),
           ),
         ),
+      ),
       ),
     );
   }

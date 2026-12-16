@@ -1,4 +1,3 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TR_IBAN_BANK_SHORT_NAMES } from "../src/constants/trIbanBankCodes.js";
 import {

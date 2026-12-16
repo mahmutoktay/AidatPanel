@@ -8,6 +8,7 @@ import '../../../../core/utils/natural_string_compare.dart';
 import '../../../../core/utils/pagination_scroll.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../../shared/providers/navigation_provider.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 import '../../../../shared/widgets/dashboard_building_selector.dart';
 import '../../../../shared/widgets/empty_state_widget.dart';
 import '../../../dashboard/domain/entities/dashboard_filter_scope.dart';
@@ -24,6 +25,7 @@ import '../widgets/due_detail_sheet.dart';
 import '../widgets/dues_list_item_slidable.dart';
 import '../widgets/dues_period_filter_row.dart';
 import '../widgets/dues_status_filter_bar.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class ManagerDuesTab extends ConsumerStatefulWidget {
   const ManagerDuesTab({super.key});
@@ -203,6 +205,15 @@ class _ManagerDuesTabState extends ConsumerState<ManagerDuesTab> {
               hasScrollBody: false,
               child: Center(child: CircularProgressIndicator()),
             )
+          // An API error must not render as the empty state. [UX-01]
+          else if (duesState.error != null && dues.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: AsyncErrorWidget(
+                message: duesState.error!,
+                onRetry: _reloadDues,
+              ),
+            )
           else if (dues.isEmpty)
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -275,7 +286,6 @@ class _ManagerDuesTabState extends ConsumerState<ManagerDuesTab> {
             style: AppTypography.caption.copyWith(
               color: AppColors.mutedText,
               fontWeight: FontWeight.w700,
-              fontSize: 14,
             ),
           ),
         ),
@@ -446,6 +456,6 @@ class _ManagerDuesTabState extends ConsumerState<ManagerDuesTab> {
   }
 
   String _currencySymbol() {
-    return '₺';
+    return AppCurrencyFormat.symbol;
   }
 }

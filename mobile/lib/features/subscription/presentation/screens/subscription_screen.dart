@@ -11,6 +11,8 @@ import '../../../../shared/widgets/dashboard_secondary_scaffold.dart';
 import '../../../../shared/widgets/toast_overlay.dart';
 import '../../domain/entities/subscription_entity.dart';
 import '../providers/subscription_provider.dart';
+import '../../../../core/utils/tr_text_case.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class SubscriptionScreen extends ConsumerStatefulWidget {
   final VoidCallback onBuyBasicMonthly;
@@ -90,6 +92,17 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               ),
             ],
           ),
+        ),
+      );
+    }
+
+    if (subscriptionState.loadError != null &&
+        subscriptionState.subscription == null) {
+      return DashboardSecondaryScaffold(
+        title: t.title,
+        body: AsyncErrorWidget(
+          message: subscriptionState.loadError!,
+          onRetry: () => ref.read(subscriptionNotifierProvider.notifier).load(),
         ),
       );
     }
@@ -336,7 +349,7 @@ class _InfoCallout extends StatelessWidget {
         child: Text(
           text,
           style: AppTypography.body1.copyWith(
-            color: isWarning ? AppColors.warning : AppColors.textSecondary,
+            color: isWarning ? AppColors.warningText : AppColors.textSecondary,
             fontWeight: isWarning ? FontWeight.w600 : FontWeight.w400,
             height: 1.35,
           ),
@@ -453,18 +466,17 @@ class _PlanHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.access_time_rounded,
                     size: 18,
-                    color: AppColors.warning,
+                    color: AppColors.warningText,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     t.daysLeft.replaceAll('{count}', daysLeft!.toString()),
                     style: AppTypography.caption.copyWith(
-                      fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.warning,
+                      color: AppColors.warningText,
                     ),
                   ),
                 ],
@@ -591,7 +603,6 @@ class _BuildingProgressBar extends StatelessWidget {
                         child: Text(
                           '∞',
                           style: AppTypography.caption.copyWith(
-                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: AppColors.brand,
                             height: 1,
@@ -702,7 +713,7 @@ class _StatusStrip extends StatelessWidget {
             Expanded(
               child: _StatusItem(
                 label: hasReal && subscription!.isAdminGrant
-                    ? t.validUntilLabel.toUpperCase()
+                    ? t.validUntilLabel.toUpperCaseUi()
                     : t.renewalLabel,
                 value: renewalValue,
                 valueColor: AppColors.textPrimary,
@@ -752,8 +763,7 @@ class _StatusItem extends StatelessWidget {
           Text(
             label,
             style: AppTypography.caption.copyWith(
-              fontSize: 12,
-              color: AppColors.textDisabled,
+              color: AppColors.textSecondary, // [UX-36]
               letterSpacing: 0.3,
             ),
           ),
@@ -857,7 +867,7 @@ class _ToggleChip extends StatelessWidget {
               label,
               style: AppTypography.body1.copyWith(
                 fontWeight: FontWeight.w700,
-                color: selected ? AppColors.onAction : AppColors.textDisabled,
+                color: selected ? AppColors.onAction : AppColors.textSecondary,
               ),
             ),
           ),
@@ -1071,7 +1081,7 @@ class _ComparePlanCard extends StatelessWidget {
                 onPressed: ctaEnabled ? onBuy : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: accentBusiness
-                      ? AppColors.accent
+                      ? AppColors.accentFill
                       : AppColors.action,
                   foregroundColor: AppColors.onAction,
                   disabledBackgroundColor:
@@ -1122,9 +1132,8 @@ class _KdvNote extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: AppTypography.body1.copyWith(
-          color: AppColors.textDisabled,
-          fontSize: 14,
+        style: AppTypography.caption.copyWith(
+          color: AppColors.textSecondary,
         ),
       ),
     );
@@ -1216,6 +1225,10 @@ String _resolveMessage(BuildContext context, String key) {
     case 'purchase_failed':
       return t.features.subscription.purchaseFailed;
     default:
+      // Bilinmeyen ham anahtar ('xyz_failed') kullanıcıya gösterilmez. [UX-36]
+      if (RegExp(r'^[a-z0-9_]+$').hasMatch(key)) {
+        return t.common.api.genericError;
+      }
       return key;
   }
 }

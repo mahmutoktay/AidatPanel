@@ -1,0 +1,1 @@
+<% if (!sub) { %><span class="badge">Abonelik yok</span><% } else { const tone = labels.SUBSCRIPTION_TONE[sub.status]; %><span class="badge<%= tone ? ' badge--' + tone : '' %>"><%= labels.tr(labels.SUBSCRIPTION_STATUS_TR, sub.status) %></span><% } %>

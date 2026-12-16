@@ -138,7 +138,7 @@ class _DeleteBuildingDialogState extends ConsumerState<DeleteBuildingDialog> {
                 context.t.common.buildingNameMismatch,
                 style: ProfileSettingsUi.fieldLabel.copyWith(
                   color: ProfileSettingsUi.danger,
-                  fontSize: 12,
+                  fontSize: 14,
                 ),
               ),
             ],

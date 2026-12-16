@@ -22,6 +22,9 @@ jest.unstable_mockModule("../src/config/db.js", () => ({
     dekont: {
       count: jest.fn(),
     },
+    duePayment: {
+      aggregate: jest.fn(),
+    },
   },
 }));
 
@@ -71,6 +74,7 @@ describe("DashboardController — getDashboardSummary", () => {
     prisma.notification.count.mockResolvedValue(2);
     prisma.ticket.count.mockResolvedValue(1);
     prisma.dekont.count.mockResolvedValue(3);
+    prisma.duePayment.aggregate.mockResolvedValue({ _sum: { amount: 5400 } });
   });
 
   test("returns aggregated dashboard data", async () => {
@@ -93,6 +97,7 @@ describe("DashboardController — getDashboardSummary", () => {
     expect(data.dues.PAID.count).toBe(5);
     expect(data.dues.PAID.totalAmount).toBe(5000);
     expect(data.dues.PENDING.count).toBe(3);
+    expect(data.collectedAmount).toBe(5400); // kısmi ödemeler dahil [ARC-06]
     expect(data.expenses.total).toBe(2500);
     expect(data.expenses.count).toBe(4);
     expect(data.unreadNotifications).toBe(2);
@@ -134,5 +139,27 @@ describe("DashboardController — getDashboardSummary", () => {
 
     expect(res._body.data.expenses.total).toBe(0);
     expect(res._body.data.expenses.count).toBe(0);
+  });
+});
+
+describe("DashboardService — dönem İstanbul takvimine göre [ARC-18]", () => {
+  test("UTC'de Aralık sonu, İstanbul'da Ocak olan anda ay Ocak alınır", async () => {
+    jest.clearAllMocks();
+    prisma.apartment.count.mockResolvedValue(1);
+    prisma.due.groupBy.mockResolvedValue([]);
+    prisma.expense.aggregate.mockResolvedValue({ _sum: { amount: null }, _count: 0 });
+    prisma.ticket.count.mockResolvedValue(0);
+    prisma.dekont.count.mockResolvedValue(0);
+    prisma.duePayment.aggregate.mockResolvedValue({ _sum: { amount: null } });
+    const { getBuildingDashboardCounts } = await import("../src/services/dashboardService.js");
+
+    const result = await getBuildingDashboardCounts("b1", new Date("2026-12-31T22:30:00Z"));
+
+    expect(result.period).toEqual({ month: 1, year: 2027 });
+    expect(prisma.due.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ month: 1, year: 2027 }),
+      })
+    );
   });
 });

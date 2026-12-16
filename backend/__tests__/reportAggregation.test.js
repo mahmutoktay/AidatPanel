@@ -32,6 +32,30 @@ describe("reportAggregation", () => {
     expect(s.collectionRate).toBe(20);
   });
 
+  test("kısmi ödemeler tahsilata girer, kalan borç beklemede/gecikmede kalır [ARC-06]", () => {
+    const s = summarizeDues([
+      { amount: 1000, status: "OVERDUE", payments: [{ amount: 400 }] },
+      { amount: 1000, status: "PENDING", payments: [{ amount: 250 }, { amount: 250 }] },
+      { amount: 1000, status: "PAID", payments: [{ amount: 1000 }] },
+      { amount: 1000, status: "WAIVED", payments: [] },
+    ]);
+    expect(s.expected).toBe(4000);
+    expect(s.collected).toBe(1900);
+    expect(s.overdueAmount).toBe(600);
+    expect(s.pendingAmount).toBe(500);
+    expect(s.waivedAmount).toBe(1000);
+    expect(s.collectionRate).toBe(47.5);
+  });
+
+  test("ödeme satırı olmayan eski PAID kayıt tam tutar sayılır; fazla ödeme tutarı aşmaz", () => {
+    const s = summarizeDues([
+      { amount: 500, status: "PAID", payments: [] },
+      { amount: 500, status: "PAID" },
+      { amount: 500, status: "PAID", payments: [{ amount: 700 }] },
+    ]);
+    expect(s.collected).toBe(1500);
+  });
+
   test("computeNet", () => {
     expect(computeNet(1000, 350)).toBe(650);
   });

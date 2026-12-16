@@ -36,7 +36,7 @@ export const meSchemas = {
           d.email !== undefined,
         {
           message:
-            "En az bir alan gönderin (name, email, phone veya language). E-posta veya telefonu silmek için null gönderin.",
+            "Değiştirmek istediğiniz en az bir bilgiyi girin.",
         }
       ),
   },

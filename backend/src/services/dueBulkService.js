@@ -121,7 +121,7 @@ export async function bulkGenerateBuildingDuesService(
   const newRows = filterNewDueRows(candidateRows, existingKeys);
 
   if (newRows.length > 0) {
-    await prisma.due.createMany({ data: newRows });
+    await prisma.due.createMany({ data: newRows, skipDuplicates: true });
   }
 
   return {

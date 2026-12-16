@@ -501,7 +501,10 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
     final message = InviteCodeHelpers.buildShareMessage(
       code: _generatedCode!,
       building: _selectedBuilding!,
-      apartment: _selectedApartment!,
+      apartmentLabel: ApartmentUiUtils.formatApartmentLabel(
+        context,
+        _selectedApartment!.apartmentNumber,
+      ),
       expiresAt: _activeExpiresAt!,
     );
 
@@ -510,7 +513,7 @@ class _InviteCodeScreenState extends ConsumerState<InviteCodeScreen> {
       await SharePlus.instance.share(
         ShareParams(
           text: message,
-          subject: 'AidatPanel Davet Kodu',
+          subject: context.t.features.buildings.inviteShare.subject,
           sharePositionOrigin: box != null
               ? box.localToGlobal(Offset.zero) & box.size
               : null,
@@ -930,7 +933,6 @@ class _InviteStatusBadge extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: color,
           fontWeight: FontWeight.w700,
-          fontSize: 13,
           height: 1.2,
         ),
         maxLines: 2,
@@ -951,8 +953,8 @@ class _InviteStatusBadge extends StatelessWidget {
     if (isOccupied) {
       return (
         context.t.common.occupiedBadge,
-        AppColors.warning,
-        AppColors.warning.withValues(alpha: 0.12),
+        AppColors.warningText,
+        AppColors.warningBg,
       );
     }
     return (

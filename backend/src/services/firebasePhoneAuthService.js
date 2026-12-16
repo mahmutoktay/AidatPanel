@@ -3,6 +3,9 @@ import { HttpError } from "../utils/httpError.js";
 import { normalizeTrPhone } from "../utils/normalizeTrPhone.js";
 import { logger } from "../config/logger.js";
 
+const PHONE_VERIFICATION_INVALID =
+  "Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.";
+
 /**
  * Firebase Phone Auth ID token doğrular.
  * @param {string} idToken
@@ -10,7 +13,7 @@ import { logger } from "../config/logger.js";
  */
 export async function verifyFirebasePhoneIdToken(idToken) {
   if (!idToken || typeof idToken !== "string" || !idToken.trim()) {
-    throw new HttpError(400, "Firebase doğrulama jetonu gereklidir.");
+    throw new HttpError(400, "Telefon doğrulaması tamamlanamadı. Yeni kod isteyin.");
   }
 
   if (!isFirebaseReady()) {
@@ -38,13 +41,13 @@ export async function verifyFirebasePhoneIdToken(idToken) {
       error: err?.message,
       code: err?.code,
     });
-    throw new HttpError(401, "Telefon doğrulaması geçersiz veya süresi dolmuş.");
+    throw new HttpError(401, PHONE_VERIFICATION_INVALID);
   }
 
   const phoneE164 =
     typeof decoded.phone_number === "string" ? decoded.phone_number.trim() : "";
   if (!phoneE164) {
-    throw new HttpError(401, "Bu jeton telefon doğrulaması içermiyor.");
+    throw new HttpError(401, PHONE_VERIFICATION_INVALID);
   }
 
   const phone10 = normalizeTrPhone(phoneE164);
@@ -54,7 +57,7 @@ export async function verifyFirebasePhoneIdToken(idToken) {
 
   const firebaseUid = decoded.uid;
   if (!firebaseUid) {
-    throw new HttpError(401, "Telefon doğrulaması geçersiz veya süresi dolmuş.");
+    throw new HttpError(401, PHONE_VERIFICATION_INVALID);
   }
 
   return { firebaseUid, phoneE164, phone10 };

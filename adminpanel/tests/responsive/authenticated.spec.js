@@ -14,9 +14,9 @@ test.describe("authenticated shell", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("command center shows action grid", async ({ page }) => {
-    await expect(page.locator(".action-grid")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Müşteri Gezgini/i })).toBeVisible();
+  test("overview shows attention strip and metrics", async ({ page }) => {
+    await expect(page.locator(".attention")).toBeVisible();
+    await expect(page.locator(".metrics").first()).toBeVisible();
   });
 
   test("notification dropdown toggles", async ({ page }) => {
@@ -29,17 +29,17 @@ test.describe("authenticated shell", () => {
 
   test("explorer page loads tree", async ({ page }) => {
     await page.goto("/explorer");
-    await expect(page.locator(".explorer-tree")).toBeVisible();
+    await expect(page.locator(".explorer")).toBeVisible();
   });
 
   test("search page has input", async ({ page }) => {
     await page.goto("/search");
-    await expect(page.locator("#q")).toBeVisible();
+    await expect(page.locator("#s-q")).toBeVisible();
   });
 
-  test("growth and ops routes work", async ({ page }) => {
+  test("legacy growth redirects to subscriptions; ops works", async ({ page }) => {
     await page.goto("/growth");
-    await expect(page).toHaveURL("/growth");
+    await expect(page).toHaveURL(/\/subscriptions/);
     await page.goto("/ops/dekonts");
     await expect(page).toHaveURL(/\/ops\/dekonts/);
   });

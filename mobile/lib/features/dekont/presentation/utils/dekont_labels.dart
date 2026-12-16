@@ -75,7 +75,7 @@ DekontStatusVisual dekontStatusVisual(
     case DekontStatus.parsed:
       return DekontStatusVisual(
         label: _statusLabel(t, status),
-        color: AppColors.warning,
+        color: AppColors.warningText,
         background: AppColors.warningBg,
         icon: Icons.pending_actions_outlined,
       );
@@ -119,7 +119,7 @@ DekontStatusVisual residentDekontStatusVisual(
     case DekontStatus.extractFailed:
       return DekontStatusVisual(
         label: r.statusAwaitingApproval,
-        color: AppColors.warning,
+        color: AppColors.warningText,
         background: AppColors.warningBg,
         description: _residentAwaitingDescription(r, dekont),
         icon: Icons.pending_actions_outlined,
@@ -197,7 +197,7 @@ DekontStatusVisual managerDekontDetailVisual(
     case DekontStatus.extractFailed:
       return DekontStatusVisual(
         label: m.statusAwaitingApproval,
-        color: AppColors.warning,
+        color: AppColors.warningText,
         background: AppColors.warningBg,
         description: _managerAwaitingDescription(m, dekont),
         icon: Icons.pending_actions_outlined,

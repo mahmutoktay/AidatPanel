@@ -49,12 +49,10 @@ class _ManagerDuesSummaryCardState extends ConsumerState<ManagerDuesSummaryCard>
     final collectedText = AppCurrencyFormat.format(
       widget.summary.collectedAmount,
       languageCode: languageCode,
-      decimalDigits: 0,
     ).replaceAll(AppCurrencyFormat.symbol, symbol);
     final expectedText = AppCurrencyFormat.format(
       widget.summary.expectedAmount,
       languageCode: languageCode,
-      decimalDigits: 0,
     ).replaceAll(AppCurrencyFormat.symbol, symbol);
     final progress = widget.summary.expectedAmount <= 0
         ? 0.0
@@ -69,12 +67,11 @@ class _ManagerDuesSummaryCardState extends ConsumerState<ManagerDuesSummaryCard>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RichText(
-            text: TextSpan(
-              style: AppTypography.h3.copyWith(
+          // Text.rich: RichText sistem yazı ölçeğini yok sayıyordu. [UX-26]
+          Text.rich(
+            TextSpan(
+              style: AppTypography.sectionTitle.copyWith(
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w800,
-                fontSize: 22,
                 height: 1.1,
               ),
               children: [
@@ -84,7 +81,6 @@ class _ManagerDuesSummaryCardState extends ConsumerState<ManagerDuesSummaryCard>
                   style: AppTypography.h3.copyWith(
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
-                    fontSize: 18,
                   ),
                 ),
               ],
@@ -105,10 +101,10 @@ class _ManagerDuesSummaryCardState extends ConsumerState<ManagerDuesSummaryCard>
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.warning_amber_rounded,
                   size: 16,
-                  color: AppColors.chartRed,
+                  color: AppColors.error,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -118,9 +114,8 @@ class _ManagerDuesSummaryCardState extends ConsumerState<ManagerDuesSummaryCard>
                       '$_overdueCount',
                     ),
                     style: AppTypography.caption.copyWith(
-                      color: AppColors.chartRed,
+                      color: AppColors.error,
                       fontWeight: FontWeight.w700,
-                      fontSize: 14,
                     ),
                   ),
                 ),
@@ -164,27 +159,34 @@ class _CompactRemindButton extends StatelessWidget {
   final bool isLoading;
   final VoidCallback? onPressed;
 
-  static const double _width = 88;
-  static const double _height = 28;
+  // En az 48dp dokunma alanı; metin büyütülünce genişleyebilir. [UX-26]
+  static const double _minWidth = 88;
+  static const double _minHeight = 48;
 
   @override
   Widget build(BuildContext context) {
     final label = context.t.features.dashboard.remind;
 
-    return SizedBox(
-      width: _width,
-      height: _height,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: _minWidth,
+        minHeight: _minHeight,
+      ),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
         switchInCurve: Curves.easeInOut,
         switchOutCurve: Curves.easeInOut,
         child: isLoading
-            ? const Center(
+            ? const SizedBox(
                 key: ValueKey('loading'),
-                child: SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                width: _minWidth,
+                height: _minHeight,
+                child: Center(
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
               )
             : FilledButton(
@@ -193,20 +195,16 @@ class _CompactRemindButton extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.action,
                   foregroundColor: AppColors.onAction,
-                  minimumSize: const Size(_width, _height),
+                  minimumSize: const Size(_minWidth, _minHeight),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
                 child: Text(
                   label,
-                  style: AppTypography.caption.copyWith(
+                  style: AppTypography.label.copyWith(
                     color: AppColors.onAction,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
                   ),
                 ),
               ),

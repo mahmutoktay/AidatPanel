@@ -1,4 +1,5 @@
 import rateLimit from "express-rate-limit";
+import { isE2E as isE2EEnabled } from "../config/e2e.js";
 import { authRouteKey } from "../utils/authRateLimitKey.js";
 import {
   API_WINDOW_MS,
@@ -11,10 +12,16 @@ import {
   STRICT_MAX_REQUESTS,
   OTP_WINDOW_MS,
   OTP_MAX_REQUESTS,
+  SMS_IP_WINDOW_MS,
+  SMS_IP_MAX_REQUESTS,
+  IDENTIFIER_WINDOW_MS,
+  IDENTIFIER_MAX_REQUESTS,
+  INVITE_ATTEMPT_WINDOW_MS,
+  INVITE_ATTEMPT_MAX_REQUESTS,
 } from "../constants/limiterConstants.js";
 
 const isProduction = process.env.NODE_ENV === "production";
-const isE2E = process.env.AIDATPANEL_E2E === "1";
+const isE2E = isE2EEnabled();
 
 /// Kullanıcı bazlı rate limit key: authenticated ise userId, yoksa IP.
 /// Böylece aynı WiFi'daki birden çok kullanıcı birbirini etkilemez.
@@ -106,6 +113,68 @@ export const otpLimiter = rateLimit({
     success: false,
     message:
       "Çok fazla doğrulama kodu isteği. Lütfen kısa süre bekleyip tekrar deneyin.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * SMS gönderen uçlar — IP başına saatlik limit. [SEC-08]
+ * otpLimiter telefon bazlı olduğu için farklı numaralarla sınırsız SMS
+ * tetiklenebiliyordu (SMS maliyeti / toll fraud). İkisi birlikte kullanılır.
+ */
+const smsIpMaxRequests =
+  Number(process.env.SMS_IP_RATE_LIMIT_MAX) ||
+  (isProduction ? SMS_IP_MAX_REQUESTS : 100);
+
+export const smsIpLimiter = rateLimit({
+  windowMs: SMS_IP_WINDOW_MS,
+  max: smsIpMaxRequests,
+  skip: () => isE2E,
+  message: {
+    success: false,
+    message:
+      "Bu ağdan çok fazla doğrulama kodu istendi. Lütfen bir saat sonra tekrar deneyin.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * check-identifier — IP başına, başarılı istekler dahil sayılır. authLimiter yalnızca
+ * başarısız istekleri ve numara bazlı anahtarla saydığı için tarama engellenemiyordu. [SEC-04]
+ */
+const identifierMaxRequests =
+  Number(process.env.IDENTIFIER_RATE_LIMIT_MAX) ||
+  (isProduction ? IDENTIFIER_MAX_REQUESTS : 1000);
+
+export const identifierLimiter = rateLimit({
+  windowMs: IDENTIFIER_WINDOW_MS,
+  max: identifierMaxRequests,
+  skip: () => isE2E,
+  message: {
+    success: false,
+    message: "Çok fazla sorgu yaptınız. Lütfen 15 dakika sonra tekrar deneyin.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+/**
+ * Davet kodu deneme limiti — IP başına, başarılı istekler dahil. Anahtar saldırganın
+ * seçtiği e-postaya bağlı olmadığı için kodun kaba kuvvetle tahmini yavaşlar. [SEC-05]
+ */
+const inviteAttemptMaxRequests =
+  Number(process.env.INVITE_ATTEMPT_RATE_LIMIT_MAX) ||
+  (isProduction ? INVITE_ATTEMPT_MAX_REQUESTS : 1000);
+
+export const inviteAttemptLimiter = rateLimit({
+  windowMs: INVITE_ATTEMPT_WINDOW_MS,
+  max: inviteAttemptMaxRequests,
+  skip: () => isE2E,
+  message: {
+    success: false,
+    message: "Çok fazla davet kodu denemesi. Lütfen bir saat sonra tekrar deneyin.",
   },
   standardHeaders: true,
   legacyHeaders: false,

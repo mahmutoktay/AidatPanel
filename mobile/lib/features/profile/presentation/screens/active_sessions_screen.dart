@@ -355,9 +355,8 @@ class _SessionsConfirmHeader extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                  // Onay metni 3 satırda kesiliyordu. [UX-37]
+                  style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
                 ),
               ],
             ),

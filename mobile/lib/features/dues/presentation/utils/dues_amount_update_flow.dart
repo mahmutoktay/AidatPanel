@@ -8,6 +8,8 @@ import '../../../buildings/presentation/providers/buildings_cache_refresh.dart';
 import '../providers/dues_cache_refresh.dart';
 import '../providers/dues_provider.dart';
 import '../widgets/dues_quick_amount_card.dart';
+import 'package:aidatpanel/core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 /// Bina detayından aidat tutarı / günü güncelleme alt sayfasını açar.
 Future<void> showBuildingDueAmountUpdateSheet(
@@ -27,7 +29,7 @@ Future<void> showBuildingDueAmountUpdateSheet(
     affectCurrent: affectCurrent,
     isLoading: isLoading,
     hintAmount: building.dueAmount?.toStringAsFixed(0),
-    currencySymbol: '₺',
+    currencySymbol: AppCurrencyFormat.symbol,
     onDueDayChanged: (value) => selectedDueDay = value,
     onAffectCurrentChanged: (value) => affectCurrent = value,
     onSubmit: () => _submitBuildingDueAmountUpdate(
@@ -56,15 +58,12 @@ Future<void> _submitBuildingDueAmountUpdate({
     toast.show(msg, type: ToastType.info);
   }
 
-  final amountText = amountController.text
-      .trim()
-      .replaceAll(',', '.')
-      .replaceAll(' ', '');
+  final amountText = amountController.text.trim();
   final dueDay = selectedDueDay;
 
   double? parsedAmount;
   if (amountText.isNotEmpty) {
-    parsedAmount = double.tryParse(amountText);
+    parsedAmount = AppMoneyParser.tryParse(amountText);
     if (parsedAmount == null || parsedAmount <= 0) {
       validationToast(context.t.common.dueAmountInvalidPositive);
       return;

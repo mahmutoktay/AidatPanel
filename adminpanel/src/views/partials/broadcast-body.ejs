@@ -1,0 +1,72 @@
+<%- include('page-head', {
+  heading: 'Bildirim gönder',
+  desc: 'Seçtiğiniz kitleye mobil uygulama bildirimi gönderin. Bildirim telefonlara gider ve uygulama içi bildirim kutusuna eklenir. Göndermeden önce kaç kişiye ulaşacağını görün.'
+}) %>
+
+<div class="grid-main" x-data="broadcastForm()">
+  <form method="post" action="/broadcast" class="panel" x-ref="form"
+        :data-confirm="count === null ? 'Hedef kitle sayısı henüz hesaplanmadı. Yine de gönderilsin mi?' : count + ' kişiye bildirim gönderilecek. Bu işlem geri alınamaz.'"
+        data-confirm="Bildirim gönderilecek. Bu işlem geri alınamaz." data-confirm-action="Gönder" @change="count = null">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="panel__head"><h2 class="panel__title">Hedef kitle</h2></div>
+    <div class="panel__body form-grid form-grid--2">
+      <div class="field"><label for="b-role">Kime</label>
+        <select class="select" id="b-role" name="segmentRole"><option value="">Herkes</option><option value="MANAGER">Yöneticiler</option><option value="RESIDENT">Sakinler</option></select></div>
+      <div class="field"><label for="b-plan">Abonelik planı</label>
+        <select class="select" id="b-plan" name="segmentPlan"><option value="">Fark etmez</option><% Object.entries(labels.SUBSCRIPTION_PLAN_TR).forEach(([k, v]) => { %><option value="<%= k %>"><%= v %></option><% }) %></select>
+        <span class="field__hint">Plan seçilirse yalnız o plandaki yöneticiler.</span></div>
+      <div class="field"><label for="b-city">Şehir</label><input class="input" id="b-city" name="segmentCity" placeholder="Örn. Ankara"></div>
+      <div class="field"><label for="b-exp">Aboneliği şu süre içinde bitecekler</label>
+        <select class="select" id="b-exp" name="expiringWithinDays"><option value="">Fark etmez</option><option value="3">3 gün</option><option value="7">7 gün</option><option value="14">14 gün</option><option value="30">30 gün</option></select></div>
+      <div class="span-all flex-between">
+        <span class="small" aria-live="polite">
+          <template x-if="loading"><span>Hesaplanıyor…</span></template>
+          <template x-if="!loading && count !== null"><strong x-text="count + ' kişiye ulaşacak'"></strong></template>
+          <template x-if="!loading && error"><span class="delta--bad" x-text="error"></span></template>
+        </span>
+        <button type="button" class="btn btn--secondary" @click="preview()">Kişi sayısını hesapla</button>
+      </div>
+    </div>
+    <div class="panel__head"><h2 class="panel__title">Mesaj</h2></div>
+    <div class="panel__body form-grid">
+      <div class="field"><label for="b-title">Başlık</label><input class="input" id="b-title" name="title" required maxlength="80" x-model="title"><span class="field__hint" x-text="title.length + ' / 80'"></span></div>
+      <div class="field"><label for="b-body">Metin</label><textarea class="textarea" id="b-body" name="body" required maxlength="300" x-model="body"></textarea><span class="field__hint" x-text="body.length + ' / 300. Kısa ve net yazın; telefonda ilk iki satır görünür.'"></span></div>
+      <div><button type="submit" class="btn btn--primary">Bildirimi gönder</button></div>
+    </div>
+  </form>
+
+  <aside class="panel" aria-labelledby="pv-t">
+    <div class="panel__head"><h2 class="panel__title" id="pv-t">Önizleme</h2></div>
+    <div class="panel__body">
+      <div class="phone-notif">
+        <div class="phone-notif__app"><span class="sidebar__mark" aria-hidden="true">AP</span> AidatPanel <span class="meta">şimdi</span></div>
+        <div class="phone-notif__title" x-text="title || 'Bildirim başlığı'"></div>
+        <div class="phone-notif__body" x-text="body || 'Bildirim metni burada görünür.'"></div>
+      </div>
+      <p class="meta mt-4">Bildirim izni kapalı kişilere telefon bildirimi gitmez; uygulama içi kutularında görürler.</p>
+    </div>
+  </aside>
+</div>
+
+<script>
+  function broadcastForm() {
+    return {
+      count: null, loading: false, error: null, title: '', body: '',
+      async preview() {
+        this.loading = true; this.error = null;
+        try {
+          const res = await fetch('/broadcast/preview', {
+            method: 'POST',
+            headers: { 'X-CSRF-Token': <%- safeJson(csrfToken) %>, 'Accept': 'application/json' },
+            body: new URLSearchParams(new FormData(this.$refs.form)),
+          });
+          const json = await res.json();
+          if (!res.ok) throw new Error(json.message || 'Hesaplanamadı.');
+          this.count = json.data.recipientCount;
+        } catch (e) {
+          this.error = e.message || 'Bağlantı hatası.';
+        } finally { this.loading = false; }
+      },
+    };
+  }
+</script>

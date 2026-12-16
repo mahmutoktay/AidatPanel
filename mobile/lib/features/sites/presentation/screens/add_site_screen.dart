@@ -21,6 +21,12 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../../buildings/presentation/widgets/building_collection_fields.dart';
 import '../../../dashboard/presentation/widgets/property_type_segmented_tab.dart';
 import '../../data/sites_store.dart';
+import '../../../../core/network/api_exception.dart';
+import '../../../../core/utils/api_user_message.dart';
+import '../../../../core/utils/user_error_message.dart';
+import '../../../subscription/presentation/widgets/subscription_limit_dialog.dart';
+import '../../../../core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class AddSiteScreen extends ConsumerStatefulWidget {
   const AddSiteScreen({super.key});
@@ -132,7 +138,7 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
         return true;
       case 3:
         final dueAmount =
-            double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+            AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
         if (dueAmount <= 0) {
           ref.read(toastProvider.notifier).show(
                 context.t.common.fillRequiredFields,
@@ -176,7 +182,7 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
     if (_submitting) return;
 
     final dueAmount =
-        double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+        AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
     if (dueAmount <= 0) {
       ref.read(toastProvider.notifier).show(
             context.t.common.fillRequiredFields,
@@ -209,8 +215,18 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
 
       if (!mounted) return;
       if (id == null) {
+        final error = ref.read(sitesStoreProvider.notifier).lastCreateError;
+        if (error != null && isSubscriptionLimitError(error)) {
+          await showSubscriptionLimitDialog(
+            context,
+            message: userFacingError(error),
+          );
+          return;
+        }
         ref.read(toastProvider.notifier).show(
-              context.t.features.sites.siteCreateFailed,
+              error is ApiException
+                  ? userFacingError(error)
+                  : context.t.features.sites.siteCreateFailed,
               type: ToastType.error,
             );
         return;
@@ -308,10 +324,12 @@ class _AddSiteScreenState extends ConsumerState<AddSiteScreen> {
               icon: Icons.payments_outlined,
               iconColor: AppColors.warning,
               required: true,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               suffix: Text(
-                '₺',
+                AppCurrencyFormat.symbol,
                 style: ProfileSettingsUi.fieldValue.copyWith(
                   fontWeight: FontWeight.w700,
                 ),

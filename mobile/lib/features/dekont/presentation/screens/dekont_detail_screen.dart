@@ -34,6 +34,8 @@ import '../../../../shared/widgets/document_preview_screen.dart';
 import '../utils/dekont_parsed_fields.dart';
 import '../widgets/dekont_detail_file_row.dart';
 import '../widgets/dekont_system_info_section.dart';
+import 'package:aidatpanel/core/utils/money_parser.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class DekontDetailScreen extends ConsumerStatefulWidget {
   final String dekontId;
@@ -269,6 +271,7 @@ class _DekontDetailScreenState extends ConsumerState<DekontDetailScreen>
     if (detail.asData?.value == null) return null;
     return [
       IconButton(
+        tooltip: context.t.common.download,
         icon: const Icon(Icons.download_rounded),
         onPressed: () => _downloadDekont(detail.asData!.value),
       ),
@@ -295,25 +298,9 @@ class _DekontDetailScreenState extends ConsumerState<DekontDetailScreen>
 
     final body = detail.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(
-        child: Padding(
-          padding: AppSizes.screenBodyScrollPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                userFacingError(e, context: ApiMessageContext.dekont),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppSizes.spacingM),
-              FilledButton(
-                onPressed: () =>
-                    ref.invalidate(dekontDetailProvider(widget.dekontId)),
-                child: Text(context.t.common.tryAgain),
-              ),
-            ],
-          ),
-        ),
+      error: (e, _) => AsyncErrorWidget(
+        message: userFacingError(e, context: ApiMessageContext.dekont),
+        onRetry: () => ref.invalidate(dekontDetailProvider(widget.dekontId)),
       ),
       data: (dekont) {
         return RefreshIndicator(
@@ -371,7 +358,7 @@ class _DekontDetailScreenState extends ConsumerState<DekontDetailScreen>
                     child: ElevatedButton(
                       onPressed: () => _openReviewSheet(dekont),
                       style: ProfileSettingsUi.primaryButton,
-                      child: Text('${t.approve} / ${t.reject}'),
+                      child: Text(t.reviewAction), // [UX-37]
                     ),
                   ),
                 ],
@@ -439,9 +426,9 @@ class _ManagerReviewSheetState extends ConsumerState<_ManagerReviewSheet> {
   /// Onayda uygulanacak tutar (OCR veya elle girilen).
   double? get _applyAmountPreview {
     if (!_needsManualAmount) return _parsedAmount;
-    final typed = _amountController.text.trim().replaceAll(',', '.');
+    final typed = _amountController.text.trim();
     if (typed.isEmpty) return null;
-    return double.tryParse(typed);
+    return AppMoneyParser.tryParse(typed);
   }
 
   /// Uygulama sonrası seçili aidatlarda kalacak tutar.
@@ -480,8 +467,7 @@ class _ManagerReviewSheetState extends ConsumerState<_ManagerReviewSheet> {
     double? amount;
     if (decision == DekontReviewDecision.approve) {
       if (_needsManualAmount) {
-        final typed = _amountController.text.trim().replaceAll(',', '.');
-        amount = double.tryParse(typed);
+        amount = AppMoneyParser.tryParse(_amountController.text);
         if (amount == null || amount <= 0) {
           ref
               .read(toastProvider.notifier)
@@ -492,6 +478,36 @@ class _ManagerReviewSheetState extends ConsumerState<_ManagerReviewSheet> {
         amount = _parsedAmount;
       }
     }
+
+    // Approve/reject cannot be undone: confirm first. [UX-04]
+    final isApprove = decision == DekontReviewDecision.approve;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          isApprove ? t.reviewConfirmApproveTitle : t.reviewConfirmRejectTitle,
+        ),
+        content: Text(
+          isApprove
+              ? t.reviewConfirmApproveBody.replaceAll(
+                  '{amount}',
+                  AppCurrencyFormat.format(_applyAmountPreview ?? amount ?? 0),
+                )
+              : t.reviewConfirmRejectBody,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(context.t.common.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(isApprove ? t.approve : t.reject),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
 
     setState(() => _pendingDecision = decision);
     var ok = false;

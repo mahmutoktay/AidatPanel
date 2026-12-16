@@ -1,0 +1,51 @@
+<%- include('page-head', {
+  heading: 'Promosyonlar',
+  desc: 'Yöneticilere verilen ücretsiz süre ve indirimler. Her kayıt veren ekip üyesiyle birlikte saklanır.'
+}) %>
+
+<nav class="tabs" aria-label="Gelir">
+  <a href="/subscriptions">Abonelikler</a>
+  <a href="/subscriptions/promos" aria-current="page">Promosyonlar</a>
+</nav>
+
+<div class="grid-main">
+  <section class="panel">
+    <% if (!items.length) { %>
+      <div class="empty"><p class="empty__title">Henüz promosyon verilmedi</p><p class="empty__text">Sağdaki formla bir yöneticiye ücretsiz süre veya indirim tanımlayabilirsiniz.</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table table--cards">
+        <thead><tr><th scope="col">Yönetici</th><th scope="col">Tür</th><th scope="col">Gerekçe</th><th scope="col">Veren</th><th scope="col">Tarih</th></tr></thead>
+        <tbody>
+        <% items.forEach(p => { %>
+          <tr>
+            <td class="is-primary" data-label=""><% if (p.user) { %><a class="cell-main" href="/users/<%= p.user.id %>"><%= p.user.name %></a><% } else { %>—<% } %></td>
+            <td data-label="Tür"><%= labels.tr(labels.PROMO_TYPE_TR, p.type) %>: <%= p.type === 'DISCOUNT_PERCENT' ? '%' + p.discountPercent : (p.durationDays + ' gün') %></td>
+            <td data-label="Gerekçe" class="break"><%= p.reason || '—' %></td>
+            <td data-label="Veren"><%= p.grantedBy?.name || '—' %></td>
+            <td data-label="Tarih" class="num"><%= fmt.date(p.createdAt) %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+    <%- include('pager', { pagination, basePath: '/subscriptions/promos', query: {} }) %>
+  </section>
+
+  <% if (can('promos.create')) { %>
+  <section class="panel" aria-labelledby="pr-t" x-data="{ type: 'FREE_PERIOD' }">
+    <div class="panel__head"><h2 class="panel__title" id="pr-t">Promosyon ver</h2></div>
+    <form method="post" action="/subscriptions/promos" class="panel__body form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="pr-c">Yöneticinin e-postası veya telefonu</label><input class="input" id="pr-c" name="contact" required minlength="3" autocomplete="off"></div>
+      <div class="field"><label for="pr-ty">Tür</label><select class="select" id="pr-ty" name="type" x-model="type"><option value="FREE_PERIOD">Ücretsiz süre</option><option value="DISCOUNT_PERCENT">İndirim</option></select></div>
+      <div class="field" x-show="type === 'FREE_PERIOD'"><label for="pr-d">Süre (gün)</label><input class="input" id="pr-d" name="durationDays" type="number" min="1" max="365" value="30"></div>
+      <div class="field" x-show="type === 'DISCOUNT_PERCENT'" x-cloak><label for="pr-p">İndirim yüzdesi</label><input class="input" id="pr-p" name="discountPercent" type="number" min="1" max="100" value="20"></div>
+      <div class="field"><label for="pr-pl">Plan</label><%- include('plan-select', { id: 'pr-pl' }) %></div>
+      <div class="field"><label for="pr-r">Gerekçe</label><input class="input" id="pr-r" name="reason" required minlength="3"></div>
+      <button type="submit" class="btn btn--primary">Promosyonu oluştur</button>
+    </form>
+  </section>
+  <% } %>
+</div>

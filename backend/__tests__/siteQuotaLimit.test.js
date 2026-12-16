@@ -51,6 +51,8 @@ describe("buildingQuotaService — Temel / Business kota", () => {
     prisma.subscription.findUnique.mockResolvedValue(null);
     await expect(assertCanAddBuilding("mgr-1")).rejects.toMatchObject({
       statusCode: 403,
+      // Mobil eşleşme: "bina eklemek için abonelik" [ERR-04]
+      message: expect.stringContaining("bina eklemek için abonelik"),
     });
   });
 
@@ -62,6 +64,8 @@ describe("buildingQuotaService — Temel / Business kota", () => {
     prisma.building.count.mockResolvedValue(20);
     await expect(assertCanAddBuilding("mgr-1")).rejects.toMatchObject({
       statusCode: 403,
+      // Mobil eşleşme: "bina hakkınız doldu" [ERR-04]
+      message: expect.stringContaining("Bina hakkınız doldu"),
     });
   });
 

@@ -61,7 +61,7 @@ class DuesStatusFilterBar extends StatelessWidget {
       selectedIndex: _selectedIndex,
       onChanged: _onIndexChanged,
       enabled: enabled,
-      fontSize: 12,
+      fontSize: 14, // [UX-02]
       height: 48,
     );
   }

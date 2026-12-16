@@ -40,7 +40,6 @@ class ManagerOverdueFeedRow extends StatelessWidget {
 
     final trailing = AppCurrencyFormat.format(
       item.amount,
-      decimalDigits: 0,
     );
 
     final card = Material(

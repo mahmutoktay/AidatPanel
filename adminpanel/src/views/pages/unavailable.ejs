@@ -1,0 +1,6 @@
+<%- include('../partials/message-page', {
+  code: '503',
+  title: 'Yönetim servisine ulaşılamadı',
+  message: (typeof message !== 'undefined' && message ? message + ' ' : '') + 'Sorun sürerse API sunucusunun çalıştığını kontrol edin.',
+  actions: [{ href: '', label: 'Sayfayı yenile' }]
+}) %>

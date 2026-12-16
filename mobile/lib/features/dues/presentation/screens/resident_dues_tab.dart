@@ -6,6 +6,7 @@ import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/pagination_scroll.dart';
 import '../../../../l10n/strings.g.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 import '../../../../shared/widgets/dashboard_section_label.dart';
 import '../../domain/entities/due_entity.dart';
 import '../../domain/resident_dues_list.dart';
@@ -92,7 +93,9 @@ class _ResidentDuesTabState extends ConsumerState<ResidentDuesTab>
             bottom: AppSizes.spacingXL,
           ),
           children: [
-            if (!duesState.isLoading || duesState.dues.isNotEmpty) ...[
+            // Hata + boş listede yeşil "aidatlarınız güncel" bandı yanıltır. [UX-22]
+            if ((!duesState.isLoading || duesState.dues.isNotEmpty) &&
+                !(duesState.error != null && duesState.dues.isEmpty)) ...[
               ResidentDuesStatusBanner(dues: displayDues),
               const SizedBox(height: AppSizes.spacingM),
             ],
@@ -120,6 +123,12 @@ class _ResidentDuesTabState extends ConsumerState<ResidentDuesTab>
           child: Center(child: CircularProgressIndicator()),
         ),
       ];
+    }
+
+    // An API error must not look like "no dues" (resident may think they owe nothing). [UX-01]
+    final error = duesState.error;
+    if (error != null && dues.isEmpty) {
+      return [AsyncErrorWidget(message: error, onRetry: _refresh)];
     }
 
     if (dues.isEmpty) {

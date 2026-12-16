@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,13 +5,15 @@ import '../../core/constants/api_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_typography.dart';
+import 'auth_network_image.dart';
+import '../../core/utils/tr_text_case.dart';
 
 String _initialsFromName(String name) {
   final parts = name.trim().split(' ').where((p) => p.isNotEmpty).toList();
   if (parts.length >= 2) {
-    return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    return '${parts[0][0]}${parts[1][0]}'.toUpperCaseTr();
   }
-  return parts.isNotEmpty ? parts[0][0].toUpperCase() : '?';
+  return parts.isNotEmpty ? parts[0][0].toUpperCaseTr() : '?';
 }
 
 /// Kullanıcıya özel profil fotoğrafı veya baş harfler — sakin listesi vb.
@@ -44,14 +45,14 @@ class UserProfileAvatar extends ConsumerWidget {
 
     Widget body;
     if (hasPicture) {
-      body = CachedNetworkImage(
-        imageUrl: '${ApiConstants.baseUrl}/uploads/avatars/$profilePicture',
+      body = AuthNetworkImage(
+        path: ApiConstants.avatarFile(profilePicture!),
         width: size,
         height: size,
         fit: BoxFit.cover,
-        errorWidget: (context, url, error) =>
+        errorBuilder: (context) =>
             _InitialsContent(userName: userName, size: size),
-        placeholder: (context, url) => Center(
+        placeholderBuilder: (context) => Center(
           child: SizedBox(
             width: size * 0.35,
             height: size * 0.35,

@@ -4,10 +4,10 @@ import { dekontStatusEnum, listPaginationFields } from "./shared.js";
 export const dekontSchemas = {
   upload: {
     body: z.object({
-      dueId: z.string().uuid("Geçerli bir aidat ID'si giriniz").optional(),
+      dueId: z.string().uuid("Aidat bulunamadı. Listeyi yenileyip tekrar deneyin.").optional(),
       dueIds: z
         .union([
-          z.array(z.string().uuid("Geçerli bir aidat ID'si giriniz")),
+          z.array(z.string().uuid("Aidat bulunamadı. Listeyi yenileyip tekrar deneyin.")),
           z.string(),
         ])
         .optional(),
@@ -16,7 +16,7 @@ export const dekontSchemas = {
 
   getById: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir dekont ID'si giriniz"),
+      id: z.string().uuid("Dekont bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       download: z.enum(["0", "1"]).optional(),
@@ -25,7 +25,7 @@ export const dekontSchemas = {
 
   getFile: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir dekont ID'si giriniz"),
+      id: z.string().uuid("Dekont bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       download: z.enum(["0", "1"]).optional(),
@@ -41,22 +41,22 @@ export const dekontSchemas = {
 
   listByBuilding: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       status: dekontStatusEnum.optional(),
-      apartmentId: z.string().uuid("Geçerli bir daire ID'si giriniz").optional(),
+      apartmentId: z.string().uuid("Daire bulunamadı. Listeyi yenileyip tekrar deneyin.").optional(),
       ...listPaginationFields,
     }),
   },
 
   review: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir dekont ID'si giriniz"),
+      id: z.string().uuid("Dekont bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       decision: z.enum(["APPROVE", "REJECT"], {
-        errorMap: () => ({ message: "Karar APPROVE veya REJECT olmalıdır" }),
+        errorMap: () => ({ message: "Onayla ya da Reddet seçin." }),
       }),
       note: z.string().max(500).optional().nullable(),
       dueId: z.string().uuid().optional(),

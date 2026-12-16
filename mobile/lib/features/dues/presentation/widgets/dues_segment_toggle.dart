@@ -70,7 +70,11 @@ class DuesSegmentToggle extends StatelessWidget {
                     children: [
                       for (var i = 0; i < segments.length; i++)
                         Expanded(
-                          child: Material(
+                          child: Semantics(
+                            button: true,
+                            selected: safeIndex == i,
+                            inMutuallyExclusiveGroup: true,
+                            child: Material(
                             color: Colors.transparent,
                             child: InkWell(
                               onTap: () => onChanged(i),
@@ -88,16 +92,15 @@ class DuesSegmentToggle extends StatelessWidget {
                                           ? AppColors.actionButtonForeground
                                           : AppColors.textSecondary,
                                       fontWeight: FontWeight.w700,
-                                      fontSize: 15,
                                       height: 1.2,
                                     ),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
+                                        horizontal: 4,
                                       ),
                                       child: Text(
                                         segments[i],
-                                        maxLines: 1,
+                                        maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,
                                       ),
@@ -106,6 +109,7 @@ class DuesSegmentToggle extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          ),
                           ),
                         ),
                     ],

@@ -17,6 +17,7 @@ import '../../../dashboard/presentation/utils/manager_dashboard_mapper.dart';
 import '../../domain/entities/due_transaction_entity.dart';
 import '../providers/due_transactions_provider.dart';
 import '../widgets/due_transaction_tile.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class DueTransactionsScreen extends ConsumerStatefulWidget {
   const DueTransactionsScreen({
@@ -163,15 +164,10 @@ class _DueTransactionsScreenState extends ConsumerState<DueTransactionsScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.sizeOf(context).height * 0.15),
-          Center(
-            child: Padding(
-              padding: AppSizes.screenBodyScrollPadding,
-              child: Text(
-                userFacingError(state.error!),
-                textAlign: TextAlign.center,
-              ),
-            ),
+          SizedBox(height: MediaQuery.sizeOf(context).height * 0.1),
+          AsyncErrorWidget(
+            message: userFacingError(state.error!),
+            onRetry: () => unawaited(_loadForCurrentScope()),
           ),
         ],
       );

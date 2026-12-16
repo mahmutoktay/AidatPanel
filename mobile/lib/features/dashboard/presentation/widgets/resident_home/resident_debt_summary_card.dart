@@ -7,6 +7,7 @@ import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/strings.g.dart';
 import '../../../../../shared/theme/dashboard_screen_style.dart';
+import '../../../../../shared/widgets/async_error_widget.dart';
 import '../../../../dues/domain/entities/due_entity.dart';
 import '../../../../dues/domain/resident_debt_summary.dart';
 import '../../../../dues/presentation/utils/dues_ui_helpers.dart';
@@ -17,10 +18,16 @@ class ResidentDebtSummaryCard extends StatelessWidget {
     super.key,
     required this.dues,
     required this.isLoading,
+    this.error,
+    this.onRetry,
   });
 
   final List<DueEntity> dues;
   final bool isLoading;
+
+  /// Aidatlar yüklenemediyse "borcunuz yok" yerine hata + yeniden dene. [UX-22]
+  final String? error;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +37,12 @@ class ResidentDebtSummaryCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSizes.spacingXL),
           child: Center(child: CircularProgressIndicator()),
         ),
+      );
+    }
+
+    if (error != null && dues.isEmpty && onRetry != null) {
+      return _CardShell(
+        child: AsyncErrorWidget(message: error!, onRetry: onRetry!),
       );
     }
 
@@ -63,10 +76,7 @@ class ResidentDebtSummaryCard extends StatelessWidget {
       periodLabel = dashT.residentFeaturedDuePeriod
           .replaceAll('{month}', monthName(context, featuredDue.month))
           .replaceAll('{year}', '${featuredDue.year}');
-      if (overdueCount > 1) {
-        periodLabel =
-            '$periodLabel · ${dashT.residentOverduePaymentsBadge.replaceAll('{count}', '$overdueCount')}';
-      }
+      // Gecikmiş sayısı üstteki rozette zaten var; ikinci kez yazılmıyor. [UX-33]
     }
 
     return _CardShell(
@@ -92,8 +102,8 @@ class ResidentDebtSummaryCard extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.warning_amber_rounded,
-                        color: AppColors.statusRed,
-                        size: 14,
+                        color: AppColors.error,
+                        size: 16,
                       ),
                       const SizedBox(width: 4),
                       Text(
@@ -102,9 +112,8 @@ class ResidentDebtSummaryCard extends StatelessWidget {
                           '$overdueCount',
                         ),
                         style: AppTypography.caption.copyWith(
-                          color: AppColors.statusRed,
+                          color: AppColors.error,
                           fontWeight: FontWeight.w700,
-                          fontSize: 13,
                         ),
                       ),
                     ],

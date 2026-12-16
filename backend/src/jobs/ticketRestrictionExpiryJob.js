@@ -1,4 +1,5 @@
 import { logger } from "../config/logger.js";
+import { recordJobRun, registerJob } from "./jobHealth.js";
 import { processExpiredTicketRestrictions } from "../services/ticketModerationService.js";
 
 const DEFAULT_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -8,6 +9,7 @@ let timer = null;
 
 export function startTicketRestrictionExpiryJob() {
   if (process.env.TICKET_RESTRICTION_JOB_ENABLED !== "true") {
+    registerJob("ticketRestrictionExpiry", { enabled: false });
     return;
   }
 
@@ -19,6 +21,7 @@ export function startTicketRestrictionExpiryJob() {
   const tick = () => {
     processExpiredTicketRestrictions()
       .then((result) => {
+        recordJobRun("ticketRestrictionExpiry", { ok: true, details: { processed: result.processed } });
         if (result.processed > 0) {
           logger.info({
             type: "ticket_restriction_expiry_job",
@@ -27,6 +30,7 @@ export function startTicketRestrictionExpiryJob() {
         }
       })
       .catch((err) => {
+        recordJobRun("ticketRestrictionExpiry", { ok: false, error: err?.message });
         logger.error({
           type: "ticket_restriction_expiry_job_error",
           err: err?.message,
@@ -37,6 +41,7 @@ export function startTicketRestrictionExpiryJob() {
       });
   };
 
+  registerJob("ticketRestrictionExpiry", { enabled: true, intervalMs });
   timer = setTimeout(tick, STARTUP_DELAY_MS);
   logger.info({
     type: "ticket_restriction_expiry_job_started",

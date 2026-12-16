@@ -1,0 +1,19 @@
+<%- include('page-head', {
+  heading: 'Kurtarma kodlarınız',
+  desc: 'Telefonunuzu kaybederseniz bu kodlardan biriyle giriş yapabilirsiniz. Her kod bir kez kullanılır. Kodlar yalnız şimdi gösterilir; bu sayfadan çıkmadan kaydedin.'
+}) %>
+
+<section class="panel" x-data="copyText()">
+  <div class="panel__body stack">
+    <div class="notice notice--ok mb-0" role="status"><div class="notice__body"><%= message %></div></div>
+    <ul class="codes" aria-label="Kurtarma kodları">
+      <% codes.forEach(c => { %><li><%= c %></li><% }) %>
+    </ul>
+    <div class="btn-row">
+      <button type="button" class="btn btn--secondary" @click="copy(<%= safeJson(codes.join('\n')) %>)" x-text="copied ? 'Kopyalandı' : 'Kodları kopyala'">Kodları kopyala</button>
+      <button type="button" class="btn btn--secondary" onclick="window.print()">Yazdır</button>
+      <a class="btn btn--primary" href="/">Kaydettim, devam et</a>
+    </div>
+    <p class="meta">Kodları bir şifre yöneticisinde veya basılı olarak güvenli bir yerde saklayın. E-postayla veya mesajla göndermeyin.</p>
+  </div>
+</section>

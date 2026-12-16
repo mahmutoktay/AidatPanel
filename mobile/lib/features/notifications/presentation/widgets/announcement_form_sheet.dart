@@ -203,6 +203,7 @@ class _AnnouncementFormSheetState extends ConsumerState<AnnouncementFormSheet> {
           icon: Icons.notes_outlined,
           required: true,
           maxLines: 5,
+          maxLength: 2000, // sayaç görünür [UX-35]
           enabled: !_submitting,
           validator: (v) {
             final s = v?.trim() ?? '';
@@ -264,6 +265,18 @@ class _AnnouncementFormSheetState extends ConsumerState<AnnouncementFormSheet> {
             type: ToastType.error,
           );
       return;
+    }
+
+    // Tüm binalara duyuru onaysız gidiyordu. [UX-35]
+    if (_allBuildings && targetIds.length > 1) {
+      final confirmed = await showPremiumConfirmSheet(
+        context,
+        title: t.sendAllConfirmTitle,
+        message: t.sendAllConfirmBody
+            .replaceAll('{count}', '${targetIds.length}'),
+        confirmLabel: t.sendButton,
+      );
+      if (!confirmed || !mounted) return;
     }
 
     final body = _bodyController.text.trim();

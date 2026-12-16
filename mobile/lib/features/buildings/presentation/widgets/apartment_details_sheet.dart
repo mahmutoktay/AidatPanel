@@ -17,6 +17,10 @@ import '../providers/apartment_dues_history_provider.dart';
 import '../utils/apartment_ui_utils.dart';
 import 'apartment_account_summary_list.dart';
 import 'apartment_details_bottom_toolbar.dart';
+import '../../../tickets/presentation/providers/ticket_restriction_provider.dart';
+import '../../../tickets/presentation/widgets/ticket_restriction_sheet.dart';
+import '../../../../core/utils/tr_text_case.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ApartmentDetailsSheet {
   static void _afterApartmentSheetClosed(
@@ -170,6 +174,7 @@ class _OccupiedApartmentSheet extends ConsumerWidget {
         apartmentId: apt.id,
       )),
     );
+    final restrictionAsync = ref.watch(apartmentTicketRestrictionProvider(apt.id));
 
     return PremiumBottomSheetScaffold(
       maxHeightFactor: 0.9,
@@ -221,33 +226,82 @@ class _OccupiedApartmentSheet extends ConsumerWidget {
               padding: EdgeInsets.symmetric(vertical: AppSizes.spacingXL),
               child: Center(child: CircularProgressIndicator()),
             ),
-            error: (error, _) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: AppSizes.spacingL),
-              child: Text(
-                userFacingError(error),
-                style: AppTypography.body2.copyWith(color: AppColors.statusRed),
-                textAlign: TextAlign.center,
+            error: (error, _) => AsyncErrorWidget(
+              message: userFacingError(error),
+              onRetry: () => ref.invalidate(
+                apartmentDuesHistoryProvider((
+                  buildingId: apt.buildingId,
+                  apartmentId: apt.id,
+                )),
               ),
             ),
             data: (items) => ApartmentAccountSummaryList(items: items),
           ),
         ],
       ),
-      actions: ApartmentDetailsBottomToolbar(
-        onEdit: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
-          pageContext,
-          context,
-          () => EditApartmentBottomSheet.show(
+      actions: restrictionAsync.when(
+        data: (restrictionStatus) => ApartmentDetailsBottomToolbar(
+          hasActiveTicketRestriction: restrictionStatus.active,
+          onEdit: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
             pageContext,
-            apartment: apt,
+            context,
+            () => EditApartmentBottomSheet.show(
+              pageContext,
+              apartment: apt,
+            ),
+          ),
+          onTicketRestriction: () => TicketRestrictionSheet.show(
+            pageContext,
+            ref,
+            apartmentId: apt.id,
+            buildingId: apt.buildingId,
+            initialStatus: restrictionStatus,
+          ),
+          onRemoveResident: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
+            pageContext,
+            context,
+            () => RemoveResidentDialog.show(
+              pageContext,
+              apartment: apt,
+            ),
           ),
         ),
-        onRemoveResident: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
-          pageContext,
-          context,
-          () => RemoveResidentDialog.show(
+        // Kısıt yüklenirken Düzenle/Sakini çıkar no-op idi; kısıttan bağımsız
+        // oldukları için hata durumundaki gibi çalışırlar. [UX-33]
+        loading: () => ApartmentDetailsBottomToolbar(
+          onEdit: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
             pageContext,
-            apartment: apt,
+            context,
+            () => EditApartmentBottomSheet.show(
+              pageContext,
+              apartment: apt,
+            ),
+          ),
+          onRemoveResident: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
+            pageContext,
+            context,
+            () => RemoveResidentDialog.show(
+              pageContext,
+              apartment: apt,
+            ),
+          ),
+        ),
+        error: (_, __) => ApartmentDetailsBottomToolbar(
+          onEdit: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
+            pageContext,
+            context,
+            () => EditApartmentBottomSheet.show(
+              pageContext,
+              apartment: apt,
+            ),
+          ),
+          onRemoveResident: () => ApartmentDetailsSheet._afterApartmentSheetClosed(
+            pageContext,
+            context,
+            () => RemoveResidentDialog.show(
+              pageContext,
+              apartment: apt,
+            ),
           ),
         ),
       ),
@@ -285,11 +339,10 @@ class _PhoneInfoRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.t.features.auth.phone.toUpperCase(),
+                  context.t.features.auth.phone.toUpperCaseUi(),
                   style: AppTypography.caption.copyWith(
                     color: AppColors.mutedText,
                     fontWeight: FontWeight.w700,
-                    fontSize: 12,
                     letterSpacing: 0.4,
                   ),
                 ),
@@ -416,7 +469,6 @@ class _InfoChip extends StatelessWidget {
             style: AppTypography.caption.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
-              fontSize: 13,
             ),
           ),
         ],

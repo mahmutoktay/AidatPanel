@@ -40,6 +40,7 @@ import '../features/subscription/domain/repositories/subscription_repository.dar
 import '../features/tickets/domain/entities/ticket_entity.dart';
 import '../features/tickets/domain/entities/ticket_update_entity.dart';
 import '../features/tickets/domain/repositories/ticket_repository.dart';
+import '../features/tickets/domain/entities/ticket_restriction_entity.dart';
 import 'dev_showcase_seed.dart';
 
 /// Tek bir tetikleyici noktada her mock'u sıfırlamak için.
@@ -1201,6 +1202,46 @@ class MockDuesRepository implements DuesRepository {
 
 class MockTicketRepository implements TicketRepository {
   final List<TicketEntity> _tickets = [];
+  TicketRestrictionEntity? _devRestriction;
+
+  @override
+  Future<void> reportTicket({
+    required String ticketId,
+    String? ticketUpdateId,
+  }) async {}
+
+  @override
+  Future<TicketRestrictionStatusEntity> getMyTicketRestriction() async =>
+      TicketRestrictionStatusEntity(
+        active: _devRestriction != null,
+        restriction: _devRestriction,
+      );
+
+  @override
+  Future<TicketRestrictionStatusEntity> getApartmentTicketRestriction(
+    String apartmentId,
+  ) =>
+      getMyTicketRestriction();
+
+  @override
+  Future<TicketRestrictionStatusEntity> createApartmentTicketRestriction({
+    required String apartmentId,
+    required String ticketId,
+    String? note,
+  }) async {
+    final now = DateTime.now();
+    _devRestriction = TicketRestrictionEntity(
+      reason: note ?? '',
+      expiresAt: now.add(const Duration(days: 3)),
+      createdAt: now,
+    );
+    return getMyTicketRestriction();
+  }
+
+  @override
+  Future<void> liftApartmentTicketRestriction(String apartmentId) async {
+    _devRestriction = null;
+  }
 
   MockTicketRepository() {
     final now = DateTime.now();

@@ -83,7 +83,7 @@ export async function mergeCreatedAtCursorWhere(baseWhere, cursorId, findCursorR
   const cursorRow = await findCursorRow(cursorId);
 
   if (!cursorRow) {
-    throw new HttpError(400, "Geçersiz cursor.");
+    throw new HttpError(400, "Liste yenilenemedi. Sayfayı yenileyip tekrar deneyin.");
   }
 
   return {

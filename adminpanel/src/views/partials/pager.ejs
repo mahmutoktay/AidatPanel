@@ -1,0 +1,12 @@
+<% if (pagination && pagination.total !== undefined) { const page = pagination.page || 1; const totalPages = pagination.totalPages || 1; const limit = pagination.limit || 25; %>
+<nav class="pager" aria-label="Sayfalar">
+  <span><%= pagination.total ? `${fmt.num((page - 1) * limit + 1)}–${fmt.num(Math.min(page * limit, pagination.total))} / ${fmt.num(pagination.total)} kayıt` : '0 kayıt' %></span>
+  <% if (totalPages > 1) { %>
+  <span class="btn-row">
+    <% if (page > 1) { %><a class="btn btn--secondary" href="<%= fmt.qs(basePath, { ...query, page: page - 1 }) %>">Önceki</a><% } else { %><span class="btn btn--secondary" aria-disabled="true">Önceki</span><% } %>
+    <span class="small">Sayfa <%= page %> / <%= totalPages %></span>
+    <% if (page < totalPages) { %><a class="btn btn--secondary" href="<%= fmt.qs(basePath, { ...query, page: page + 1 }) %>">Sonraki</a><% } else { %><span class="btn btn--secondary" aria-disabled="true">Sonraki</span><% } %>
+  </span>
+  <% } %>
+</nav>
+<% } %>

@@ -43,7 +43,11 @@ async function pdfFirstPageToPngBuffer(pdfBuffer) {
     await fs.promises.writeFile(inPath, pdfBuffer);
 
     // poppler-utils: pdftoppm -f 1 -l 1 -png in.pdf page
-    await execFileAsync("pdftoppm", ["-f", "1", "-l", "1", "-png", inPath, outPrefix]);
+    await execFileAsync(
+      "pdftoppm",
+      ["-f", "1", "-l", "1", "-png", inPath, outPrefix],
+      { timeout: 60_000, maxBuffer: 10 * 1024 * 1024 } // [SEC-17]
+    );
 
     const outPath = `${outPrefix}-1.png`;
     return await fs.promises.readFile(outPath);

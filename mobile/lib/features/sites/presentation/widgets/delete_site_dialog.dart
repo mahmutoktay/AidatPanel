@@ -137,7 +137,7 @@ class _DeleteSiteDialogState extends ConsumerState<DeleteSiteDialog> {
                 context.t.common.siteNameMismatch,
                 style: ProfileSettingsUi.fieldLabel.copyWith(
                   color: ProfileSettingsUi.danger,
-                  fontSize: 12,
+                  fontSize: 14,
                 ),
               ),
             ],

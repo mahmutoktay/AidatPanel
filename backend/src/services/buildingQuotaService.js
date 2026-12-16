@@ -34,7 +34,7 @@ export async function assertCanAddBuilding(managerId) {
   if (limit === 0) {
     throw new HttpError(
       403,
-      "Yeni bina eklemek için abonelik gerekli. Lütfen Temel veya Business planına abone olun."
+      "Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin."
     );
   }
 
@@ -44,7 +44,7 @@ export async function assertCanAddBuilding(managerId) {
   if (count >= limit) {
     throw new HttpError(
       403,
-      `Bina kotanız doldu (${count}/${limit}). Daha fazla bina için Business planına yükseltin.`
+      `Bina hakkınız doldu (${count}/${limit}). Daha fazla bina eklemek için aboneliğinizi yükseltin.`
     );
   }
 }

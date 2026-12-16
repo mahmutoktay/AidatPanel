@@ -1,4 +1,5 @@
 /** Aidat ödeme toplamları ve FIFO dağıtım yardımcıları. */
+import { sumMoney } from "./money.js";
 
 const AMOUNT_TOLERANCE = Number(process.env.DEKONT_AMOUNT_TOLERANCE) || 0.05;
 /** 1 kuruş altı kalan borç yok sayılır. */
@@ -14,7 +15,7 @@ export function withinAmountTolerance(a, b) {
 
 export function sumPaymentAmounts(payments) {
   if (!Array.isArray(payments)) return 0;
-  return payments.reduce((sum, p) => sum + Number(p.amount ?? 0), 0);
+  return sumMoney(payments.map((p) => p.amount ?? 0));
 }
 
 export function computeDuePaymentTotals(due) {
@@ -24,10 +25,14 @@ export function computeDuePaymentTotals(due) {
   return { amount, paidAmount, remainingAmount };
 }
 
+/**
+ * A due is paid only when nothing (beyond float noise) remains.
+ * The dekont matching tolerance (withinAmountTolerance) must NOT be used here:
+ * it would mark e.g. 950/1000 as PAID and silently drop 50 TL. [ARC-01]
+ */
 export function isDueFullyPaid(due) {
-  const { amount, paidAmount, remainingAmount } = computeDuePaymentTotals(due);
-  if (remainingAmount <= REMAINING_EPS) return true;
-  return withinAmountTolerance(paidAmount, amount);
+  const { remainingAmount } = computeDuePaymentTotals(due);
+  return remainingAmount <= REMAINING_EPS;
 }
 
 /** En eski dönem önce (FIFO). */

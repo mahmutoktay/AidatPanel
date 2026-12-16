@@ -49,7 +49,7 @@ abstract final class AppButtonStyles {
   }
 
   static ButtonStyle elevatedAccent({bool fullWidth = false}) => _filled(
-        background: AppColors.accent,
+        background: AppColors.accentFill,
         foreground: AppColors.onAction,
         fullWidth: fullWidth,
       );

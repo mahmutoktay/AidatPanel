@@ -1,0 +1,8 @@
+<div class="page-head">
+  <div>
+    <% if (typeof back !== 'undefined' && back) { %><a class="back-link" href="<%= back.href %>"><%- include('icon', { name: 'back' }) %><%= back.label %></a><% } %>
+    <h1 class="page-head__title"><%= heading %></h1>
+    <% if (typeof desc !== 'undefined' && desc) { %><p class="page-head__desc"><%= desc %></p><% } %>
+  </div>
+  <% if (typeof actions !== 'undefined' && actions) { %><div class="page-head__actions"><%- actions %></div><% } %>
+</div>

@@ -21,6 +21,7 @@ import '../../domain/entities/site_entity.dart';
 import '../widgets/delete_site_dialog.dart';
 import '../widgets/edit_site_bottom_sheet.dart';
 import '../widgets/site_detail_bottom_toolbar.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class SiteDetailScreen extends ConsumerWidget {
   final String siteId;
@@ -64,7 +65,10 @@ class SiteDetailScreen extends ConsumerWidget {
       ),
       body: detailAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(userFacingError(e))),
+        error: (e, _) => AsyncErrorWidget(
+          message: userFacingError(e),
+          onRetry: () => ref.invalidate(siteDetailProvider(siteId)),
+        ),
         data: (detail) {
           final allDues = ref.watch(allBuildingsDuesProvider).value ?? const {};
           final now = DateTime.now();
@@ -286,7 +290,7 @@ class _BlocksSectionHeader extends StatelessWidget {
           icon: const Icon(Icons.add_rounded),
           color: AppColors.brand,
           style: IconButton.styleFrom(
-            minimumSize: const Size(40, 40),
+            minimumSize: const Size(AppSizes.minTouchTarget, AppSizes.minTouchTarget),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),

@@ -17,10 +17,18 @@ export async function saveFcmToken(userId, fcmToken) {
     throw new HttpError(401, "Kullanıcı bulunamadı.");
   }
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { fcmToken },
-  });
+  // A device token belongs to one account: on a shared phone the previous
+  // user must stop receiving this user's notifications. [SEC-14]
+  await prisma.$transaction([
+    prisma.user.updateMany({
+      where: { fcmToken, id: { not: userId } },
+      data: { fcmToken: null },
+    }),
+    prisma.user.update({
+      where: { id: userId },
+      data: { fcmToken },
+    }),
+  ]);
 }
 
 /**

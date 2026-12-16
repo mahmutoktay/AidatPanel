@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { isE2E } from "../config/e2e.js";
 import { validate } from "../middlewares/validate.js";
 import { notificationSchemas } from "../validators/notificationValidator.js";
 import {
@@ -16,7 +17,7 @@ router.use(authMiddleware);
 
 /** Development / E2E test bildirimi oluştur */
 const devSeedEnabled =
-  process.env.NODE_ENV === "development" || process.env.AIDATPANEL_E2E === "1";
+  process.env.NODE_ENV === "development" || isE2E();
 
 if (devSeedEnabled) {
   router.post("/dev/seed", createDevSeedNotification);

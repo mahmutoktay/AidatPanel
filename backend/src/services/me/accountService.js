@@ -1,9 +1,12 @@
-import bcrypt from "bcryptjs";
 import { prisma } from "../../config/db.js";
 import { HttpError } from "../../utils/httpError.js";
-import { revokeAllUserSessions } from "../sessionService.js";
+import {
+  anonymizeUserInTx,
+  finalizeAnonymization,
+} from "./accountAnonymizationService.js";
 /**
- * KVKK: kayıt silinmez; PII maskelenir, oturumlar iptal edilir.
+ * KVKK: kayıt silinmez; PII anonimleştirilir, oturumlar silinir, avatar/talep eki
+ * dosyaları ve Firebase kullanıcısı temizlenir [SEC-07].
  * Yöneticinin en az bir yönettiği bina varsa 409.
  */
 export async function softDeleteAccountService(userId) {
@@ -23,24 +26,6 @@ export async function softDeleteAccountService(userId) {
     );
   }
 
-  const ghostEmail = `deleted.${user.id}@closed.aidatpanel.invalid`;
-  const random = await bcrypt.hash(`${user.id}:${Date.now()}`, 4);
-
-  await prisma.$transaction([
-    prisma.passwordResetToken.deleteMany({ where: { userId } }),
-    prisma.user.update({
-      where: { id: userId },
-      data: {
-        deletedAt: new Date(),
-        email: ghostEmail,
-        phone: null,
-        name: "Silinmiş kullanıcı",
-        passwordHash: random,
-        apartmentId: null,
-        fcmToken: null,
-        refreshTokenVersion: { increment: 1 },
-      },
-    }),
-  ]);
-  await revokeAllUserSessions(userId);
+  const cleanup = await prisma.$transaction((tx) => anonymizeUserInTx(tx, user));
+  await finalizeAnonymization(cleanup);
 }

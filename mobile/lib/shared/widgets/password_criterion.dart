@@ -32,11 +32,11 @@ class PasswordCriterion extends StatelessWidget {
   );
   static final _metStyle = TextStyle(
     color: AppColors.success,
-    fontSize: 12,
+    fontSize: 14,
   );
   static final _unmetStyle = TextStyle(
     color: AppColors.textDisabled,
-    fontSize: 12,
+    fontSize: 14,
   );
 
   @override

@@ -1,22 +1,22 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/api_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
+import '../../../../shared/widgets/auth_network_image.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
+import '../../../../l10n/strings.g.dart';
+import '../../../../core/utils/tr_text_case.dart';
+import '../../../../core/utils/app_date_format.dart';
 
-String resolveTicketAttachmentUrl(String raw) {
+/// Talep eki API'ye göreli, erişim kontrollü bir yoldur; Authorization başlığıyla
+/// [AuthNetworkImage] üzerinden indirilir [SEC-06].
+String resolveTicketAttachmentPath(String raw) {
   final trimmed = raw.trim();
-  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return trimmed;
-  }
-  final path = trimmed.startsWith('/') ? trimmed : '/$trimmed';
-  return '${ApiConstants.baseUrl}$path';
+  return trimmed.startsWith('/') ? trimmed : '/$trimmed';
 }
 
 /// Tek talep kartı: ikon + tarih + durum (tek satır), ardından düz açıklama.
@@ -34,12 +34,12 @@ class TicketDetailContentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = ticketStatusColor(ticket.status);
     final date =
-        '${ticket.createdAt.day}.${ticket.createdAt.month}.${ticket.createdAt.year}';
+        AppDateFormat.dateNumeric(ticket.createdAt);
     final attachmentUrl = ticket.attachmentUrl?.trim();
     final hasAttachment =
         attachmentUrl != null && attachmentUrl.isNotEmpty;
     final resolvedAttachmentUrl =
-        hasAttachment ? resolveTicketAttachmentUrl(attachmentUrl) : null;
+        hasAttachment ? resolveTicketAttachmentPath(attachmentUrl) : null;
 
     return Container(
       width: double.infinity,
@@ -73,7 +73,7 @@ class TicketDetailContentCard extends StatelessWidget {
               Text(
                 date,
                 style: AppTypography.caption.copyWith(
-                  color: AppColors.textDisabled,
+                  color: AppColors.textSecondary, // okunur tarih [UX-36]
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -93,12 +93,12 @@ class TicketDetailContentCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    ticket.status.label(context).toUpperCase(),
+                    ticket.status.label(context).toUpperCaseUi(),
                     style: AppTypography.caption.copyWith(
                       color: statusColor,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 0.5,
-                      fontSize: 10,
+                      fontSize: 14, // [UX-02]
                     ),
                   ),
                 ),
@@ -157,15 +157,15 @@ class _AttachmentThumbnail extends StatelessWidget {
                 child: InteractiveViewer(
                   minScale: 0.8,
                   maxScale: 5,
-                  child: CachedNetworkImage(
-                    imageUrl: url,
+                  child: AuthNetworkImage(
+                    path: url,
                     fit: BoxFit.contain,
-                    placeholder: (context, url) => const SizedBox(
+                    placeholderBuilder: (context) => const SizedBox(
                       width: 48,
                       height: 48,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    errorWidget: (context, url, error) => Icon(
+                    errorBuilder: (context) => Icon(
                       Icons.broken_image_outlined,
                       color: AppColors.textDisabled,
                       size: 48,
@@ -177,6 +177,7 @@ class _AttachmentThumbnail extends StatelessWidget {
                 top: 0,
                 right: 0,
                 child: IconButton(
+                  tooltip: ctx.t.common.close,
                   onPressed: () => Navigator.of(ctx).pop(),
                   icon: const Icon(Icons.close, color: Colors.white, size: 28),
                   style: IconButton.styleFrom(
@@ -209,10 +210,10 @@ class _AttachmentThumbnail extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(11),
-            child: CachedNetworkImage(
-              imageUrl: url,
+            child: AuthNetworkImage(
+              path: url,
               fit: BoxFit.cover,
-              placeholder: (context, url) => ColoredBox(
+              placeholderBuilder: (context) => ColoredBox(
                 color: AppColors.fill,
                 child: const Center(
                   child: SizedBox(
@@ -222,7 +223,7 @@ class _AttachmentThumbnail extends StatelessWidget {
                   ),
                 ),
               ),
-              errorWidget: (context, url, error) => ColoredBox(
+              errorBuilder: (context) => ColoredBox(
                 color: AppColors.fill,
                 child: Icon(
                   Icons.broken_image_outlined,

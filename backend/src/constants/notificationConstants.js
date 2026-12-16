@@ -3,7 +3,7 @@ export const NOTIFICATION_DEFAULT_LIMIT = 20;
 export const NOTIFICATION_MAX_LIMIT = 50;
 export const NOTIFICATION_MIN_LIMIT = 1;
 
-/** FCM token validasyon sınırları (AIDATPANEL.md) */
+/** FCM token validasyon sınırları (docs/API.md) */
 export const FCM_TOKEN_MIN_LENGTH = 10;
 export const FCM_TOKEN_MAX_LENGTH = 4096;
 

@@ -72,7 +72,7 @@ class AppTypography {
   );
 
   static const TextStyle caption = TextStyle(
-    fontSize: 13, // -3
+    fontSize: 14, // -3
     fontWeight: FontWeight.w500,
     height: 1.3,
     fontFamily: fontFamily,

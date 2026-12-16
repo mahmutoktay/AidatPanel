@@ -71,7 +71,7 @@ abstract final class ProfileSettingsUi {
 
   static TextStyle get fieldLabel => AppTypography.caption.copyWith(
         color: muted,
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: FontWeight.w500,
       );
 
@@ -87,7 +87,7 @@ abstract final class ProfileSettingsUi {
       );
 
   static TextStyle get fieldLabelUppercase => sectionLabel.copyWith(
-        fontSize: 11,
+        fontSize: 14,
         letterSpacing: 1.1,
         fontWeight: FontWeight.w600,
       );
@@ -100,7 +100,7 @@ abstract final class ProfileSettingsUi {
 
   static TextStyle get sectionLabel => AppTypography.label.copyWith(
         color: muted,
-        fontSize: 13,
+        fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.4,
       );

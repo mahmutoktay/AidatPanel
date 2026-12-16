@@ -3,6 +3,7 @@ import { HttpError } from "../utils/httpError.js";
 import {
   assertManagerOwnsBuilding,
   assertResidentOwnsApartment,
+  assertCanAccessTicket,
 } from "../utils/access.js";
 import { userPublicSelect } from "./meService.js";
 import { NOTIFICATION_TYPES } from "../constants/notificationConstants.js";
@@ -102,8 +103,9 @@ function formatTicketRow(ticket) {
   return {
     ...rest,
     attachmentPath: attachmentPath ?? null,
+    // Erişim kontrollü uç [SEC-06]; ?v= dosya adı istemci önbelleğini yeniler.
     attachmentUrl: attachmentPath
-      ? `/uploads/tickets/${attachmentPath}`
+      ? `/api/v1/tickets/${rest.id}/attachment?v=${encodeURIComponent(attachmentPath)}`
       : null,
     apartmentNumber: apartment?.number ?? null,
     apartment: apartment
@@ -196,6 +198,18 @@ export async function listMyTicketsService(userId, filters = {}) {
   });
 
   return buildListResponse(filters, tickets, formatTicketRow);
+}
+
+/**
+ * Talep ekinin mutlak yolu [SEC-06]: yalnızca talep sahibi veya bina yöneticisi.
+ * @returns {Promise<string>}
+ */
+export async function getTicketAttachmentPathService(ticketId, user) {
+  const ticket = await assertCanAccessTicket(ticketId, user);
+  if (!ticket.attachmentPath) {
+    throw new HttpError(404, "Talep eki bulunamadı.");
+  }
+  return path.resolve(TICKET_ATTACHMENT_DIR, path.basename(ticket.attachmentPath));
 }
 
 export async function getTicketByIdService(ticketId, user) {
@@ -378,13 +392,13 @@ export async function uploadTicketAttachmentService(ticketId, userId, file) {
   if (!allowedMimeTypes.includes(file.mimetype)) {
     throw new HttpError(
       400,
-      "Desteklenmeyen dosya türü. Sadece JPG veya PNG yükleyebilirsiniz."
+      "Yalnızca JPG veya PNG fotoğraf yükleyebilirsiniz."
     );
   }
 
   const maxSizeBytes = 5 * 1024 * 1024;
   if (file.size > maxSizeBytes) {
-    throw new HttpError(400, "Dosya boyutu çok büyük. Maksimum 5MB yükleyebilirsiniz.");
+    throw new HttpError(400, "Fotoğraf en fazla 5 MB olabilir.");
   }
 
   const ticket = await prisma.ticket.findUnique({
@@ -402,27 +416,33 @@ export async function uploadTicketAttachmentService(ticketId, userId, file) {
   }
 
   if (ticket.status !== "OPEN") {
-    throw new HttpError(409, "Yalnızca açık taleplere görsel eklenebilir.");
+    throw new HttpError(409, "Yalnızca açık taleplere fotoğraf eklenebilir.");
   }
 
   await fs.mkdir(TICKET_ATTACHMENT_DIR, { recursive: true });
+
+  const filename = `ticket-${ticketId}-${Date.now()}.jpg`;
+  const destPath = path.join(TICKET_ATTACHMENT_DIR, filename);
+
+  try {
+    await sharp(file.buffer)
+      .rotate()
+      .resize(2048, 2048, {
+        fit: "inside",
+        withoutEnlargement: true,
+      })
+      .jpeg({ quality: 85 })
+      .toFile(destPath);
+  } catch {
+    // Görüntü olmayan içerik MIME'ı taklit etmiş olabilir [SEC-19]
+    await fs.unlink(destPath).catch(() => {});
+    throw new HttpError(400, "Görsel okunamadı. Başka bir fotoğraf seçin.");
+  }
 
   if (ticket.attachmentPath) {
     const oldPath = path.join(TICKET_ATTACHMENT_DIR, ticket.attachmentPath);
     await fs.unlink(oldPath).catch(() => {});
   }
-
-  const filename = `ticket-${ticketId}-${Date.now()}.jpg`;
-  const destPath = path.join(TICKET_ATTACHMENT_DIR, filename);
-
-  await sharp(file.buffer)
-    .rotate()
-    .resize(2048, 2048, {
-      fit: "inside",
-      withoutEnlargement: true,
-    })
-    .jpeg({ quality: 85 })
-    .toFile(destPath);
 
   const updated = await prisma.ticket.update({
     where: { id: ticketId },

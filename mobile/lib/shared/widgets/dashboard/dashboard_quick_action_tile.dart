@@ -117,7 +117,7 @@ class DashboardQuickActionsRow extends StatelessWidget {
         ),
         const SizedBox(height: AppSizes.spacingS),
         SizedBox(
-          height: DashboardScreenStyle.quickActionRowHeight,
+          height: DashboardScreenStyle.quickActionRowHeightFor(context),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

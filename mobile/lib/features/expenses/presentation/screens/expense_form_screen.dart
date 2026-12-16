@@ -22,6 +22,7 @@ import '../../domain/entities/expense_entity.dart';
 import '../providers/expenses_provider.dart';
 import '../utils/expense_labels.dart';
 import '../widgets/expense_receipt_section.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 enum _TargetMonthMode { thisMonth, nextMonth, specific }
 
@@ -48,6 +49,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   late int _targetMonth;
   late int _targetYear;
   bool _submitting = false;
+  /// Makbuz uyarısı ilk gönderim denemesinden önce kırmızı gösterilmez. [UX-33]
+  bool _submitAttempted = false;
   List<PlatformFile> _receiptFiles = [];
 
   bool get _isEdit => widget.expense != null;
@@ -301,7 +304,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     enabled: !_submitting,
                     caption: t.amountFromReceiptsHint,
                     amountLabel: _isEdit && expense?.amount != null
-                        ? '${expense!.amount!.toStringAsFixed(2)} ₺'
+                        ? AppCurrencyFormat.formatWithCode(expense!.amount!, null)
                         : null,
                     onChanged: (files) =>
                         setState(() => _receiptFiles = files),
@@ -329,7 +332,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                         child: Text(
                           t.receiptRequired,
                           style: AppTypography.caption.copyWith(
-                            color: AppColors.error,
+                            color: _submitAttempted
+                                ? AppColors.error
+                                : AppColors.textSecondary,
                           ),
                         ),
                       ),
@@ -383,7 +388,12 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
         _receiptFiles.map((f) => f.path).whereType<String>().toList();
 
     if (!_isEdit && receiptPaths.isEmpty) {
-      setState(() {});
+      // Sessiz kalmasın: uyarıyı kırmızıya çevir ve toast göster. [UX-33]
+      setState(() => _submitAttempted = true);
+      ref.read(toastProvider.notifier).show(
+            context.t.features.expenses.receiptRequired,
+            type: ToastType.error,
+          );
       return;
     }
 

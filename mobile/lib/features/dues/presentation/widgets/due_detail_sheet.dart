@@ -16,6 +16,9 @@ import '../providers/due_payment_detail_provider.dart';
 import '../utils/dues_ui_helpers.dart';
 import 'due_breakdown_section.dart';
 import 'due_transaction_status_chip.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
+import '../../../../core/utils/user_error_message.dart';
+import 'due_status_badge.dart';
 
 class DueDetailSheet extends ConsumerWidget {
   const DueDetailSheet({
@@ -67,7 +70,6 @@ class DueDetailSheet extends ConsumerWidget {
     final amountText = AppCurrencyFormat.format(
       due.hasRemainingBalance ? due.remainingAmount : due.amount,
       languageCode: languageCode,
-      decimalDigits: 0,
     ).replaceAll(AppCurrencyFormat.symbol, currencySymbol);
 
     final residentName =
@@ -117,23 +119,7 @@ class DueDetailSheet extends ConsumerWidget {
                 ),
               ),
               const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: visual.bg,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  visual.label,
-                  style: AppTypography.caption.copyWith(
-                    color: visual.fg,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              DueStatusBadge.fromVisual(visual),
             ],
           ),
           if (_isPaid && due.paidAt != null) ...[
@@ -155,7 +141,18 @@ class DueDetailSheet extends ConsumerWidget {
                   ),
                 ),
               ),
-              error: (_, _) => const SizedBox.shrink(),
+              error: (error, _) => Padding(
+                padding: const EdgeInsets.only(top: AppSizes.spacingM),
+                child: AsyncErrorWidget(
+                  message: userFacingError(error),
+                  onRetry: () => ref.invalidate(
+                    duePaymentDetailProvider((
+                      buildingId: buildingId!,
+                      dueId: due.id,
+                    )),
+                  ),
+                ),
+              ),
               data: (transaction) {
                 if (transaction == null) return const SizedBox.shrink();
                 return Padding(

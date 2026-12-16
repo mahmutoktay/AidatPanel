@@ -30,7 +30,6 @@ class ManagerOverdueApartmentRow extends StatelessWidget {
     final t = context.t.features.dashboard;
     final amountText = AppCurrencyFormat.format(
       item.amount,
-      decimalDigits: 0,
     );
 
     final apartmentLabel = item.floor != null
@@ -55,8 +54,9 @@ class ManagerOverdueApartmentRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  // Sabit 44x44 kutu büyük yazıda metni kesiyordu. [UX-26]
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                     color: AppColors.errorBg,
                     borderRadius: BorderRadius.circular(10),
@@ -65,7 +65,7 @@ class ManagerOverdueApartmentRow extends StatelessWidget {
                   child: Text(
                     shortApartmentLabel,
                     style: AppTypography.caption.copyWith(
-                      color: AppColors.chartRed,
+                      color: AppColors.error,
                       fontWeight: FontWeight.w800,
                     ),
                     maxLines: 1,
@@ -98,10 +98,10 @@ class ManagerOverdueApartmentRow extends StatelessWidget {
                       ),
                       if (!compact) ...[
                         const SizedBox(height: 2),
-                        RichText(
+                        Text.rich(
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          text: TextSpan(
+                          TextSpan(
                             style: AppTypography.body2.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -110,7 +110,7 @@ class ManagerOverdueApartmentRow extends StatelessWidget {
                                 text:
                                     '${item.overdueDays} ${context.t.common.overdueDays}',
                                 style: const TextStyle(
-                                  color: AppColors.chartRed,
+                                  color: AppColors.error,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),

@@ -59,7 +59,7 @@ export async function getDashboardAlertsService() {
   if (ocrFailed24h > 0) {
     alerts.push({
       severity: "warning",
-      label: "Son 24s OCR başarısız",
+      label: "Son 24 saatte okunamayan dekont",
       count: ocrFailed24h,
       href: "/ops/dekonts?status=EXTRACT_FAILED",
     });
@@ -67,7 +67,7 @@ export async function getDashboardAlertsService() {
   if (newManagersNoSub > 0) {
     alerts.push({
       severity: "info",
-      label: "Yeni yönetici, abonesiz (7g)",
+      label: "Son 7 günde kaydolan, abonesiz yönetici",
       count: newManagersNoSub,
       href: "/search?role=MANAGER&hasSubscription=false",
     });

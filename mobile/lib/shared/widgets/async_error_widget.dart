@@ -52,7 +52,7 @@ class AsyncErrorWidget extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 20),
-                label: Text(context.t.features.buildings.tekrarDene),
+                label: Text(context.t.common.tryAgain),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.actionButton,
                   foregroundColor: AppColors.actionButtonForeground,

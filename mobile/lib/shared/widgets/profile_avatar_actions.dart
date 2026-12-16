@@ -17,7 +17,7 @@ import '../../core/theme/app_typography.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/profile/presentation/providers/profile_notifier.dart';
 import '../../l10n/strings.g.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'auth_network_image.dart';
 import 'premium_bottom_sheet.dart';
 import 'image_source_sheet.dart';
 import 'toast_overlay.dart';
@@ -422,7 +422,7 @@ class _ProfilePhotoEditSheetState extends ConsumerState<ProfilePhotoEditSheet> {
     final hasPhoto =
         user?.profilePicture != null && user!.profilePicture!.isNotEmpty;
     final avatarUrl = hasPhoto
-        ? '${ApiConstants.baseUrl}/uploads/avatars/${user.profilePicture}'
+        ? ApiConstants.avatarFile(user.profilePicture!)
         : null;
 
     return PremiumBottomSheetScaffold(
@@ -504,14 +504,14 @@ class _ProfilePhotoEditSheetState extends ConsumerState<ProfilePhotoEditSheet> {
                       width: _kCircleDiameter,
                       height: _kCircleDiameter,
                       child: ClipOval(
-                        child: CachedNetworkImage(
-                          imageUrl: avatarUrl,
+                        child: AuthNetworkImage(
+                          path: avatarUrl,
                           width: _kCircleDiameter,
                           height: _kCircleDiameter,
                           fit: BoxFit.cover,
-                          errorWidget: (context, url, error) =>
+                          errorBuilder: (context) =>
                               _buildPlaceholder(profileT),
-                          placeholder: (context, url) => Center(
+                          placeholderBuilder: (context) => Center(
                             child: SizedBox(
                               width: 24,
                               height: 24,

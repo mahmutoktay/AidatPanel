@@ -3,7 +3,7 @@ description: "AidatPanel - Türk apartman ve site yöneticileri için mobil aida
 publish_to: 'none'
 
 # --- Google Play (sürüm kodu = + sonrası; her AAB öncesi +1 — CLAUDE.md) ---
-version: 0.6.14+2000000026
+version: 0.6.15+2000000027
 
 environment:
   sdk: ^3.11.5
@@ -14,7 +14,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
 
   # State Management
   flutter_riverpod: ^3.3.1
@@ -59,7 +58,6 @@ dependencies:
   image: ^4.9.1
   purchases_flutter: ^10.2.3
   cached_network_image: ^3.4.1
-  url_launcher: ^6.3.2
   flutter_slidable: ^3.1.2
   app_links: ^6.4.0
   firebase_auth: ^6.5.6
@@ -72,7 +70,6 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  mocktail: ^1.0.0
 
   build_runner: ^2.12.2
   slang_build_runner: ^4.15.0

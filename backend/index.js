@@ -26,11 +26,23 @@ import cookieParser from "cookie-parser";
 import { apiLimiter } from "./src/middlewares/rateLimitMiddleware.js";
 import { errorHandler, notFoundHandler } from "./src/middlewares/errorHandler.js";
 import { logger, requestLogger } from "./src/config/logger.js";
+import { assertEnv } from "./src/config/env.js";
+import { e2eProductionWarning } from "./src/config/e2e.js";
+import { recoverStuckDekontPipelines } from "./src/services/dekontVerificationService.js";
 import { attachWebSocketServer } from "./src/realtime/wsGateway.js";
 import { ensureDekontStorageDirs } from "./src/utils/ensureDekontStorage.js";
-import { startDueAutoGenerateScheduler } from "./src/jobs/dueAutoGenerateJob.js";
-import { startAdminActivityScheduler } from "./src/jobs/adminActivityJob.js";
-import { startTicketRestrictionExpiryJob } from "./src/jobs/ticketRestrictionExpiryJob.js";
+import {
+  startDueAutoGenerateScheduler,
+  stopDueAutoGenerateScheduler,
+} from "./src/jobs/dueAutoGenerateJob.js";
+import {
+  startAdminActivityScheduler,
+  stopAdminActivityScheduler,
+} from "./src/jobs/adminActivityJob.js";
+import {
+  startTicketRestrictionExpiryJob,
+  stopTicketRestrictionExpiryJob,
+} from "./src/jobs/ticketRestrictionExpiryJob.js";
 
 const app = express();
 
@@ -96,8 +108,14 @@ app.use("/api/v1/me", meRoutes);
 app.use("/api/v1/subscription", subscriptionRoutes);
 app.use("/api/v1/admin", adminRoutes);
 
-app.use("/uploads/avatars", express.static("uploads/avatars"));
-app.use("/uploads/tickets", express.static("uploads/tickets"));
+// Avatar ve talep ekleri varsayılan olarak kimlik doğrulamasız statik sunulmaz [SEC-06]:
+// GET /api/v1/me/avatars/:filename ve GET /api/v1/tickets/:ticketId/attachment.
+// Eski mobil sürümler için geçiş penceresinde LEGACY_PUBLIC_UPLOADS=true ile açılabilir.
+if (process.env.LEGACY_PUBLIC_UPLOADS === "true") {
+  logger.warn({ type: "legacy_public_uploads_enabled" });
+  app.use("/uploads/avatars", express.static("uploads/avatars"));
+  app.use("/uploads/tickets", express.static("uploads/tickets"));
+}
 
 // 404 Handler - Tanımlanmamış route'lar
 app.use(notFoundHandler);
@@ -106,8 +124,10 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 let server;
+let realtime;
 
 async function bootstrap() {
+  assertEnv();
   await connectDB();
 
   // Preflight: kritik migration'ların uygulandığını doğrula
@@ -123,6 +143,9 @@ async function bootstrap() {
     logger.warn("Migration preflight check skipped (query failed)", { err: e?.message });
   }
 
+  const e2eWarning = e2eProductionWarning();
+  if (e2eWarning) logger.warn(e2eWarning);
+
   initFirebase();
   await ensureDekontStorageDirs();
   await fs.promises.mkdir("uploads/avatars", { recursive: true });
@@ -130,7 +153,10 @@ async function bootstrap() {
   server = app.listen(port, () => {
     logger.info("Server started", { port });
   });
-  attachWebSocketServer(server);
+  realtime = attachWebSocketServer(server);
+  recoverStuckDekontPipelines().catch((err) =>
+    logger.error("Dekont pipeline recovery failed", { error: err?.message })
+  );
   startDueAutoGenerateScheduler();
   startAdminActivityScheduler();
   startTicketRestrictionExpiryJob();
@@ -157,15 +183,40 @@ process.on("uncaughtException", async (err) => {
   process.exit(1);
 });
 
-// Graceful shutdown
-process.on("SIGTERM", async () => {
-  logger.info("SIGTERM received, shutting down gracefully");
-  if (!server) {
-    process.exit(0);
-    return;
+// Graceful shutdown: PM2 sends SIGINT, systemd/docker send SIGTERM. [ARC-16]
+const SHUTDOWN_TIMEOUT_MS = 10_000;
+let shuttingDown = false;
+
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info(`${signal} received, shutting down gracefully`);
+
+  // Hard stop if open connections keep the server alive.
+  setTimeout(() => {
+    logger.error("Graceful shutdown timed out, forcing exit");
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS).unref();
+
+  stopDueAutoGenerateScheduler();
+  stopAdminActivityScheduler();
+  stopTicketRestrictionExpiryJob();
+  try {
+    realtime?.close();
+  } catch (_) {
+    /* ignore */
   }
-  server.close(async () => {
+
+  if (server) {
+    await new Promise((resolve) => server.close(() => resolve()));
+  }
+  try {
     await disconnectDB();
-    process.exit(0);
-  });
-});
+  } catch (_) {
+    /* ignore */
+  }
+  process.exit(0);
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

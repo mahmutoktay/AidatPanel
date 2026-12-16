@@ -1,0 +1,58 @@
+<%- include('page-head', {
+  heading: 'Yöneticiler',
+  desc: 'Uygulamayı kullanan bina ve site yöneticileri. Satıra tıklayarak sağlık puanını, binalarını ve geçmişini görün.',
+  actions: can('data.export') ? `<a class="btn btn--secondary" href="/export/managers">${include('icon', { name: 'download' })}CSV indir</a>` : ''
+}) %>
+
+<section class="panel">
+  <form class="filters" method="get" action="/customers" role="search" data-autosubmit>
+    <div class="field field--wide">
+      <label for="f-q">Ara</label>
+      <input class="input" id="f-q" name="q" type="search" value="<%= filters.q || '' %>" placeholder="Ad, e-posta veya telefon">
+    </div>
+    <div class="field">
+      <label for="f-sub">Abonelik</label>
+      <select class="select" id="f-sub" name="hasSubscription">
+        <option value="">Tümü</option>
+        <option value="true" <%= filters.hasSubscription === 'true' ? 'selected' : '' %>>Aboneliği var</option>
+        <option value="false" <%= filters.hasSubscription === 'false' ? 'selected' : '' %>>Aboneliği yok</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-del">Hesap</label>
+      <select class="select" id="f-del" name="deleted">
+        <option value="">Açık hesaplar</option>
+        <option value="true" <%= filters.deleted === 'true' ? 'selected' : '' %>>Kapatılmış hesaplar</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn--primary">Filtrele</button>
+    <% if (filters.q || filters.hasSubscription || filters.deleted) { %><a class="btn btn--ghost" href="/customers">Temizle</a><% } %>
+  </form>
+
+  <% if (!users.length) { %>
+    <div class="empty">
+      <p class="empty__title"><%= filters.q ? `“${filters.q}” ile eşleşen yönetici yok` : 'Bu filtreye uyan yönetici yok' %></p>
+      <p class="empty__text">Yazımı kontrol edin veya filtreleri temizleyin. Sakinleri aramak için Kişi arama sayfasını kullanın.</p>
+      <a class="btn btn--secondary" href="/search<%= filters.q ? '?q=' + encodeURIComponent(filters.q) : '' %>">Kişi aramada dene</a>
+    </div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table table--cards">
+      <thead><tr><th scope="col">Yönetici</th><th scope="col">Telefon</th><th scope="col" class="is-num">Bina</th><th scope="col">Abonelik</th><th scope="col">Bitiş</th><th scope="col">Kayıt</th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+        <tr>
+          <td class="is-primary" data-label=""><a class="cell-main" href="/users/<%= u.id %>"><%= u.name %></a><div class="cell-sub break"><%= u.email || 'E-posta yok' %></div><% if (u.isDeleted) { %> <span class="badge badge--danger">Kapatıldı</span><% } %></td>
+          <td data-label="Telefon" class="num"><%= u.phone || '—' %></td>
+          <td data-label="Bina" class="is-num"><%= fmt.num(u.buildingCount) %></td>
+          <td data-label="Abonelik"><%- include('sub-badge', { sub: u.subscription }) %><% if (u.subscription) { %> <span class="meta"><%= labels.tr(labels.SUBSCRIPTION_PLAN_TR, u.subscription.plan) %></span><% } %></td>
+          <td data-label="Bitiş" class="num"><%= u.subscription ? fmt.date(u.subscription.currentPeriodEnd) : '—' %></td>
+          <td data-label="Kayıt" class="num"><%= fmt.date(u.createdAt) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+  <%- include('pager', { pagination, basePath: '/customers', query: filters }) %>
+</section>

@@ -6,6 +6,7 @@ import '../../../../../core/theme/app_sizes.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../l10n/strings.g.dart';
 import '../../../../../shared/widgets/action_chevron.dart';
+import '../../../../../shared/widgets/async_error_widget.dart';
 import '../../../domain/resident_home_activity_item.dart';
 import '../../../../dues/domain/entities/due_entity.dart';
 import '../../../../notifications/domain/entities/notification_entity.dart';
@@ -22,6 +23,8 @@ class ResidentRecentActivitySection extends StatelessWidget {
     required this.dues,
     required this.isLoading,
     required this.onOpenAnnouncement,
+    this.error,
+    this.onRetry,
   });
 
   final List<DueTransactionEntity> transactions;
@@ -29,6 +32,10 @@ class ResidentRecentActivitySection extends StatelessWidget {
   final List<DueEntity> dues;
   final bool isLoading;
   final void Function(NotificationEntity notification) onOpenAnnouncement;
+
+  /// Hareketler yüklenemediyse "hareket yok" yerine hata + yeniden dene. [UX-22]
+  final String? error;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +93,8 @@ class ResidentRecentActivitySection extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: AppSizes.spacingL),
             child: Center(child: CircularProgressIndicator()),
           )
+        else if (preview.isEmpty && error != null && onRetry != null)
+          AsyncErrorWidget(message: error!, onRetry: onRetry!)
         else if (preview.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSizes.spacingM),

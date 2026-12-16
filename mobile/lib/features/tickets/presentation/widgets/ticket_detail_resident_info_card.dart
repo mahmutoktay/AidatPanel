@@ -7,6 +7,7 @@ import '../../../../l10n/strings.g.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../../../shared/widgets/user_profile_avatar.dart';
 import '../../domain/entities/ticket_entity.dart';
+import '../../../../core/utils/phone_utils.dart';
 
 class TicketDetailResidentInfoCard extends StatelessWidget {
   final TicketEntity ticket;
@@ -18,7 +19,12 @@ class TicketDetailResidentInfoCard extends StatelessWidget {
     final t = context.t.features.tickets;
     final name =
         ticket.residentName ?? ticket.creatorName ?? t.defaultResidentName;
-    final phone = ticket.residentPhone ?? '';
+    final rawPhone = ticket.residentPhone ?? '';
+    // Ham '5321234567' yerine okunur '+90 532 123 45 67'. [UX-37]
+    final normalizedPhone = PhoneUtils.normalizeTrPhone(rawPhone);
+    final phone = normalizedPhone != null
+        ? '+90 ${PhoneUtils.formatDisplay(normalizedPhone)}'
+        : rawPhone;
     final apt = ticket.apartmentNumber ?? '';
     final apartmentLabel = apt.isNotEmpty
         ? t.apartmentNumberTag.replaceAll('{number}', apt)

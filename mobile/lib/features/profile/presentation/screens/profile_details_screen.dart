@@ -25,6 +25,8 @@ import '../theme/profile_settings_ui.dart';
 import '../widgets/delete_account_sheet.dart';
 import '../widgets/logout_all_devices_tile.dart';
 import '../widgets/phone_change_otp_sheet.dart';
+import '../../../../core/utils/tr_text_case.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 /// Ayarlar → Profil bilgileri.
 ///
@@ -230,49 +232,12 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     }
   }
 
-  Future<String?> _showPasswordDialog(BuildContext context) async {
-    final t = context.t;
-    final controller = TextEditingController();
-
+  Future<String?> _showPasswordDialog(BuildContext context) {
+    // Denetleyici diyalog widget'ında yaşar ve dispose edilir; boş şifre
+    // ile onay verilemez. [UX-37]
     return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-          backgroundColor: ProfileSettingsUi.background,
-          title: Text(
-            t.features.profile.securityVerificationTitle,
-            style: ProfileSettingsUi.title,
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                t.features.profile.securityVerificationMessageManager,
-                style: ProfileSettingsUi.fieldValue,
-              ),
-              const SizedBox(height: 16),
-              MinimalPasswordField(
-                controller: controller,
-                label: t.features.auth.password,
-                enabled: true,
-                autofillHints: const [AutofillHints.password],
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                t.common.cancelBtn,
-                style: TextStyle(color: ProfileSettingsUi.muted),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(controller.text),
-              style: ProfileSettingsUi.primaryButton,
-              child: Text(t.common.confirm),
-            ),
-          ],
-        ),
+      builder: (context) => const _PasswordConfirmDialog(),
     );
   }
 
@@ -288,6 +253,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
       canPop: !profileState.isSaving,
       leading: _editing
           ? IconButton(
+              tooltip: context.t.common.cancel,
               icon: const Icon(Icons.close_rounded),
               onPressed: _cancelEdit,
             )
@@ -317,30 +283,9 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
     }
 
     if (user == null) {
-      return Center(
-        child: Padding(
-          padding: ProfileSettingsUi.screenPadding,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                profileState.error ?? t.common.unexpectedError,
-                style: ProfileSettingsUi.handle,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () =>
-                      ref.read(profileNotifierProvider.notifier).loadProfile(),
-                  style: ProfileSettingsUi.primaryButton,
-                  child: Text(t.common.tryAgain),
-                ),
-              ),
-            ],
-          ),
-        ),
+      return AsyncErrorWidget(
+        message: profileState.error ?? t.common.unexpectedError,
+        onRetry: () => ref.read(profileNotifierProvider.notifier).loadProfile(),
       );
     }
 
@@ -380,7 +325,7 @@ class _ProfileDetailsScreenState extends ConsumerState<ProfileDetailsScreen> {
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.next,
                       autofillHints: const [AutofillHints.name],
-                      validator: (value) => InputValidators.validateName(value),
+                      validator: InputValidators.nameErrorText,
                     ),
                     if (!isResident)
                       _InlineField(
@@ -680,18 +625,22 @@ class _ProfileHero extends StatelessWidget {
                     userName: userName,
                     onTap: onAvatarTap,
                   ),
-                  Material(
-                    color: ProfileSettingsUi.ink,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      onTap: onAvatarTap,
-                      customBorder: const CircleBorder(),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(
-                          Icons.photo_camera_outlined,
-                          size: 14,
-                          color: AppColors.actionButtonForeground,
+                  // Rozet 26dp idi; 36dp + etiket (avatarın kendisi de dokunulabilir). [UX-29]
+                  Tooltip(
+                    message: t.features.profile.avatarChooseSource,
+                    child: Material(
+                      color: ProfileSettingsUi.ink,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        onTap: onAvatarTap,
+                        customBorder: const CircleBorder(),
+                        child: Padding(
+                          padding: const EdgeInsets.all(9),
+                          child: Icon(
+                            Icons.photo_camera_outlined,
+                            size: 18,
+                            color: AppColors.actionButtonForeground,
+                          ),
                         ),
                       ),
                     ),
@@ -713,7 +662,7 @@ class _ProfileHero extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               t.features.profile.editPhotoHint,
-              style: ProfileSettingsUi.handle.copyWith(fontSize: 13),
+              style: ProfileSettingsUi.handle.copyWith(fontSize: 14),
             ),
           ],
         ],
@@ -786,7 +735,7 @@ class _ProfileHeroMeta extends StatelessWidget {
             ),
             style: ProfileSettingsUi.fieldLabel.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 13,
+              fontSize: 14,
               height: 1.3,
             ),
           ),
@@ -800,7 +749,7 @@ class _ProfileHeroMeta extends StatelessWidget {
     return formatted.replaceRange(
       0,
       1,
-      formatted.substring(0, 1).toUpperCase(),
+      formatted.substring(0, 1).toUpperCaseUi(),
     );
   }
 
@@ -1046,18 +995,19 @@ class _InlineField extends StatelessWidget {
                     prefixStyle: ProfileSettingsUi.fieldValue,
                     helperText: helperText,
                     helperStyle: ProfileSettingsUi.fieldLabel.copyWith(
-                      fontSize: 12,
+                      fontSize: 14,
                     ),
                     counterText: maxLength != null ? '' : null,
                     suffixIcon:
                         showClearSuffix && enabled && controller.text.isNotEmpty
                         ? IconButton(
+                            tooltip: context.t.common.clearField,
                             icon: const Icon(Icons.close, size: 18),
                             color: ProfileSettingsUi.muted,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
-                              minWidth: 24,
-                              minHeight: 24,
+                              minWidth: AppSizes.minTouchTarget,
+                              minHeight: AppSizes.minTouchTarget,
                             ),
                             visualDensity: VisualDensity.compact,
                             style: IconButton.styleFrom(
@@ -1087,6 +1037,70 @@ class _InlineField extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PasswordConfirmDialog extends StatefulWidget {
+  const _PasswordConfirmDialog();
+
+  @override
+  State<_PasswordConfirmDialog> createState() => _PasswordConfirmDialogState();
+}
+
+class _PasswordConfirmDialogState extends State<_PasswordConfirmDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    return AlertDialog(
+      backgroundColor: ProfileSettingsUi.background,
+      title: Text(
+        t.features.profile.securityVerificationTitle,
+        style: ProfileSettingsUi.title,
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            t.features.profile.securityVerificationMessageManager,
+            style: ProfileSettingsUi.fieldValue,
+          ),
+          const SizedBox(height: 16),
+          MinimalPasswordField(
+            controller: _controller,
+            label: t.features.auth.password,
+            enabled: true,
+            autofillHints: const [AutofillHints.password],
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(
+            t.common.cancelBtn,
+            style: TextStyle(color: ProfileSettingsUi.muted),
+          ),
+        ),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller,
+          builder: (context, value, _) => ElevatedButton(
+            onPressed: value.text.isEmpty
+                ? null
+                : () => Navigator.of(context).pop(value.text),
+            style: ProfileSettingsUi.primaryButton,
+            child: Text(t.common.confirm),
+          ),
+        ),
+      ],
     );
   }
 }

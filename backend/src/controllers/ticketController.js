@@ -6,6 +6,7 @@ import {
   addTicketUpdateService,
   changeTicketStatusService,
   uploadTicketAttachmentService,
+  getTicketAttachmentPathService,
 } from "../services/ticketService.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 
@@ -87,5 +88,16 @@ export const patchTicketStatus = asyncHandler(async (req, res) => {
     success: true,
     message: "Talep durumu güncellendi.",
     data,
+  });
+});
+
+export const getTicketAttachment = asyncHandler(async (req, res) => {
+  const absolutePath = await getTicketAttachmentPathService(req.params.ticketId, req.user);
+  res.setHeader("Content-Type", "image/jpeg");
+  res.setHeader("Cache-Control", "private, max-age=86400");
+  res.sendFile(absolutePath, (err) => {
+    if (err && !res.headersSent) {
+      res.status(404).json({ success: false, message: "Talep eki bulunamadı.", data: null });
+    }
   });
 });

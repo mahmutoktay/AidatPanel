@@ -55,7 +55,7 @@ async function assertEmailAvailable(email) {
     where: { email, deletedAt: null },
   });
   if (existing) {
-    throw new HttpError(409, "Bu email adresi zaten kullanılıyor.");
+    throw new HttpError(409, "Bu e-posta adresi zaten kullanılıyor.");
   }
 }
 
@@ -146,12 +146,8 @@ export async function checkIdentifierService({ identifier, purpose }) {
           },
         });
     if (manager) {
-      const trimmedName =
-        typeof manager.name === "string" ? manager.name.trim() : "";
-      return {
-        exists: true,
-        name: trimmedName.length > 0 ? trimmedName : null,
-      };
+      // Ad bilgisi dönülmez: numara taramasıyla kişi adı sızdırılamasın [SEC-04]
+      return { exists: true };
     }
     if (isEmail) {
       await assertEmailAvailable(normalized);
@@ -203,12 +199,7 @@ export async function checkIdentifierService({ identifier, purpose }) {
       },
     });
     if (user) {
-      const trimmedName =
-        typeof user.name === "string" ? user.name.trim() : "";
-      return {
-        exists: true,
-        name: trimmedName.length > 0 ? trimmedName : null,
-      };
+      return { exists: true };
     }
     return { exists: false };
   }
@@ -261,7 +252,7 @@ export async function registerService({ name, email, phone, password }) {
       409,
       normalizedPhone
         ? "Bu telefon numarası zaten kullanılıyor."
-        : "Bu email adresi zaten kullanılıyor."
+        : "Bu e-posta adresi zaten kullanılıyor."
     );
   }
 
@@ -309,7 +300,7 @@ export async function registerService({ name, email, phone, password }) {
           409,
           normalizedPhone
             ? "Bu telefon numarası zaten kullanılıyor."
-            : "Bu email adresi zaten kullanılıyor."
+            : "Bu e-posta adresi zaten kullanılıyor."
         );
       }
     } else {
@@ -339,7 +330,7 @@ export async function loginService(body) {
   const candidates = await findActiveUsersByIdentifier(identifier);
 
   if (candidates.length === 0) {
-    throw new HttpError(401, "Email/telefon veya şifre hatalı.");
+    throw new HttpError(401, "E-posta, telefon veya şifre hatalı.");
   }
 
   let user = null;
@@ -350,7 +341,7 @@ export async function loginService(body) {
     }
   }
   if (!user) {
-    throw new HttpError(401, "Email/telefon veya şifre hatalı.");
+    throw new HttpError(401, "E-posta, telefon veya şifre hatalı.");
   }
 
   const session = await createSession(user.id, deviceMeta(body));
@@ -378,7 +369,7 @@ export async function loginService(body) {
  */
 export async function refreshAccessTokenService(refreshToken, body = {}) {
   if (!refreshToken) {
-    throw new HttpError(401, "Refresh token gerekli.");
+    throw new HttpError(401, "Oturumunuz sona erdi. Tekrar giriş yapın.");
   }
 
   let decoded;
@@ -592,7 +583,7 @@ export async function rejoinWithInviteCodeService(userId, inviteCode) {
   try {
     inviteCodeData = await validateInviteCode(inviteCode);
   } catch {
-    throw new HttpError(400, "Davet kodu geçersiz veya süresi dolmuş.");
+    throw new HttpError(400, "Davet kodu geçersiz veya süresi dolmuş. Yöneticinizden yeni kod isteyin.");
   }
 
   const occupied = await prisma.user.findFirst({

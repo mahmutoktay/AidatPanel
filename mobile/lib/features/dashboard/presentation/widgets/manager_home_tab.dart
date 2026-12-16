@@ -39,6 +39,7 @@ import 'manager_home/manager_overdue_apartments_section.dart';
 import 'manager_home/manager_dues_summary_card.dart';
 import 'manager_home/manager_quick_actions_section.dart';
 import '../../../feature_tour/presentation/feature_tour_targets.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ManagerHomeTab extends ConsumerStatefulWidget {
   final AsyncValue<List<BuildingEntity>> buildingsAsync;
@@ -232,7 +233,13 @@ class _ManagerHomeTabState extends ConsumerState<ManagerHomeTab> {
               if (totalErrorCount > 0)
                 _DataWarningBanner(errorCount: totalErrorCount),
               if (totalErrorCount > 0) const SizedBox(height: AppSizes.spacingS),
-              if (!hasProperties)
+              // Bina listesi yüklenemediyse "hiç bina yok" gösterme. [UX-22]
+              if (widget.buildingsAsync.hasError && buildings.isEmpty)
+                AsyncErrorWidget(
+                  message: userFacingError(widget.buildingsAsync.error!),
+                  onRetry: widget.onRetryBuildings,
+                )
+              else if (!hasProperties)
                 _NoBuildingsEmptyState(
                   onAddBuilding: () => _openAndRefreshBuildings(
                     '/manager-dashboard/add-building',
@@ -452,15 +459,15 @@ class _DataWarningBanner extends StatelessWidget {
       child: Row(
         children: [
           Icon(Icons.warning_amber_rounded,
-              size: 20, color: AppColors.statusAmber),
+              size: 20, color: AppColors.warningText),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               context.t.features.dashboard.dataWarningBanner
                   .replaceAll('{count}', '$errorCount'),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.statusAmber,
-                  ),
+              style: AppTypography.label.copyWith(
+                color: AppColors.warningText,
+              ),
             ),
           ),
         ],

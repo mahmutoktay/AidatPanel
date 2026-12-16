@@ -6,11 +6,16 @@ class ApiException implements Exception {
   /// Sunucu JSON gövdesi (`success`, `message`, `data`) — 409 duplicate vb.
   final Map<String, dynamic>? responseData;
 
+  /// `true`: [message] zaten kullanıcıya gösterilecek (çevrilmiş) metindir;
+  /// `mapApiUserMessage` yeniden eşleştirmez (çift eşleştirme yanlış metin üretiyordu).
+  final bool userFacing;
+
   ApiException({
     required this.message,
     this.statusCode,
     this.originalException,
     this.responseData,
+    this.userFacing = false,
   });
 
   @override

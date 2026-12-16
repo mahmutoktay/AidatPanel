@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../l10n/strings.g.dart';
 import '../../domain/entities/expense_entity.dart';
@@ -23,6 +23,28 @@ extension ExpenseCategoryLabels on ExpenseCategory {
         return t.categoryGarden;
       case ExpenseCategory.other:
         return t.categoryOther;
+    }
+  }
+
+  /// Kategori ikonu — gider ve site gideri kartlarında ortak. [UX-33]
+  IconData get icon {
+    switch (this) {
+      case ExpenseCategory.cleaning:
+        return Icons.cleaning_services_outlined;
+      case ExpenseCategory.elevator:
+        return Icons.elevator_outlined;
+      case ExpenseCategory.electricity:
+        return Icons.bolt_outlined;
+      case ExpenseCategory.water:
+        return Icons.water_drop_outlined;
+      case ExpenseCategory.insurance:
+        return Icons.shield_outlined;
+      case ExpenseCategory.repair:
+        return Icons.build_outlined;
+      case ExpenseCategory.garden:
+        return Icons.yard_outlined;
+      case ExpenseCategory.other:
+        return Icons.receipt_long_outlined;
     }
   }
 }

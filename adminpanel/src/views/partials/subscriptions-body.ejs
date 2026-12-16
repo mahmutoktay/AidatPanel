@@ -1,138 +1,82 @@
-<%- include('flash') %>
-<%- include('page-header', { title: 'Büyüme & Abonelik', description: 'Abonelik yönetimi, promo tanımlama ve büyüme metrikleri.' }) %>
+<%- include('page-head', {
+  heading: 'Abonelikler',
+  desc: 'Uygulama mağazalarından gelen ve ekibin tanımladığı tüm abonelikler. Dönem sonuna göre sıralı; yakında bitecekler en üstte.',
+  actions: can('data.export') ? `<a class="btn btn--secondary" href="/export/subscriptions">${include('icon', { name: 'download' })}CSV indir</a>` : ''
+}) %>
 
-<div x-data="{ showGrant: false, showPromo: false, promoType: 'FREE_PERIOD' }">
-  <div class="action-grid mb-6">
-    <button type="button" class="action-tile" @click="showGrant = true; showPromo = false">
-      <div class="action-tile__icon"><%- include('icon', { name: 'subscription' }) %></div>
-      <span class="action-tile__label">Abonelik Hediye Et</span>
-      <span class="action-tile__desc">E-posta veya telefon ile</span>
-    </button>
-    <button type="button" class="action-tile" @click="showPromo = true; showGrant = false">
-      <div class="action-tile__icon"><%- include('icon', { name: 'analytics' }) %></div>
-      <span class="action-tile__label">Promosyon Oluştur</span>
-      <span class="action-tile__desc">Ücretsiz süre veya indirim</span>
-    </button>
+<nav class="tabs" aria-label="Gelir">
+  <a href="/subscriptions" aria-current="page">Abonelikler</a>
+  <a href="/subscriptions/promos">Promosyonlar</a>
+</nav>
+
+<div class="stack">
+  <% if (revenue) { %>
+  <div class="metrics">
+    <div class="metric"><div class="metric__label">Ücretli</div><div class="metric__value"><%= fmt.num(revenue.paidSubscriptions) %></div><div class="metric__note">Tahmini aylık gelir <%= fmt.money(revenue.mrr.value) %></div></div>
+    <div class="metric"><div class="metric__label">Deneme</div><div class="metric__value"><%= fmt.num(revenue.trialSubscriptions) %></div></div>
+    <div class="metric"><div class="metric__label">Ekip tanımlı</div><div class="metric__value"><%= fmt.num(revenue.grantedSubscriptions) %></div></div>
+    <a class="metric" href="/subscriptions?expiringWithinDays=7"><div class="metric__label">7 günde bitecek</div><div class="metric__value"><%= fmt.num(revenue.expiringIn7Days) %></div><div class="metric__note">Listeyi filtrele</div></a>
   </div>
+  <% } %>
 
-  <div class="card mb-6" id="grant" x-show="showGrant" x-cloak>
-    <div class="card__header">
-      <div>
-        <h3 class="card__title">Abonelik Hediye Et</h3>
-        <p class="card__subtitle">Yöneticinin e-posta veya telefon numarasını girin</p>
+  <div class="grid-main">
+    <section class="panel">
+      <form class="filters" method="get" action="/subscriptions" data-autosubmit>
+        <div class="field"><label for="f-st">Durum</label>
+          <select class="select" id="f-st" name="status"><option value="">Tümü</option>
+            <% Object.entries(labels.SUBSCRIPTION_STATUS_TR).forEach(([k, v]) => { %><option value="<%= k %>"<%= filters.status === k ? ' selected' : '' %>><%= v %></option><% }) %>
+          </select></div>
+        <div class="field"><label for="f-pl">Plan</label>
+          <select class="select" id="f-pl" name="plan"><option value="">Tümü</option>
+            <% Object.entries(labels.SUBSCRIPTION_PLAN_TR).forEach(([k, v]) => { %><option value="<%= k %>"<%= filters.plan === k ? ' selected' : '' %>><%= v %></option><% }) %>
+          </select></div>
+        <div class="field"><label for="f-pf">Kaynak</label>
+          <select class="select" id="f-pf" name="platform"><option value="">Tümü</option>
+            <% ['ios', 'android', 'admin_grant'].forEach(k => { %><option value="<%= k %>"<%= filters.platform === k ? ' selected' : '' %>><%= labels.PLATFORM_TR[k] %></option><% }) %>
+          </select></div>
+        <div class="field"><label for="f-ex">Bitiş</label>
+          <select class="select" id="f-ex" name="expiringWithinDays"><option value="">Hepsi</option>
+            <% ['7', '14', '30'].forEach(k => { %><option value="<%= k %>"<%= filters.expiringWithinDays === k ? ' selected' : '' %>><%= k %> gün içinde</option><% }) %>
+          </select></div>
+        <div class="field"><label for="f-city">Şehir</label><input class="input" id="f-city" name="city" value="<%= filters.city || '' %>" placeholder="Örn. İstanbul"></div>
+        <button type="submit" class="btn btn--primary">Filtrele</button>
+        <% if (Object.values(filters).some(Boolean)) { %><a class="btn btn--ghost" href="/subscriptions">Temizle</a><% } %>
+      </form>
+      <% if (!items.length) { %>
+        <div class="empty"><p class="empty__title">Bu filtreye uyan abonelik yok</p><p class="empty__text">Filtreleri gevşetin veya temizleyin.</p></div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <thead><tr><th scope="col">Yönetici</th><th scope="col">Plan</th><th scope="col">Durum</th><th scope="col">Kaynak</th><th scope="col">Dönem sonu</th></tr></thead>
+          <tbody>
+          <% items.forEach(s => { const left = s.currentPeriodEnd ? Math.ceil((new Date(s.currentPeriodEnd) - Date.now()) / 86400000) : null; %>
+            <tr>
+              <td class="is-primary" data-label=""><% if (s.user) { %><a class="cell-main" href="/users/<%= s.user.id %>"><%= s.user.name %></a><div class="cell-sub"><%= s.user.managedBuildings?.[0]?.city || s.user.email || '' %></div><% } else { %><span class="muted">Silinmiş kullanıcı</span><% } %></td>
+              <td data-label="Plan"><%= labels.tr(labels.SUBSCRIPTION_PLAN_TR, s.plan) %></td>
+              <td data-label="Durum"><%- include('sub-badge', { sub: s }) %></td>
+              <td data-label="Kaynak"><%= labels.tr(labels.PLATFORM_TR, s.platform || 'unknown') %></td>
+              <td data-label="Dönem sonu" class="num"><%= fmt.date(s.currentPeriodEnd) %><% if (s.status === 'ACTIVE' && left !== null && left >= 0 && left <= 14) { %> <span class="badge badge--warn"><%= left %> gün</span><% } %></td>
+            </tr>
+          <% }) %>
+          </tbody>
+        </table>
       </div>
-      <button type="button" class="btn btn--ghost btn--sm" @click="showGrant = false" aria-label="Kapat">✕</button>
-    </div>
-    <form method="post" action="/growth/grant" class="form-grid form-grid--2">
-      <div class="form-group" style="grid-column:1/-1">
-        <label>E-posta veya telefon</label>
-        <input class="form-control" name="contact" required placeholder="ornek@mail.com veya 05xx…" autocomplete="off">
-      </div>
-      <div class="form-group"><label>Süre (gün)</label><input class="form-control" type="number" name="durationDays" value="30" min="1"></div>
-      <div class="form-group"><label>Plan</label><select class="form-control" name="plan"><option value="monthly">Aylık</option><option value="annual">Yıllık</option></select></div>
-      <div class="form-group" style="grid-column:1/-1"><label>Gerekçe</label><input class="form-control" name="reason" required minlength="3" placeholder="Destek talebi, kampanya vb."></div>
-      <div class="cluster cluster--2">
-        <button type="submit" class="btn btn--primary">Abonelik Tanımla</button>
-        <button type="button" class="btn btn--secondary" @click="showGrant = false">İptal</button>
-      </div>
-    </form>
-  </div>
+      <% } %>
+      <%- include('pager', { pagination, basePath: '/subscriptions', query: filters }) %>
+    </section>
 
-  <div class="card mb-6" x-show="showPromo" x-cloak>
-    <div class="card__header">
-      <div>
-        <h3 class="card__title">Promosyon Oluştur</h3>
-        <p class="card__subtitle">Kullanıcının e-posta veya telefon numarasını girin</p>
-      </div>
-      <button type="button" class="btn btn--ghost btn--sm" @click="showPromo = false" aria-label="Kapat">✕</button>
-    </div>
-    <form method="post" action="/growth/promos" class="form-grid form-grid--2">
-      <div class="form-group" style="grid-column:1/-1">
-        <label>E-posta veya telefon</label>
-        <input class="form-control" name="contact" required placeholder="ornek@mail.com veya 05xx…" autocomplete="off">
-      </div>
-      <div class="form-group">
-        <label>Promo türü</label>
-        <select class="form-control" name="type" x-model="promoType">
-          <option value="FREE_PERIOD">Ücretsiz süre</option>
-          <option value="DISCOUNT_PERCENT">İndirim yüzdesi</option>
-        </select>
-      </div>
-      <div class="form-group"><label>Plan</label><select class="form-control" name="plan"><option value="monthly">Aylık</option><option value="annual">Yıllık</option></select></div>
-      <div class="form-group" x-show="promoType === 'FREE_PERIOD'">
-        <label>Süre (gün)</label>
-        <input class="form-control" type="number" name="durationDays" value="30" min="1">
-      </div>
-      <div class="form-group" x-show="promoType === 'DISCOUNT_PERCENT'">
-        <label>İndirim (%)</label>
-        <input class="form-control" type="number" name="discountPercent" min="1" max="100" placeholder="20">
-      </div>
-      <div class="form-group" style="grid-column:1/-1"><label>Gerekçe</label><input class="form-control" name="reason" required minlength="3"></div>
-      <div class="cluster cluster--2">
-        <button type="submit" class="btn btn--primary">Promosyon Oluştur</button>
-        <button type="button" class="btn btn--secondary" @click="showPromo = false">İptal</button>
-      </div>
-    </form>
+    <% if (can('subscriptions.grant')) { %>
+    <section class="panel" aria-labelledby="grant-t">
+      <div class="panel__head"><div><h2 class="panel__title" id="grant-t">Abonelik tanımla</h2><p class="panel__sub">Destek, telafi veya pilot kullanıcılar için</p></div></div>
+      <form method="post" action="/subscriptions/grant" class="panel__body form-grid" data-confirm="Girilen yöneticiye abonelik tanımlanacak. Mevcut dönem varsa süre üzerine eklenir." data-confirm-action="Tanımla">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label for="g-c">Yöneticinin e-postası veya telefonu</label><input class="input" id="g-c" name="contact" required minlength="3" autocomplete="off"></div>
+        <div class="field"><label for="g-d">Süre (gün)</label><input class="input" id="g-d" name="durationDays" type="number" min="1" max="730" value="30" required></div>
+        <div class="field"><label for="g-p">Plan</label><%- include('plan-select', { id: 'g-p' }) %></div>
+        <div class="field"><label for="g-r">Gerekçe</label><input class="input" id="g-r" name="reason" required minlength="3"><span class="field__hint">Denetim kaydına yazılır.</span></div>
+        <button type="submit" class="btn btn--primary">Aboneliği tanımla</button>
+      </form>
+    </section>
+    <% } %>
   </div>
 </div>
-
-<div class="filter-panel" x-data="{ open: false }" :class="{ 'is-open': open }">
-  <button type="button" class="filter-panel__toggle mobile-only" @click="open = !open"><span>Filtreler</span><span>▼</span></button>
-  <form class="filter-panel__body" method="get" action="/growth">
-    <div class="form-group" style="margin:0;min-width:120px">
-      <label>Plan</label>
-      <select class="form-control" name="plan">
-        <option value="">Tümü</option>
-        <option value="monthly" <%= filters.plan === 'monthly' ? 'selected' : '' %>>Aylık</option>
-        <option value="annual" <%= filters.plan === 'annual' ? 'selected' : '' %>>Yıllık</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin:0;min-width:120px">
-      <label>Durum</label>
-      <select class="form-control" name="status">
-        <option value="">Tümü</option>
-        <option value="ACTIVE" <%= filters.status === 'ACTIVE' ? 'selected' : '' %>>Aktif</option>
-        <option value="EXPIRED" <%= filters.status === 'EXPIRED' ? 'selected' : '' %>>Süresi dolmuş</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin:0;min-width:120px">
-      <label>Bitiş (gün)</label>
-      <input class="form-control" name="expiringWithinDays" type="number" placeholder="7" value="<%= filters.expiringWithinDays || '' %>">
-    </div>
-    <button type="submit" class="btn btn--primary">Filtrele</button>
-  </form>
-</div>
-
-<% if (!subscriptions.length) { %>
-<div class="card"><div class="empty-state"><p class="empty-state__title">Abonelik bulunamadı</p></div></div>
-<% } else { %>
-<div class="data-row-list">
-  <% subscriptions.forEach(s => { %>
-  <a href="/users/<%= s.user?.id || '' %>" class="data-row">
-    <div class="data-row__avatar"><%= (s.user?.name || '?').charAt(0) %></div>
-    <div class="data-row__body">
-      <p class="data-row__title"><%= s.user?.name || '—' %></p>
-      <p class="data-row__meta"><%= labels.SUBSCRIPTION_PLAN_TR[s.plan] || s.plan %> · <%= new Date(s.currentPeriodEnd).toLocaleDateString('tr-TR') %> · <%= s.user?.email || '—' %></p>
-    </div>
-    <div class="data-row__end">
-      <span class="badge badge--<%= s.status === 'ACTIVE' ? 'success' : 'warning' %>"><%= labels.SUBSCRIPTION_STATUS_TR[s.status] || s.status %></span>
-      <span class="data-row__chevron">›</span>
-    </div>
-  </a>
-  <% }) %>
-</div>
-<% } %>
-
-<%- include('./pagination', { pagination, basePath: '/growth', query: filters }) %>
-
-<% if (promos.length) { %>
-<h3 class="section-title">Son Promosyonlar</h3>
-<ul class="promo-list">
-  <% promos.forEach(p => { %>
-  <li>
-    <span class="promo-list__reason"><%= p.reason %></span>
-    <span class="promo-list__meta"><%= labels.PROMO_TYPE_TR[p.type] || p.type %> · <%= new Date(p.createdAt).toLocaleDateString('tr-TR') %></span>
-  </li>
-  <% }) %>
-</ul>
-<% } %>

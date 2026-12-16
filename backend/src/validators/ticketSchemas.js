@@ -9,7 +9,7 @@ import {
 export const ticketSchemas = {
   listByBuilding: {
     params: z.object({
-      id: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      id: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     query: z.object({
       status: ticketStatusEnum.optional(),
@@ -30,13 +30,13 @@ export const ticketSchemas = {
 
   getById: {
     params: z.object({
-      ticketId: z.string().uuid("Geçerli bir talep ID'si giriniz"),
+      ticketId: z.string().uuid("Talep bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 
   create: {
     params: z.object({
-      apartmentId: z.string().uuid("Geçerli bir daire ID'si giriniz"),
+      apartmentId: z.string().uuid("Daire bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       title: z.string().min(1).max(120),
@@ -47,7 +47,7 @@ export const ticketSchemas = {
 
   addUpdate: {
     params: z.object({
-      ticketId: z.string().uuid("Geçerli bir talep ID'si giriniz"),
+      ticketId: z.string().uuid("Talep bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       message: z.string().min(1).max(2000),
@@ -56,7 +56,7 @@ export const ticketSchemas = {
 
   updateStatus: {
     params: z.object({
-      ticketId: z.string().uuid("Geçerli bir talep ID'si giriniz"),
+      ticketId: z.string().uuid("Talep bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       status: ticketStatusEnum,
@@ -65,7 +65,7 @@ export const ticketSchemas = {
 
   uploadAttachment: {
     params: z.object({
-      ticketId: z.string().uuid("Geçerli bir talep ID'si giriniz"),
+      ticketId: z.string().uuid("Talep bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 };

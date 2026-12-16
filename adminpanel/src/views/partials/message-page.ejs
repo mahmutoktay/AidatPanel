@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <title><%= title %> · AidatPanel Yönetim</title>
+  <%- include('head') %>
+</head>
+<body>
+<main class="message-page" id="main">
+  <div class="message-page__box">
+    <div class="message-page__code"><%= code %></div>
+    <h1 class="page-head__title mt-2"><%= title %></h1>
+    <p class="page-head__desc mt-2"><%= message %></p>
+    <div class="btn-row mt-4">
+      <% (actions || []).forEach((a, i) => { %>
+        <a class="btn <%= i === 0 ? 'btn--primary' : 'btn--secondary' %>" href="<%= a.href %>"><%= a.label %></a>
+      <% }) %>
+    </div>
+  </div>
+</main>
+</body>
+</html>

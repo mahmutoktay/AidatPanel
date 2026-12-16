@@ -59,13 +59,18 @@ class _RangeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    // Seçili durum ekran okuyucuya; en az 48dp yükseklik. [UX-29]
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
         child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: selected ? AppColors.actionButton : AppColors.fill,
             borderRadius: BorderRadius.circular(24),
@@ -82,10 +87,10 @@ class _RangeChip extends StatelessWidget {
                   ? AppColors.actionButtonForeground
                   : AppColors.textPrimary,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
             ),
           ),
         ),
+      ),
       ),
     );
   }

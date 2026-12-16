@@ -69,7 +69,6 @@ class ApartmentAccountSummaryTile extends StatelessWidget {
     final amountText = AppCurrencyFormat.format(
       due.amount,
       languageCode: languageCode,
-      decimalDigits: 0,
     );
     final paymentLabel = _paymentMethodLabel(context, item.paymentSource);
 
@@ -155,7 +154,6 @@ class _PaymentMethodChip extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: AppColors.chartBlue,
           fontWeight: FontWeight.w700,
-          fontSize: 12,
         ),
       ),
     );

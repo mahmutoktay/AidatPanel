@@ -79,11 +79,15 @@ android {
             isShrinkResources = false
         }
         release {
-            // Yayın AAB için release keystore zorunlu (debug fallback yok).
-            require(keystorePropertiesFile.exists()) {
+            // Yayın AAB için release keystore zorunlu (debug fallback yok). Kontrol yalnız release görevi
+            // istendiğinde yapılır; aksi hâlde anahtarı olmayan makinede debug derleme de kırılıyordu.
+            val releaseRequested = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+            require(keystorePropertiesFile.exists() || !releaseRequested) {
                 "Release build için android/key.properties gerekli."
             }
-            signingConfig = signingConfigs.getByName("release")
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
 
             // R8 minify + resource shrink (Play Console optimizasyon / kod karartma).
             // Dart obfuscation ayrı: flutter build ... --obfuscate --split-debug-info=build/debug-info

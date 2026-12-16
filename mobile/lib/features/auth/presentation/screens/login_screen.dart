@@ -172,7 +172,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               keyboardType: _usePhoneLogin
                   ? TextInputType.phone
                   : TextInputType.emailAddress,
-              maxLength: _usePhoneLogin ? 10 : null,
+              // 0 ile yazılan 05XX numarada son hane düşüyordu; 11 haneye
+              // izin ver, normalizeLoginIdentifier baştaki 0'ı atar. [UX-34]
+              maxLength: _usePhoneLogin ? 11 : null,
               inputFormatters: _usePhoneLogin
                   ? [FilteringTextInputFormatter.digitsOnly]
                   : null,
@@ -223,6 +225,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       size: AppSizes.iconSize,
                     ),
                     suffixIcon: IconButton(
+                      tooltip: isObscure ? context.t.common.showPassword : context.t.common.hidePassword,
                       icon: Icon(
                         isObscure
                             ? Icons.visibility_off

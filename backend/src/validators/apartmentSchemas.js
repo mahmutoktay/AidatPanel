@@ -3,7 +3,7 @@ import { z } from "zod";
 export const apartmentSchemas = {
   create: {
     params: z.object({
-      buildingId: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      buildingId: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       number: z
@@ -21,28 +21,28 @@ export const apartmentSchemas = {
 
   getByBuilding: {
     params: z.object({
-      buildingId: z.string().uuid("Geçerli bir bina ID'si giriniz"),
+      buildingId: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 
   delete: {
     params: z.object({
-      buildingId: z.string().uuid("Geçerli bir bina ID'si giriniz"),
-      id: z.string().uuid("Geçerli bir daire ID'si giriniz"),
+      buildingId: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
+      id: z.string().uuid("Daire bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 
   removeResident: {
     params: z.object({
-      buildingId: z.string().uuid("Geçerli bir bina ID'si giriniz"),
-      id: z.string().uuid("Geçerli bir daire ID'si giriniz"),
+      buildingId: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
+      id: z.string().uuid("Daire bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 
   update: {
     params: z.object({
-      buildingId: z.string().uuid("Geçerli bir bina ID'si giriniz"),
-      id: z.string().uuid("Geçerli bir daire ID'si giriniz"),
+      buildingId: z.string().uuid("Bina bulunamadı. Listeyi yenileyip tekrar deneyin."),
+      id: z.string().uuid("Daire bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
     body: z.object({
       number: z
@@ -61,7 +61,7 @@ export const apartmentSchemas = {
 
   generateInviteCode: {
     params: z.object({
-      apartmentId: z.string().uuid("Geçerli bir daire ID'si giriniz"),
+      apartmentId: z.string().uuid("Daire bulunamadı. Listeyi yenileyip tekrar deneyin."),
     }),
   },
 };

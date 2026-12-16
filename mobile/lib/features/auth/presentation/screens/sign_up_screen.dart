@@ -108,7 +108,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     final password = _passwordController.text;
     final confirmPassword = _confirmPasswordController.text;
 
-    final nameError = InputValidators.validateName(name);
+    final nameError = InputValidators.nameErrorText(name);
     if (nameError != null) {
       ref.read(toastProvider.notifier).show(nameError, type: ToastType.error);
       return;

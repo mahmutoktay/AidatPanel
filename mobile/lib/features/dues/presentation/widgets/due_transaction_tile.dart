@@ -32,7 +32,6 @@ class DueTransactionTile extends StatelessWidget {
         : AppCurrencyFormat.format(
             transaction.amount!,
             languageCode: languageCode,
-            decimalDigits: 0,
           );
 
     return Material(
@@ -67,7 +66,6 @@ class DueTransactionTile extends StatelessWidget {
                       subtitle,
                       style: AppTypography.caption.copyWith(
                         color: AppColors.textSecondary,
-                        fontSize: 14,
                       ),
                     ),
                     const SizedBox(height: 8),

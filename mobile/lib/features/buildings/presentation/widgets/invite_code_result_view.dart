@@ -128,7 +128,6 @@ class InviteCodeResultView extends StatelessWidget {
               color: AppColors.textSecondary,
               letterSpacing: 2,
               fontWeight: FontWeight.w700,
-              fontSize: 13,
             ),
           ),
           const SizedBox(height: AppSizes.spacingS),
@@ -157,39 +156,14 @@ class InviteCodeResultView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(height: AppSizes.spacingM),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSizes.spacingM,
-              vertical: 8,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.warning.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.schedule, size: 16, color: AppColors.warning),
-                const SizedBox(width: 6),
-                Text(
-                  context.t.features.buildings.validFor7Days,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.warning,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          // Sabit "7 gün geçerli" rozeti kaldırıldı: geçerlilik zaten son
+          // kullanma + kalan süre ile gösteriliyor, eski kodda da yanlıştı. [UX-32]
           const SizedBox(height: AppSizes.spacingS),
           Text(
             '${context.t.common.expiresAtPrefix}: ${InviteCodeHelpers.formatDate(expiresAt)}',
             style: AppTypography.caption.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
-              fontSize: 14,
             ),
             textAlign: TextAlign.center,
           ),
@@ -199,7 +173,6 @@ class InviteCodeResultView extends StatelessWidget {
             style: AppTypography.caption.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
-              fontSize: 14,
             ),
             textAlign: TextAlign.center,
           ),
@@ -251,29 +224,28 @@ class InviteCodeResultView extends StatelessWidget {
       );
     }
 
-    return Row(
+    // Yan yana iki düğme büyük yazıda kırpılıyor, iptal yanlışlıkla
+    // basılabiliyordu: alt alta tam genişlik. [UX-32]
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(
-            height: AppSizes.buttonHeightSecondary,
-            child: OutlinedButton.icon(
-              onPressed: onPickAnother,
-              style: AppButtonStyles.outlinedNeutral(fullWidth: true),
-              icon: const Icon(Icons.list_alt_rounded),
-              label: Text(context.t.features.buildings.anotherApartment),
-            ),
+        SizedBox(
+          height: AppSizes.buttonHeightSecondary,
+          child: OutlinedButton.icon(
+            onPressed: onPickAnother,
+            style: AppButtonStyles.outlinedNeutral(fullWidth: true),
+            icon: const Icon(Icons.list_alt_rounded),
+            label: Text(context.t.features.buildings.anotherApartment),
           ),
         ),
-        const SizedBox(width: AppSizes.spacingS),
-        Expanded(
-          child: SizedBox(
-            height: AppSizes.buttonHeightSecondary,
-            child: OutlinedButton.icon(
-              onPressed: onRevoke,
-              style: AppButtonStyles.outlinedDanger(fullWidth: true),
-              icon: const Icon(Icons.cancel_outlined),
-              label: Text(context.t.features.buildings.cancelCode),
-            ),
+        const SizedBox(height: AppSizes.spacingS),
+        SizedBox(
+          height: AppSizes.buttonHeightSecondary,
+          child: OutlinedButton.icon(
+            onPressed: onRevoke,
+            style: AppButtonStyles.outlinedDanger(fullWidth: true),
+            icon: const Icon(Icons.cancel_outlined),
+            label: Text(context.t.features.buildings.cancelCode),
           ),
         ),
       ],

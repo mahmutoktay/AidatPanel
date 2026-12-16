@@ -12,7 +12,7 @@ for (const vp of viewports) {
   test(`login page responsive ${vp.name}`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto("/auth/login");
-    await expect(page.locator(".login-card")).toBeVisible();
+    await expect(page.locator(".auth__card")).toBeVisible();
     const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 2);

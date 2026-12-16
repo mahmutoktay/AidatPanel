@@ -5,6 +5,8 @@ import '../../core/theme/app_sizes.dart';
 import '../../core/theme/app_typography.dart';
 import '../../features/profile/presentation/theme/profile_settings_ui.dart';
 import 'minimal_form_widgets.dart';
+import '../../core/utils/tr_text_case.dart';
+import '../../l10n/strings.g.dart';
 
 /// Premium bottom sheet kabuğu — tüm modal sheet'ler için ortak iskelet.
 class PremiumBottomSheetScaffold extends StatelessWidget {
@@ -357,9 +359,9 @@ class PremiumSheetMetaRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                label.toUpperCase(),
+                label.toUpperCaseUi(),
                 style: ProfileSettingsUi.fieldLabelUppercase.copyWith(
-                  fontSize: 11,
+                  fontSize: 14,
                   letterSpacing: 0.8,
                   color: AppColors.mutedText,
                 ),
@@ -534,7 +536,7 @@ class PremiumInfoCard extends StatelessWidget {
                 const SizedBox(width: AppSizes.spacingXS),
               ],
               Text(
-                title!.toUpperCase(),
+                title!.toUpperCaseUi(),
                 style: ProfileSettingsUi.fieldLabelUppercase,
               ),
             ],
@@ -735,4 +737,34 @@ class PremiumStickyPrimaryButton extends StatelessWidget {
       backgroundColor: AppColors.sheetBackground,
     );
   }
+}
+
+/// Ortak onay sayfası (geri alınamayan veya geniş etkili işlemler için).
+/// Onaylanırsa `true` döner. [UX-35]
+Future<bool> showPremiumConfirmSheet(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  bool danger = false,
+}) async {
+  final result = await PremiumBottomSheetScaffold.show<bool>(
+    context: context,
+    builder: (sheetContext) => PremiumBottomSheetScaffold(
+      title: title,
+      scrollable: false,
+      body: Text(
+        message,
+        style: AppTypography.body1.copyWith(color: AppColors.textPrimary),
+      ),
+      actions: PremiumSheetActions(
+        primaryLabel: confirmLabel,
+        dangerPrimary: danger,
+        onPrimary: () => Navigator.pop(sheetContext, true),
+        secondaryLabel: sheetContext.t.common.cancelBtn,
+        onSecondary: () => Navigator.pop(sheetContext, false),
+      ),
+    ),
+  );
+  return result == true;
 }

@@ -7,9 +7,9 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/app_currency_format.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../../shared/theme/dashboard_screen_style.dart';
-import '../../../expenses/domain/entities/expense_entity.dart';
 import '../../../expenses/presentation/utils/expense_labels.dart';
 import '../../domain/entities/site_expense_entity.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 class SiteExpenseListItemCard extends StatelessWidget {
   final SiteExpenseEntity expense;
@@ -25,32 +25,11 @@ class SiteExpenseListItemCard extends StatelessWidget {
     this.onTap,
   });
 
-  IconData _categoryIcon(ExpenseCategory category) {
-    switch (category) {
-      case ExpenseCategory.cleaning:
-        return Icons.cleaning_services_outlined;
-      case ExpenseCategory.elevator:
-        return Icons.elevator_outlined;
-      case ExpenseCategory.electricity:
-        return Icons.bolt_outlined;
-      case ExpenseCategory.water:
-        return Icons.water_drop_outlined;
-      case ExpenseCategory.insurance:
-        return Icons.shield_outlined;
-      case ExpenseCategory.repair:
-        return Icons.build_outlined;
-      case ExpenseCategory.garden:
-        return Icons.yard_outlined;
-      case ExpenseCategory.other:
-        return Icons.receipt_long_outlined;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final date =
-        '${expense.date.day}.${expense.date.month}.${expense.date.year}';
-    final amount = expense.amount ?? 0;
+        AppDateFormat.dateNumeric(expense.date);
+    final amount = expense.amount;
     final perUnit = expense.perUnitAmount;
     final canSwipe = onEdit != null || onDelete != null;
 
@@ -74,7 +53,7 @@ class SiteExpenseListItemCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
-                    _categoryIcon(expense.category),
+                    expense.category.icon,
                     color: AppColors.brand,
                     size: 24,
                   ),
@@ -114,7 +93,10 @@ class SiteExpenseListItemCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  AppCurrencyFormat.format(amount),
+                  // Tutarı henüz okunmamış gider "₺0" görünmesin. [UX-23]
+                  amount == null
+                      ? context.t.features.expenses.amountPending
+                      : AppCurrencyFormat.format(amount),
                   style: AppTypography.h4.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

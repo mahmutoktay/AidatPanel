@@ -20,6 +20,7 @@ import '../../../dashboard/presentation/utils/dashboard_filter_scope_routing.dar
 import '../providers/dekont_provider.dart';
 import '../providers/manager_dekont_filter_provider.dart';
 import '../widgets/dekont_list_card.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 class ManagerDekontsScreen extends ConsumerStatefulWidget {
   const ManagerDekontsScreen({
@@ -167,7 +168,8 @@ class _ManagerDekontsScreenState extends ConsumerState<ManagerDekontsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final buildings = ref.watch(buildingsStoreProvider).value ?? [];
+    final buildingsAsync = ref.watch(buildingsStoreProvider);
+    final buildings = buildingsAsync.value ?? [];
     final state = ref.watch(managerDekontsNotifierProvider);
     final t = context.t.features.dekont;
     final buildingId = _filterScope.buildingId;
@@ -200,7 +202,28 @@ class _ManagerDekontsScreenState extends ConsumerState<ManagerDekontsScreen> {
               ),
         list: RefreshIndicator(
           onRefresh: _loadCurrentBuilding,
-          child: buildings.isEmpty
+          child: buildings.isEmpty && buildingsAsync.isLoading
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: const [
+                    SizedBox(height: 200),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                )
+              // Bina listesi yüklenemediyse "henüz binanız yok" deme. [UX-22]
+              : buildings.isEmpty && buildingsAsync.hasError
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    AsyncErrorWidget(
+                      message: userFacingError(buildingsAsync.error!),
+                      onRetry: () => ref
+                          .read(buildingsStoreProvider.notifier)
+                          .loadBuildings(),
+                    ),
+                  ],
+                )
+              : buildings.isEmpty
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
@@ -232,15 +255,10 @@ class _ManagerDekontsScreenState extends ConsumerState<ManagerDekontsScreen> {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.sizeOf(context).height * 0.15),
-          Center(
-            child: Padding(
-              padding: AppSizes.screenBodyScrollPadding,
-              child: Text(
-                userFacingError(state.error!),
-                textAlign: TextAlign.center,
-              ),
-            ),
+          SizedBox(height: MediaQuery.sizeOf(context).height * 0.1),
+          AsyncErrorWidget(
+            message: userFacingError(state.error!),
+            onRetry: () => unawaited(_loadCurrentBuilding()),
           ),
         ],
       );

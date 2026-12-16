@@ -13,6 +13,7 @@ import '../../domain/entities/dekont_entity.dart';
 import '../utils/dekont_labels.dart';
 import '../utils/dekont_parsed_fields.dart';
 import 'dekont_status_banner.dart';
+import '../../../../core/utils/tr_text_case.dart';
 
 /// Dekont detay — tutar hero + banka/alıcı (+ yönetici: daire/yükleyen/IBAN) + durum bandı.
 class DekontDetailHero extends StatelessWidget {
@@ -120,7 +121,7 @@ class DekontDetailHero extends StatelessWidget {
                               Text(
                                 t.parsedAmount,
                                 style: AppTypography.caption.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.6),
+                                  color: Colors.white.withValues(alpha: 0.85),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -145,7 +146,7 @@ class DekontDetailHero extends StatelessWidget {
               Text(
                 subtitle,
                 style: AppTypography.body2.copyWith(
-                  color: Colors.white.withValues(alpha: 0.65),
+                  color: Colors.white.withValues(alpha: 0.85),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -257,9 +258,9 @@ class _HeroField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label.toUpperCase(),
+          label.toUpperCaseUi(),
           style: ProfileSettingsUi.fieldLabelUppercase.copyWith(
-            color: Colors.white.withValues(alpha: 0.55),
+            color: Colors.white.withValues(alpha: 0.85),
           ),
         ),
         const SizedBox(height: 4),
@@ -299,7 +300,6 @@ class _StatusPill extends StatelessWidget {
         style: AppTypography.caption.copyWith(
           color: visual.color,
           fontWeight: FontWeight.w800,
-          fontSize: 13,
         ),
       ),
     );

@@ -1,56 +1,49 @@
-<%- include('flash') %>
-<%- include('page-header', { title: 'Talep Moderasyonu', description: 'Bildirilen ve incelemesi gereken talepler — salt okunur kuyruk.' }) %>
+<%- include('page-head', {
+  heading: 'Talep moderasyonu',
+  desc: 'Sakinlerin yöneticilere açtığı talepler. Şikâyet edilen ve otomatik incelemeye düşen içerikleri buradan izleyin.'
+}) %>
 
-<div class="filter-panel mb-6" x-data="{ open: false }" :class="{ 'is-open': open }">
-  <button type="button" class="filter-panel__toggle mobile-only" @click="open = !open"><span>Filtreler</span><span>▼</span></button>
-  <form class="filter-panel__body" method="get" action="/ops/tickets">
-    <div class="form-group" style="margin:0;min-width:200px">
-      <label for="moderation">Etiket</label>
-      <select class="form-control" id="moderation" name="moderation">
-        <option value="">Tümü</option>
-        <option value="reported" <%= filters.moderation === 'reported' ? 'selected' : '' %>>Bildirilen</option>
-        <option value="needsReview" <%= filters.moderation === 'needsReview' ? 'selected' : '' %>>İncelemesi gereken</option>
-      </select>
-    </div>
-    <button type="submit" class="btn btn--primary">Filtrele</button>
-  </form>
-</div>
-
-<div class="insight-grid mb-6">
-  <div class="insight-card">
-    <div class="insight-card__label">Bildirilen</div>
-    <div class="insight-card__value"><%= summary.reportedCount ?? 0 %></div>
+<div class="stack">
+  <% if (summary) { %>
+  <div class="attention">
+    <a class="attention__item<%= summary.reportedCount ? '' : ' attention__item--calm' %>" href="/ops/tickets?moderation=reported"<% if (filters.moderation === 'reported') { %> aria-current="true"<% } %>><span class="attention__count"><%= fmt.num(summary.reportedCount) %></span><span class="attention__label">Yöneticinin şikâyet ettiği talep</span></a>
+    <a class="attention__item<%= summary.needsReviewCount ? '' : ' attention__item--calm' %>" href="/ops/tickets?moderation=needsReview"<% if (filters.moderation === 'needsReview') { %> aria-current="true"<% } %>><span class="attention__count"><%= fmt.num(summary.needsReviewCount) %></span><span class="attention__label">İçerik incelemesi gereken talep</span></a>
   </div>
-  <div class="insight-card">
-    <div class="insight-card__label">İncelemesi gereken</div>
-    <div class="insight-card__value"><%= summary.needsReviewCount ?? 0 %></div>
-  </div>
-</div>
+  <% } %>
 
-<% if (!tickets.length) { %>
-<div class="card"><div class="empty-state"><p class="empty-state__title">Talep kaydı yok</p></div></div>
-<% } else { %>
-<div class="data-row-list">
-  <% tickets.forEach(t => { %>
-  <div class="data-row" style="cursor:default">
-    <div class="data-row__avatar"><%- include('icon', { name: 'ticket' }) %></div>
-    <div class="data-row__body">
-      <p class="data-row__title"><%= t.title || '—' %></p>
-      <p class="data-row__meta">
-        <%= t.buildingName || '—' %>
-        <% if (t.apartmentNumber) { %> · Daire <%= t.apartmentNumber %><% } %>
-        <% if (t.residentName) { %> · <%= t.residentName %><% } %>
-        · <%= new Date(t.createdAt).toLocaleDateString('tr-TR') %>
-      </p>
+  <section class="panel">
+    <form class="filters" method="get" action="/ops/tickets" data-autosubmit>
+      <div class="field"><label for="t-m">Moderasyon</label>
+        <select class="select" id="t-m" name="moderation"><option value="">Tümü</option>
+          <option value="reported"<%= filters.moderation === 'reported' ? ' selected' : '' %>>Şikâyet edilen</option>
+          <option value="needsReview"<%= filters.moderation === 'needsReview' ? ' selected' : '' %>>İnceleme gereken</option>
+        </select></div>
+      <div class="field"><label for="t-s">Durum</label>
+        <select class="select" id="t-s" name="status"><option value="">Tümü</option>
+          <% Object.entries(labels.TICKET_STATUS_TR).forEach(([k, v]) => { %><option value="<%= k %>"<%= filters.status === k ? ' selected' : '' %>><%= v %></option><% }) %>
+        </select></div>
+      <% if (filters.moderation || filters.status) { %><a class="btn btn--ghost" href="/ops/tickets">Temizle</a><% } %>
+    </form>
+    <% if (!items.length) { %>
+      <div class="empty"><p class="empty__title">Bu filtrede talep yok</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table table--cards">
+        <thead><tr><th scope="col">Talep</th><th scope="col">Sakin</th><th scope="col">Bina</th><th scope="col">Durum</th><th scope="col">Açılış</th></tr></thead>
+        <tbody>
+        <% items.forEach(t => { const tone = labels.TICKET_TONE[t.status]; %>
+          <tr>
+            <td class="is-primary" data-label=""><span class="cell-main break"><%= t.title %></span><div class="cell-sub"><%= labels.tr(labels.TICKET_CATEGORY_TR, t.category) %><% if (t.isReported) { %> <span class="badge badge--danger">Şikâyet edildi</span><% } %><% if (t.needsReview) { %> <span class="badge badge--warn">İnceleme</span><% } %></div></td>
+            <td data-label="Sakin"><% if (t.residentId) { %><a href="/users/<%= t.residentId %>"><%= t.residentName %></a><% } else { %>—<% } %></td>
+            <td data-label="Bina"><% if (t.buildingId) { %><a href="/explorer?building=<%= t.buildingId %><%= t.apartmentId ? '&apartment=' + t.apartmentId : '' %>"><%= t.buildingName %></a>, <%= t.apartmentNumber %><% } else { %>—<% } %></td>
+            <td data-label="Durum"><span class="badge<%= tone ? ' badge--' + tone : '' %>"><%= labels.tr(labels.TICKET_STATUS_TR, t.status) %></span></td>
+            <td data-label="Açılış" class="num" title="<%= fmt.dateTime(t.createdAt) %>"><%= fmt.ago(t.createdAt) %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
     </div>
-    <div class="data-row__end" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-      <span class="badge badge--muted"><%= t.status %></span>
-      <% if (t.isReported) { %><span class="badge badge--warning">Bildirilen</span><% } %>
-      <% if (t.needsReview) { %><span class="badge badge--warning">İncelemesi gereken</span><% } %>
-    </div>
-  </div>
-  <% }) %>
+    <% } %>
+    <%- include('pager', { pagination, basePath: '/ops/tickets', query: filters }) %>
+  </section>
 </div>
-<% } %>
-
-<%- include('./pagination', { pagination, basePath: '/ops/tickets', query: filters }) %>

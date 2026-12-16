@@ -5,6 +5,7 @@ import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/utils/app_intl_locale.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../domain/entities/due_entity.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class DuesStatusVisual {
   final String label;
@@ -46,7 +47,7 @@ DuesStatusVisual duesStatusVisual(BuildContext context, DueStatus status) {
     case DueStatus.pending:
       return DuesStatusVisual(
         label: context.t.common.pendingStatus,
-        fg: AppColors.statusAmber,
+        fg: AppColors.warningText,
         bg: AppColors.statusAmberBg,
         icon: Icons.schedule_rounded,
       );
@@ -81,7 +82,7 @@ DuesStatusVisual residentDuesStatusVisual(BuildContext context, DueStatus status
     case DueStatus.pending:
       return DuesStatusVisual(
         label: r.pendingStatus,
-        fg: AppColors.statusAmber,
+        fg: AppColors.warningText,
         bg: AppColors.statusAmberBg,
         icon: Icons.schedule_rounded,
       );
@@ -187,7 +188,7 @@ String dueListRowSubtitle(
   required String currencySymbol,
 }) {
   final period = '${monthName(context, due.month)} ${due.year}';
-  final amount = '$currencySymbol${due.amount.toStringAsFixed(0)}';
+  final amount = AppCurrencyFormat.formatAuto(due.amount, symbol: currencySymbol);
   return '$period · $amount';
 }
 
@@ -201,7 +202,7 @@ String dueMetaSubtitle(
   required String currencySymbol,
 }) {
   final period = '${monthName(context, due.month)} ${due.year}';
-  final amount = '$currencySymbol${due.amount.toStringAsFixed(0)}';
+  final amount = AppCurrencyFormat.formatAuto(due.amount, symbol: currencySymbol);
   final statusDetail = dueStatusDetail(context, due);
   return '$period · $amount · $statusDetail';
 }
@@ -311,7 +312,7 @@ DuesStatusVisual residentDueLedgerStatusVisual(
     case DueStatus.pending:
       return DuesStatusVisual(
         label: r.badgePending,
-        fg: AppColors.statusAmber,
+        fg: AppColors.warningText,
         bg: AppColors.statusAmberBg,
         icon: Icons.schedule_rounded,
       );

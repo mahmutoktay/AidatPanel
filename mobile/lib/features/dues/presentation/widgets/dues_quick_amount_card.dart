@@ -8,6 +8,7 @@ import '../../../../l10n/strings.g.dart';
 import '../../../../shared/widgets/minimal_form_widgets.dart';
 import '../../../../shared/widgets/premium_bottom_sheet.dart';
 import '../../../../shared/widgets/show_due_day_picker.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 /// Aidat tutarı güncelleme alt sayfası.
 class DuesAmountUpdateSheet extends StatefulWidget {
@@ -106,7 +107,7 @@ class _DuesAmountUpdateSheetState extends State<DuesAmountUpdateSheet> {
 
   @override
   Widget build(BuildContext context) {
-    const currencySymbol = '₺';
+    const currencySymbol = AppCurrencyFormat.symbol;
     final t = context.t.common;
 
     return PremiumBottomSheetScaffold(

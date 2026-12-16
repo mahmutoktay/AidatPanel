@@ -6,6 +6,10 @@
 import { HttpError } from "../utils/httpError.js";
 import { logger } from "../config/logger.js";
 
+const VALIDATION_MESSAGE = "Girdiğiniz bilgilerde hata var.";
+const SESSION_ENDED_MESSAGE = "Oturumunuz sona erdi. Tekrar giriş yapın.";
+const GENERIC_FAILURE_MESSAGE = "Bir sorun oluştu. Biraz sonra tekrar deneyin.";
+
 function isDekontRoute(req) {
   const url = req?.originalUrl || req?.url || "";
   return url.includes("/dekonts");
@@ -25,6 +29,13 @@ function logUnhandledError(err, req) {
   });
 }
 
+/**
+ * Teknik hata ayrıntısı (Prisma meta, JWT mesajı) yalnızca geliştirmede döner [SEC-25].
+ */
+function devErrorDetail(detail) {
+  return process.env.NODE_ENV === "production" ? {} : { error: detail };
+}
+
 export const errorHandler = (err, req, res, next) => {
   // Console.error kaldırıldı - Node.js crash'i önlendi
 
@@ -32,11 +43,11 @@ export const errorHandler = (err, req, res, next) => {
   if (err.name === "ZodError") {
     return res.status(400).json({
       success: false,
-      message: "Validasyon hatası",
+      message: VALIDATION_MESSAGE,
       errors: (err.issues && Array.isArray(err.issues)) 
         ? err.issues.map((e) => ({
             field: e.path?.join(".") || "unknown",
-            message: e.message || "Validation error",
+            message: e.message || VALIDATION_MESSAGE,
           }))
         : [],
     });
@@ -46,10 +57,10 @@ export const errorHandler = (err, req, res, next) => {
   if (err.code) {
     // Prisma unique constraint hatası
     if (err.code === "P2002") {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
-        message: "Bu kayıt zaten mevcut",
-        error: `Unique constraint failed on: ${err.meta?.target}`,
+        message: "Bu kayıt zaten mevcut.",
+        ...devErrorDetail(`Unique constraint failed on: ${err.meta?.target}`),
       });
     }
 
@@ -57,8 +68,8 @@ export const errorHandler = (err, req, res, next) => {
     if (err.code === "P2003") {
       return res.status(400).json({
         success: false,
-        message: "İlişkili kayıt bulunamadı",
-        error: "Foreign key constraint failed",
+        message: "Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.",
+        ...devErrorDetail("Foreign key constraint failed"),
       });
     }
 
@@ -67,7 +78,7 @@ export const errorHandler = (err, req, res, next) => {
       return res.status(409).json({
         success: false,
         message: "Bu kayıt bağlı veriler nedeniyle silinemez. Önce ilişkili kayıtları kaldırın.",
-        error: "Relation constraint violation",
+        ...devErrorDetail("Relation constraint violation"),
       });
     }
 
@@ -75,8 +86,8 @@ export const errorHandler = (err, req, res, next) => {
     if (err.code === "P2025") {
       return res.status(404).json({
         success: false,
-        message: "Kayıt bulunamadı",
-        error: err.meta?.cause || "Record not found",
+        message: "Kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.",
+        ...devErrorDetail(err.meta?.cause || "Record not found"),
       });
     }
   }
@@ -85,16 +96,16 @@ export const errorHandler = (err, req, res, next) => {
   if (err.name === "JsonWebTokenError") {
     return res.status(401).json({
       success: false,
-      message: "Geçersiz token",
-      error: err.message,
+      message: SESSION_ENDED_MESSAGE,
+      ...devErrorDetail(err.message),
     });
   }
 
   if (err.name === "TokenExpiredError") {
     return res.status(401).json({
       success: false,
-      message: "Token süresi dolmuş",
-      error: err.message,
+      message: SESSION_ENDED_MESSAGE,
+      ...devErrorDetail(err.message),
     });
   }
 
@@ -115,12 +126,14 @@ export const errorHandler = (err, req, res, next) => {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res.status(413).json({
         success: false,
-        message: "Dosya boyutu limiti aşıldı.",
+        message: "Dosya boyutu çok büyük. Daha küçük bir dosya seçin.",
       });
     }
+    // Multer'in ham İngilizce mesajı ("Unexpected field" vb.) kullanıcıya gitmez [ERR-27].
+    logger.warn({ type: "multer_error", code: err.code, field: err.field });
     return res.status(400).json({
       success: false,
-      message: err.message || "Dosya yükleme hatası",
+      message: "Dosya yüklenemedi. Dosyayı kontrol edip tekrar deneyin.",
     });
   }
 
@@ -135,8 +148,8 @@ export const errorHandler = (err, req, res, next) => {
   if (err.status === 429) {
     return res.status(429).json({
       success: false,
-      message: "Çok fazla istek gönderdiniz",
-      error: "Rate limit exceeded",
+      message: "Çok fazla istek gönderdiniz. Lütfen biraz bekleyip tekrar deneyin.",
+      ...devErrorDetail("Rate limit exceeded"),
     });
   }
 
@@ -154,8 +167,8 @@ export const errorHandler = (err, req, res, next) => {
       ? dekontRoute
         ? statusCode >= 500
           ? "Dekont yüklenemedi. Lütfen tekrar deneyin."
-          : "Bir hata oluştu"
-        : "Bir hata oluştu"
+          : GENERIC_FAILURE_MESSAGE
+        : GENERIC_FAILURE_MESSAGE
       : message;
 
   res.status(statusCode).json({
@@ -175,6 +188,6 @@ export const errorHandler = (err, req, res, next) => {
 export const notFoundHandler = (req, res) => {
   res.status(404).json({
     success: false,
-    message: `Route bulunamadı: ${req.method} ${req.originalUrl}`,
+    message: "İstenen adres bulunamadı.",
   });
 };

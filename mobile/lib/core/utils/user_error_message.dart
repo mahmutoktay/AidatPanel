@@ -24,7 +24,12 @@ Object wrapAsyncStateError(
       message: mapApiUserMessage(error, context: context),
       statusCode: error.statusCode,
       originalException: error.originalException,
+      responseData: error.responseData,
+      userFacing: true,
     );
   }
-  return ApiException(message: userFacingError(error, context: context));
+  return ApiException(
+    message: userFacingError(error, context: context),
+    userFacing: true,
+  );
 }

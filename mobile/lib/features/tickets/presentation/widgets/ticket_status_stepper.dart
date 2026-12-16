@@ -270,13 +270,12 @@ class _StepColumn extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppTypography.caption.copyWith(
               color: state == _StepVisualState.pending
-                  ? AppColors.textDisabled
+                  ? AppColors.textSecondary // [UX-36]
                   : AppColors.textPrimary,
               fontWeight: state == _StepVisualState.active
                   ? FontWeight.w800
                   : FontWeight.w600,
               height: 1.2,
-              fontSize: 11,
             ),
           ),
         ),

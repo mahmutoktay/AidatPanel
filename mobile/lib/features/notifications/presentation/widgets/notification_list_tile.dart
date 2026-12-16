@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/utils/app_date_format.dart';
 import '../../../../l10n/strings.g.dart';
 import '../../../auth/domain/entities/user_entity.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -47,13 +46,18 @@ class NotificationListTile extends ConsumerWidget {
           icon: Icons.business_rounded,
         ));
       }
-      badges.add(_BadgeChip(
-        label: AppDateFormat.dateShortNoYear(n.createdAt),
-        icon: Icons.schedule_rounded,
-      ));
+      // Tarih üst satırda zaten var; ikinci kez rozet olarak yazılmıyor. [UX-36]
+    } else if (n.type == NotificationType.dueReminder) {
+      // Hatırlatma ödeme değil: yeşil "+₺" yanıltıyordu. [UX-36]
+      if (amount != null) {
+        badges.add(_BadgeChip(
+          label: amount,
+          color: AppColors.warningText,
+          background: AppColors.warningBg,
+        ));
+      }
     } else if (n.type == NotificationType.duePaid ||
-        n.type == NotificationType.dekontPaymentApplied ||
-        n.type == NotificationType.dueReminder) {
+        n.type == NotificationType.dekontPaymentApplied) {
       if (amount != null) {
         badges.add(_BadgeChip(
           label: '+$amount',
@@ -136,14 +140,27 @@ class NotificationListTile extends ConsumerWidget {
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
+                                  // Okunmamış yalnız renkle belli oluyordu. [UX-36]
                                   if (unread) ...[
                                     const SizedBox(width: 8),
                                     Container(
-                                      width: 8,
-                                      height: 8,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 2,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: visual.color,
-                                        shape: BoxShape.circle,
+                                        color: AppColors.brand,
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        t.unreadBadge,
+                                        style: AppTypography.caption.copyWith(
+                                          color: AppColors.isDark
+                                              ? AppColors.background
+                                              : AppColors.onAction,
+                                          fontWeight: FontWeight.w800,
+                                        ),
                                       ),
                                     ),
                                   ],

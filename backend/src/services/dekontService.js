@@ -68,6 +68,25 @@ async function isDekontFileBroken(row) {
   return !(await dekontFileExists(row.storedPath));
 }
 
+/**
+ * 409 for an already uploaded file. The existing record is returned only to
+ * someone who may see it: the building's manager or a resident of the same
+ * apartment. Otherwise another resident's receipt would leak. [SEC-23]
+ */
+function duplicateDekontError(duplicate, context) {
+  const canSeeDuplicate =
+    context.source === "MANAGER_UPLOAD" ||
+    (Boolean(duplicate.apartmentId) &&
+      duplicate.apartmentId === context.apartmentId);
+  return new HttpError(
+    409,
+    "Bu dekont dosyası daha önce yüklenmiş.",
+    canSeeDuplicate
+      ? { dekontId: duplicate.id, dekont: formatDekont(duplicate) }
+      : null
+  );
+}
+
 async function removeBrokenDekontRecord(row) {
   if (!row?.id) return;
   if (row.storedPath && row.storedPath !== "pending") {
@@ -120,7 +139,7 @@ async function resolveUploadContext(user, dueIds = []) {
 
   if (user.role === "MANAGER") {
     if (ids.length === 0) {
-      throw new HttpError(400, "Yönetici yüklemesi için dueId zorunludur.");
+      throw new HttpError(400, "Dekont yüklemek için önce bir aidat seçin.");
     }
 
     const dues = await prisma.due.findMany({
@@ -188,7 +207,14 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
     });
 
     if (duplicate) {
-      if (await isDekontFileBroken(duplicate)) {
+      // Self-heal only a record the uploader may manage and that has no
+      // payment attached; never delete another apartment's or an applied one. [SEC-23]
+      const mayReplaceBroken =
+        !["PAYMENT_APPLIED", "PAYMENT_PARTIAL"].includes(duplicate.status) &&
+        (context.source === "MANAGER_UPLOAD" ||
+          (Boolean(duplicate.apartmentId) &&
+            duplicate.apartmentId === context.apartmentId));
+      if (mayReplaceBroken && (await isDekontFileBroken(duplicate))) {
         dekontLogError(
           "duplicate dekont broken — removing and re-uploading",
           new Error("BROKEN_STORED_PATH"),
@@ -196,10 +222,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
         );
         await removeBrokenDekontRecord(duplicate);
       } else {
-        throw new HttpError(409, "Bu dekont dosyası daha önce yüklenmiş.", {
-          dekontId: duplicate.id,
-          dekont: formatDekont(duplicate),
-        });
+        throw duplicateDekontError(duplicate, context);
       }
     }
 
@@ -237,7 +260,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
       await deleteDekontFile(storedPath).catch(() => {});
       throw new HttpError(
         503,
-        "Dosya sunucuya kaydedilemedi. Lütfen daha sonra tekrar deneyin."
+        "Dosya kaydedilemedi. Lütfen biraz sonra tekrar deneyin."
       );
     }
     savedStoredPath = storedPath;
@@ -318,10 +341,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
           select: { ...dekontListSelect, storedPath: true },
         });
         if (duplicate) {
-          throw new HttpError(409, "Bu dekont dosyası daha önce yüklenmiş.", {
-            dekontId: duplicate.id,
-            dekont: formatDekont(duplicate),
-          });
+          throw duplicateDekontError(duplicate, context);
         }
       }
     }
@@ -335,7 +355,7 @@ export async function createDekontFromUpload(user, file, { dueId, dueIds } = {})
     if (fsCodes.has(err?.code)) {
       throw new HttpError(
         503,
-        "Dosya sunucuya kaydedilemedi. Lütfen daha sonra tekrar deneyin."
+        "Dosya kaydedilemedi. Lütfen biraz sonra tekrar deneyin."
       );
     }
     throw new HttpError(
@@ -503,10 +523,11 @@ export async function reviewDekont(
 
   if (decision === "REJECT") {
     if (!DEKONT_REJECTABLE_STATUSES.has(dekont.status)) {
-      throw new HttpError(409, `Bu durumda dekont reddedilemez: ${dekont.status}`);
+      throw new HttpError(409, "Bu dekont şu an reddedilemez. Listeyi yenileyip tekrar deneyin.");
     }
-    const updated = await prisma.dekont.update({
-      where: { id: dekontId },
+    // Compare-and-set: do not overwrite an approval that landed meanwhile. [ARC-03]
+    const rejected = await prisma.dekont.updateMany({
+      where: { id: dekontId, status: dekont.status },
       data: {
         status: "REJECTED",
         reviewedById: managerId,
@@ -514,6 +535,15 @@ export async function reviewDekont(
         reviewNote: note ?? null,
         rejectionReason: note ?? "Yönetici tarafından reddedildi.",
       },
+    });
+    if (rejected.count === 0) {
+      throw new HttpError(
+        409,
+        "Bu dekont başka bir işlemle güncellendi. Listeyi yenileyip tekrar deneyin."
+      );
+    }
+    const updated = await prisma.dekont.findUnique({
+      where: { id: dekontId },
       select: dekontListSelect,
     });
     await notifyDekontRejected(dekontId);
@@ -524,7 +554,7 @@ export async function reviewDekont(
     if (!DEKONT_APPROVABLE_STATUSES.has(dekont.status)) {
       throw new HttpError(
         409,
-        `Bu durumda dekont onaylanamaz: ${dekont.status}. Önce pipeline tamamlanmalı veya reddedilmiş olmamalı.`
+        "Bu dekont şu an onaylanamaz. Dekont henüz işleniyor olabilir; biraz sonra tekrar deneyin."
       );
     }
     const resolvedDueIds = [
@@ -569,7 +599,8 @@ export async function getDekontFileForUser(dekontId, user) {
     });
 
     if (stale) {
-      await removeBrokenDekontRecord(dekont);
+      // A GET must not delete data; the broken record is cleaned up when the
+      // same file is uploaded again (see createDekontFromUpload). [SEC-23]
       throw new HttpError(
         404,
         "Dekont dosyası kaydedilememiş. Lütfen dekontu yeniden yükleyin."

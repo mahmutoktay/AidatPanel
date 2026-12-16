@@ -14,6 +14,7 @@ import '../providers/notifications_provider.dart';
 import '../utils/notification_time.dart';
 import '../widgets/notification_detail_sheet.dart';
 import '../widgets/notification_list_tile.dart';
+import '../../../../shared/widgets/async_error_widget.dart';
 
 /// Sakin — yalnızca yönetim duyuruları listesi.
 class ResidentAnnouncementsScreen extends ConsumerStatefulWidget {
@@ -115,26 +116,12 @@ class _ResidentAnnouncementsScreenState
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: MediaQuery.sizeOf(context).height * 0.12),
-          Padding(
-            padding: AppSizes.screenBodyScrollPadding,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  t.loadError,
-                  style: AppTypography.body1,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSizes.spacingM),
-                FilledButton(
-                  onPressed: () => ref
-                      .read(notificationsNotifierProvider.notifier)
-                      .load(refresh: true),
-                  child: Text(context.t.common.tryAgain),
-                ),
-              ],
-            ),
+          SizedBox(height: MediaQuery.sizeOf(context).height * 0.1),
+          AsyncErrorWidget(
+            message: t.loadError,
+            onRetry: () => ref
+                .read(notificationsNotifierProvider.notifier)
+                .load(refresh: true),
           ),
         ],
       );

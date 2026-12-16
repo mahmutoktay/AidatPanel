@@ -18,6 +18,8 @@ import '../../../expenses/presentation/utils/expense_labels.dart';
 import '../../../profile/presentation/theme/profile_settings_ui.dart';
 import '../../domain/entities/site_expense_entity.dart';
 import '../providers/site_expenses_provider.dart';
+import 'package:aidatpanel/core/utils/money_parser.dart';
+import '../../../../core/utils/app_currency_format.dart';
 
 class SiteExpenseFormScreen extends ConsumerStatefulWidget {
   final String siteId;
@@ -54,7 +56,11 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
     final now = DateTime.now();
     _titleController = TextEditingController(text: e?.title ?? '');
     _amountController = TextEditingController(
-      text: e?.amount != null ? e!.amount!.toStringAsFixed(0) : '',
+      text: e?.amount != null
+          ? (e!.amount! == e.amount!.roundToDouble()
+              ? e.amount!.toStringAsFixed(0)
+              : e.amount!.toStringAsFixed(2).replaceAll('.', ','))
+          : '',
     );
     _noteController = TextEditingController(text: e?.note ?? '');
     _category = e?.category ?? ExpenseCategory.other;
@@ -105,18 +111,23 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
               icon: Icons.payments_outlined,
               required: true,
               enabled: !_submitting,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               suffix: Text(
-                '₺',
+                AppCurrencyFormat.symbol,
                 style: ProfileSettingsUi.fieldValue.copyWith(
                   color: ProfileSettingsUi.muted,
                 ),
               ),
               validator: (v) {
-                final n = double.tryParse(v?.trim() ?? '');
-                if (n == null || n <= 0) {
+                if (v == null || v.trim().isEmpty) {
                   return context.t.common.fieldRequired;
+                }
+                final n = AppMoneyParser.tryParse(v);
+                if (n == null || n <= 0) {
+                  return context.t.features.expenses.amountInvalid;
                 }
                 return null;
               },
@@ -196,7 +207,7 @@ class _SiteExpenseFormScreenState extends ConsumerState<SiteExpenseFormScreen> {
     final siteT = context.t.features.sites;
 
     try {
-      final amount = double.parse(_amountController.text.trim());
+      final amount = AppMoneyParser.tryParse(_amountController.text) ?? 0;
       if (_isEdit) {
         final ok = await ref
             .read(siteExpensesNotifierProvider.notifier)

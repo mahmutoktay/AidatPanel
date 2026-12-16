@@ -13,14 +13,31 @@ export const passwordSchema = z
   .regex(/[A-Za-zÇĞİÖŞÜçğıöşü]/, "Şifre en az bir harf içermelidir")
   .regex(/[0-9]/, "Şifre en az bir rakam içermelidir");
 
+/** DB: Decimal(12,2). Taşmayı ve kuruş altı girişi API sınırında reddeder [ARC-23]. */
+export const MONEY_MAX = 1_000_000_000;
+
+/**
+ * Para tutarı şeması: pozitif, en fazla 2 ondalık, makul üst sınır.
+ * @param {string} [positiveMessage]
+ */
+export function moneySchema(positiveMessage = "Tutar pozitif olmalıdır") {
+  return z
+    .number()
+    .positive(positiveMessage)
+    .max(MONEY_MAX, "Tutar çok büyük")
+    .refine((v) => Number(v.toFixed(2)) === v, {
+      message: "Tutar en fazla 2 ondalık basamak içerebilir",
+    });
+}
+
 export const optionalListLimit = z.coerce
   .number()
-  .int("limit tam sayı olmalıdır")
+  .int("Sayfa boyutu tam sayı olmalıdır.")
   .min(1)
   .max(LIST_MAX_ROWS)
   .optional();
 
-export const optionalListCursor = z.string().uuid("Geçersiz cursor").optional();
+export const optionalListCursor = z.string().uuid("Liste yenilenemedi. Sayfayı yenileyip tekrar deneyin.").optional();
 
 export const optionalPaginatedFlag = z.enum(["true", "false"]).optional();
 
@@ -74,7 +91,7 @@ export const profileEmail = z.preprocess(
   z
     .union([
       z.null(),
-      z.string().email("Geçerli bir email adresi giriniz"),
+      z.string().email("Geçerli bir e-posta adresi girin."),
     ])
     .optional()
 );

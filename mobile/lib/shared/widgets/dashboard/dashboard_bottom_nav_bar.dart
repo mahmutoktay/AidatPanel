@@ -132,7 +132,15 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    // Ekran okuyucu: sekme düğmesi + seçili durumu. [UX-29]
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: destination.label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: TweenAnimationBuilder<double>(
@@ -162,22 +170,26 @@ class _NavItem extends StatelessWidget {
                   size: _iconSize,
                 ),
                 const SizedBox(height: _iconLabelGap),
-                Text(
-                  destination.label,
-                  style: AppTypography.caption.copyWith(
-                    color: color,
-                    fontWeight: fontWeight,
-                    fontSize: 12,
-                    height: 1,
+                // ≥14sp for 50+ users; scale down only if the label would
+                // otherwise be cut off on a narrow phone. [UX-02]
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    destination.label,
+                    style: AppTypography.caption.copyWith(
+                      color: color,
+                      fontWeight: fontWeight,
+                      height: 1,
+                    ),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),
           );
         },
+      ),
       ),
     );
   }

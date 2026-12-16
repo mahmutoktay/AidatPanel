@@ -59,7 +59,7 @@ class BuildingRepositoryImpl implements BuildingRepository {
   @override
   Future<List<CollectionPresetEntity>> fetchCollectionPresets() async {
     try {
-      return _mergedPresets();
+      return await _mergedPresets();
     } on ApiException {
       rethrow;
     } catch (e) {
@@ -177,7 +177,7 @@ class BuildingRepositoryImpl implements BuildingRepository {
           .toList();
 
       if (matchedBuildings.isEmpty && matchedSites.isEmpty) {
-        return _updateLocalOrphanPreset(
+        return await _updateLocalOrphanPreset(
           matchIban: key,
           collectionIban: collectionIban,
           collectionAccountTitle: collectionAccountTitle,

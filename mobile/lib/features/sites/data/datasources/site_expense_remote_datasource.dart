@@ -1,5 +1,6 @@
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/paginated_list_result.dart';
 import '../../../../core/network/pagination_parse.dart';
@@ -125,7 +126,7 @@ class SiteExpenseRemoteDataSourceImpl implements SiteExpenseRemoteDataSource {
 
     final data = response.data['data'];
     if (data is! Map<String, dynamic>) {
-      throw StateError('invalid_site_expense_response');
+      throw ApiException(message: 'invalid_site_expense_response');
     }
 
     if (data['paidApartmentCount'] != null || data['message'] != null) {
@@ -148,7 +149,7 @@ class SiteExpenseRemoteDataSourceImpl implements SiteExpenseRemoteDataSource {
 
     final expenseJson = data['expense'] ?? data;
     if (expenseJson is! Map<String, dynamic>) {
-      throw StateError('invalid_site_expense_response');
+      throw ApiException(message: 'invalid_site_expense_response');
     }
 
     final warningsRaw = data['warnings'];

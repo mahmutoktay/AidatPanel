@@ -8,17 +8,22 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
-import usersRoutes from "./routes/usersRoutes.js";
-import reportsRoutes from "./routes/reportsRoutes.js";
+import customersRoutes from "./routes/customersRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import backupsRoutes from "./routes/backupsRoutes.js";
 import auditRoutes from "./routes/auditRoutes.js";
 import notificationsRoutes from "./routes/notificationsRoutes.js";
 import explorerRoutes from "./routes/explorerRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
-import growthRoutes from "./routes/growthRoutes.js";
+import subscriptionsRoutes from "./routes/subscriptionsRoutes.js";
 import opsRoutes from "./routes/opsRoutes.js";
+import systemRoutes from "./routes/systemRoutes.js";
 import { requireAdminSession } from "./middleware/requireAdminSession.js";
+import { csrfProtection } from "./middleware/csrf.js";
+import { flashMiddleware } from "./middleware/flash.js";
+import * as labels from "./utils/enumLabels.js";
+import * as fmt from "./utils/format.js";
+import { safeJson } from "./utils/safeJson.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -33,9 +38,9 @@ app.use(
       directives: {
         defaultSrc: ["'self'"],
         // Alpine.js ifadeleri dahili olarak Function() kullanır; unsafe-eval zorunlu
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        fontSrc: ["'self'", "https://fonts.gstatic.com"],
+        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'"],
         imgSrc: ["'self'", "data:"],
         connectSrc: ["'self'", process.env.ADMIN_API_BASE || "http://127.0.0.1:4200"],
       },
@@ -45,6 +50,12 @@ app.use(
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+app.use(csrfProtection);
+app.use(flashMiddleware);
+app.locals.labels = labels;
+app.locals.fmt = fmt;
+app.locals.safeJson = safeJson;
+app.use("/fonts", express.static(path.join(__dirname, "../public/fonts"), { maxAge: "30d", immutable: true }));
 app.use("/css", express.static(path.join(__dirname, "../public/css")));
 app.use("/js", express.static(path.join(__dirname, "../public/js")));
 
@@ -52,27 +63,30 @@ app.use("/auth", authRoutes);
 
 const authed = requireAdminSession;
 
-app.use("/", authed, dashboardRoutes);
-app.use("/explorer", authed, explorerRoutes);
-app.use("/search", authed, searchRoutes);
-app.use("/growth", authed, growthRoutes);
-app.use("/ops", authed, opsRoutes);
-app.use("/users", authed, usersRoutes);
-app.use("/analytics", authed, analyticsRoutes);
-app.use("/audit", authed, auditRoutes);
-app.use("/backups", authed, backupsRoutes);
-app.use("/notifications", authed, notificationsRoutes);
+// Buradan sonraki her yol oturum ister; /auth/me tek kez çağrılır.
+app.use(authed);
+app.use("/", dashboardRoutes);
+app.use("/", customersRoutes);
+app.use("/", analyticsRoutes);
+app.use("/", systemRoutes);
+app.use("/explorer", explorerRoutes);
+app.use("/search", searchRoutes);
+app.use("/subscriptions", subscriptionsRoutes);
+app.use("/ops", opsRoutes);
+app.use("/audit", auditRoutes);
+app.use("/backups", backupsRoutes);
+app.use("/notifications", notificationsRoutes);
 
-app.get("/subscriptions", authed, (req, res) => {
+// Eski adresler
+const keepQuery = (to) => (req, res) => {
   const qs = new URLSearchParams(req.query).toString();
-  res.redirect("/growth" + (qs ? `?${qs}` : ""));
-});
-app.get("/reports/dekonts", authed, (req, res) => {
-  const qs = new URLSearchParams(req.query).toString();
-  res.redirect("/ops/dekonts" + (qs ? `?${qs}` : ""));
-});
-app.get("/reports/residents", authed, (_req, res) => res.redirect("/explorer"));
-app.use("/reports", authed, reportsRoutes);
+  res.redirect(301, to + (qs ? `?${qs}` : ""));
+};
+app.get("/growth", keepQuery("/subscriptions"));
+app.get("/reports/dekonts", keepQuery("/ops/dekonts"));
+app.get("/reports/residents", keepQuery("/search"));
+
+app.use((req, res) => res.status(404).render("pages/not-found", { title: "Sayfa bulunamadı" }));
 
 app.listen(port, () => {
   console.log(`Admin panel http://localhost:${port}`);

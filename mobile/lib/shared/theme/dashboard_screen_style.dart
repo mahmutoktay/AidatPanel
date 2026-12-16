@@ -11,6 +11,15 @@ abstract final class DashboardScreenStyle {
   static const double iconBoxSize = 32;
   static const double iconBoxRadius = 8;
   static const double quickActionRowHeight = 112;
+
+  /// Büyük yazı ölçeğinde iki satırlık etiket sığsın diye satır yüksekliği büyür
+  /// (1.3× ölçekte "Aidat Durumu" kutusu taşıyordu). [UX-41]
+  static double quickActionRowHeightFor(BuildContext context) {
+    const labelSize = 14.0;
+    final scaled = MediaQuery.textScalerOf(context).scale(labelSize);
+    final extra = (scaled - labelSize).clamp(0.0, 40.0) * 1.15 * 2;
+    return quickActionRowHeight + extra + 4;
+  }
   static const double quickActionIconSize = 44;
   static const double statTilePadding = 10;
   static const double navActivePillRadius = 20;

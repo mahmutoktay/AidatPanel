@@ -59,6 +59,12 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get delete => 'Sil';
 	@override String get edit => 'Düzenle';
 	@override String get close => 'Kapat';
+	@override String get showPassword => 'Şifreyi göster';
+	@override String get previousMonth => 'Önceki ay';
+	@override String get nextMonth => 'Sonraki ay';
+	@override String get hidePassword => 'Şifreyi gizle';
+	@override String get download => 'İndir';
+	@override String get refresh => 'Yenile';
 	@override String get yes => 'Evet';
 	@override String get no => 'Hayır';
 	@override String get register => 'Kaydol';
@@ -90,9 +96,9 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get themeDark => 'Koyu';
 	@override String get themeSystem => 'Sistem';
 	@override String get themeSheetDescription => 'Uygulamanın görünümünü buradan değiştirebilirsiniz.';
-	@override String get themeLightSubtitle => 'Light';
-	@override String get themeDarkSubtitle => 'Dark';
-	@override String get themeSystemSubtitle => 'System';
+	@override String get themeLightSubtitle => 'Açık tema';
+	@override String get themeDarkSubtitle => 'Koyu tema';
+	@override String get themeSystemSubtitle => 'Cihaz ayarı';
 	@override String get turkish => 'Türkçe';
 	@override String get notifications => 'Bildirimler';
 	@override String get info => 'Bilgi';
@@ -107,7 +113,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get manager => 'Yönetici';
 	@override String get resident => 'Sakin';
 	@override String get tokenExpiryTest => 'Token Süresi Kontrol (Test)';
-	@override String get tokenExpired => 'Token süresi DOLMUŞ! Login ekranına atılıyorsunuz.';
+	@override String get tokenExpired => 'Oturumunuz sona erdi. Giriş ekranına yönlendiriliyorsunuz.';
 	@override String get tokenActive => 'Token aktif! Kalan süre';
 	@override String get pressBackAgainToExit => 'Çıkmak için geri tuşuna tekrar basın';
 	@override String get loading => 'Yükleniyor…';
@@ -115,7 +121,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get loadFailed => 'Yüklenemedi';
 	@override String get unexpectedError => 'İşlem tamamlanamadı. Tekrar deneyin.';
 	@override late final _Translations$common$api$tr api = _Translations$common$api$tr._(_root);
-	@override String get rateLimitHint => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.';
+	@override String get rateLimitHint => 'Kısa sürede çok fazla istek oluştu. Bilgiler biraz sonra yeniden yüklenecek.';
 	@override String get tryAgain => 'Tekrar Dene';
 	@override late final _Translations$common$documentPreview$tr documentPreview = _Translations$common$documentPreview$tr._(_root);
 	@override late final _Translations$common$filePick$tr filePick = _Translations$common$filePick$tr._(_root);
@@ -412,7 +418,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get changePasswordSubtitle => 'Güvenliğiniz için şifrenizi düzenli olarak değiştirin.';
 	@override String get changePasswordSuccess => 'Şifreniz başarıyla değiştirildi.';
 	@override String get changePasswordFailed => 'Şifre değiştirilemedi. Tekrar deneyin.';
-	@override String get changePasswordWrongCurrent => 'Mevcut şifre hatalı.';
+	@override String get changePasswordWrongCurrent => 'Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.';
 	@override String get languageSheetDescription => 'Uygulama dilini buradan değiştirebilirsiniz.';
 	@override late final _Translations$common$friendlyError$tr friendlyError = _Translations$common$friendlyError$tr._(_root);
 	@override String get newPasswordHint => 'En az 6 karakter; harf ve rakam. Özel karakter isteğe bağlı';
@@ -457,6 +463,9 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get select => 'Seç';
 	@override String get kNew => 'Yeni';
 	@override late final _Translations$common$errorKeys$tr errorKeys = _Translations$common$errorKeys$tr._(_root);
+	@override String get clearField => 'Temizle';
+	@override String get subscriptionLimitTitle => 'Abonelik gerekiyor';
+	@override String get goToSubscription => 'Aboneliğe git';
 }
 
 // Path: validation
@@ -466,11 +475,11 @@ class _Translations$validation$tr implements Translations$validation$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get emailRequired => 'Email adresi boş bırakılamaz';
-	@override String get emailInvalid => 'Geçerli bir email adresi giriniz';
-	@override String get emailTooLong => 'Email adresi çok uzun';
+	@override String get emailRequired => 'E-posta adresi boş bırakılamaz';
+	@override String get emailInvalid => 'Geçerli bir e-posta adresi giriniz';
+	@override String get emailTooLong => 'E-posta adresi çok uzun';
 	@override String get phoneRequired => 'Telefon numarası boş bırakılamaz';
-	@override String get phoneInvalid => 'Telefon numarası 10 haneli olmalıdır';
+	@override String get phoneInvalid => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.';
 	@override String get passwordRequired => 'Şifre boş bırakılamaz';
 	@override String get passwordTooShort => 'Şifre en az 6 karakter olmalıdır';
 	@override String get passwordTooLong => 'Şifre çok uzun';
@@ -484,6 +493,10 @@ class _Translations$validation$tr implements Translations$validation$en {
 	@override String get field_too_short => 'Girilen değer çok kısa';
 	@override String get field_too_long => 'Girilen değer çok uzun';
 	@override String get field_invalid => 'Geçerli bir değer giriniz';
+	@override String get nameRequired => 'Ad soyad boş bırakılamaz';
+	@override String get nameTooShort => 'Ad soyad en az 2 karakter olmalıdır';
+	@override String get nameTooLong => 'Ad soyad en fazla 50 karakter olabilir';
+	@override String get nameInvalid => 'Ad soyad yalnızca harf ve boşluk içermelidir';
 }
 
 // Path: features
@@ -575,11 +588,11 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 
 	// Translations
 	@override String get networkError => 'İnternet bağlantınızı kontrol edip tekrar deneyin.';
-	@override String get serverError => 'Sunucuya ulaşılamadı. Biraz sonra tekrar deneyin.';
+	@override String get serverError => 'Bir sorun oluştu. Biraz sonra tekrar deneyin; sürerse destek ile iletişime geçin.';
 	@override String get validationError => 'Girdiğiniz bilgileri kontrol edin.';
 	@override String get notFound => 'İstenen kayıt bulunamadı.';
 	@override String get unauthorized => 'Oturumunuz sona erdi. Tekrar giriş yapın.';
-	@override String get rateLimit => 'Çok fazla deneme yaptınız. Lütfen kısa süre bekleyip tekrar deneyin.';
+	@override String get rateLimit => 'Çok fazla deneme yaptınız. Güvenlik için bir süre beklemeniz gerekiyor (en fazla 1 saat). Sonra tekrar deneyin.';
 	@override String get forbidden => 'Bu işlem için yetkiniz yok.';
 	@override String get genericError => 'İşlem tamamlanamadı. Tekrar deneyin.';
 	@override String get invalidCredentials => 'E-posta, telefon veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.';
@@ -593,7 +606,7 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 	@override String get inviteCodeExpired => 'Davet kodunun süresi dolmuş. Yöneticinizden yeni kod isteyin.';
 	@override String get resetTokenInvalid => 'Kod hatalı veya süresi dolmuş. Yeni kod isteyip tekrar deneyin.';
 	@override String get recordConflict => 'Bu kayıt zaten mevcut.';
-	@override String get relatedRecordMissing => 'İşlem için gerekli bağlı kayıt bulunamadı.';
+	@override String get relatedRecordMissing => 'Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.';
 	@override String get buildingAccessDenied => 'Bina bulunamadı veya bu binaya erişim yetkiniz yok.';
 	@override String get invalidIban => 'IBAN geçersiz. TR ile başlayan 26 haneli IBAN girin.';
 	@override String get apartmentNoResident => 'Bu dairede çıkarılacak sakin yok.';
@@ -612,6 +625,35 @@ class _Translations$common$api$tr implements Translations$common$api$en {
 	@override String get noApartmentForPayment => 'Ödeme bilgisi için önce bir daireye atanmanız gerekir.';
 	@override String get alreadyLinkedToApartment => 'Zaten bir daireye bağlısınız.';
 	@override String get apartmentAlreadyOccupied => 'Bu dairede zaten bir sakin kayıtlı.';
+	@override String get recordChanged => 'Bu kayıt başka bir işlemle değişti. Listeyi yenileyip tekrar deneyin.';
+	@override String get dueAlreadyPaid => 'Bu aidat zaten ödenmiş. Listeyi yenileyip kontrol edin.';
+	@override String get dueWaived => 'Bu aidat muaf tutulmuş; ödendi olarak işaretlenemez.';
+	@override String get dueNothingToPay => 'Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.';
+	@override String get duePaidNeedsResident => 'Bu dairede kayıtlı sakin yok; aidat ödendi olarak işaretlenemez.';
+	@override String get dueNotInApartment => 'Seçtiğiniz aidat bu daireye ait değil. Listeyi yenileyip tekrar seçin.';
+	@override String get duesSameApartment => 'Seçtiğiniz aidatlar aynı daireye ait olmalı.';
+	@override String get phoneVerificationInvalid => 'Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.';
+	@override String get phoneUsedByOtherRole => 'Bu telefon numarası başka türde bir hesaba kayıtlı. Farklı bir numara kullanın.';
+	@override String get buildingQuotaReached => 'Bina hakkınız doldu. Daha fazla bina eklemek için aboneliğinizi yükseltin.';
+	@override String get subscriptionRequired => 'Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.';
+	@override String get ticketAttachmentClosed => 'Yalnızca açık taleplere fotoğraf eklenebilir.';
+	@override String get deleteBlockedByRelated => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.';
+	@override String get accountClosed => 'Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.';
+	@override String get photoTooLarge => 'Fotoğraf en fazla 5 MB olabilir. Daha küçük bir fotoğraf seçin.';
+	@override String get photoTypeUnsupported => 'Bu dosya türü desteklenmiyor. JPG veya PNG fotoğraf seçin.';
+	@override String get photoUnreadable => 'Görsel okunamadı. Başka bir fotoğraf seçin.';
+	@override String get fileTooLarge => 'Dosya çok büyük. Daha küçük bir dosya seçin.';
+	@override String get apartmentForbidden => 'Bu daire üzerinde işlem yapma yetkiniz yok.';
+	@override String get siteHasNoApartments => 'Sitede henüz daire yok. Önce blok ekleyin.';
+	@override String get buildingHasNoApartments => 'Binada henüz daire yok. Önce daire ekleyin.';
+	@override String get expenseSplitNeedsReceipt => 'Gideri aylara bölmek için önce makbuz yükleyin.';
+	@override String get ticketRestricted => 'Talep gönderme hakkınız geçici olarak kısıtlandı. Ayrıntı için yöneticinizle görüşün.';
+	@override String get contactRequired => 'En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır.';
+	@override String get currentPasswordRequired => 'Telefon veya e-posta değiştirmek için mevcut şifrenizi girin.';
+	@override String get currentSessionRevoke => 'Bu cihazdaki oturumu kapatmak için Çıkış Yap\'ı kullanın.';
+	@override String get smsSendFailed => 'SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.';
+	@override String get selectDueFirst => 'Dekont yüklemek için önce bir aidat seçin.';
+	@override String get noApartmentLinked => 'Henüz bir daireye bağlı değilsiniz. Yöneticinizden davet kodu isteyin.';
 }
 
 // Path: common.documentPreview
@@ -650,8 +692,8 @@ class _Translations$common$friendlyError$tr implements Translations$common$frien
 	@override String get networkTitle => 'İnternet bağlantısı yok';
 	@override String get networkMessage => 'Telefonunuzun internete bağlı olduğundan emin olup tekrar deneyin.';
 	@override String get unauthorizedTitle => 'Oturum sona erdi';
-	@override String get unauthorizedMessage => 'Lütfen uygulamayı kapatıp tekrar giriş yapın.';
-	@override String get serverTitle => 'Sunucuya ulaşılamıyor';
+	@override String get unauthorizedMessage => 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.';
+	@override String get serverTitle => 'İşlem şu an yapılamıyor';
 	@override String get serverMessage => 'Biraz sonra tekrar deneyebilir misiniz?';
 	@override String get genericTitle => 'Bu sayfa açılamadı';
 	@override String get genericMessage => 'Lütfen uygulamayı kapatıp tekrar açın.';
@@ -757,6 +799,11 @@ class _Translations$common$errorKeys$tr implements Translations$common$errorKeys
 	@override String get downloadFallbackShare => 'Paylaşım ekranı açıldı.';
 	@override String get downloadError => 'Dosya indirilirken bir hata oluştu.';
 	@override String get galleryPermissionDenied => 'Galeriye erişim izni reddedildi.';
+	@override String get otpVerifyFailed => 'Telefon doğrulanamadı. Yeni kod isteyip tekrar deneyin.';
+	@override String get ticketReportFailed => 'Uygunsuz içerik bildirimi gönderilemedi. Tekrar deneyin.';
+	@override String get ticketRestrictionFetchFailed => 'Talep kısıtlaması bilgisi alınamadı. Tekrar deneyin.';
+	@override String get ticketRestrictionCreateFailed => 'Talep kısıtlaması uygulanamadı. Tekrar deneyin.';
+	@override String get ticketRestrictionLiftFailed => 'Talep kısıtlaması kaldırılamadı. Tekrar deneyin.';
 }
 
 // Path: features.buildings
@@ -796,6 +843,8 @@ class _Translations$features$buildings$tr implements Translations$features$build
 	@override String get tekrarDene => 'Tekrar Dene';
 	@override late final _Translations$features$buildings$collection$tr collection = _Translations$features$buildings$collection$tr._(_root);
 	@override late final _Translations$features$buildings$list$tr list = _Translations$features$buildings$list$tr._(_root);
+	@override late final _Translations$features$buildings$inviteTime$tr inviteTime = _Translations$features$buildings$inviteTime$tr._(_root);
+	@override late final _Translations$features$buildings$inviteShare$tr inviteShare = _Translations$features$buildings$inviteShare$tr._(_root);
 }
 
 // Path: features.sites
@@ -885,16 +934,16 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get loginSuccessWelcomeBackNamed => 'Tekrar hoş geldiniz, {name}!';
 	@override String get appTitle => 'AidatPanel';
 	@override String get appSubtitle => 'Apartman Yönetim Sistemi';
-	@override String get splashConnectionError => 'Sunucuya bağlanılamadı';
+	@override String get splashConnectionError => 'Bağlantı kurulamadı';
 	@override String get splashConnectionHint => 'İnternet bağlantını kontrol edip tekrar dene.';
 	@override String get skipToLogin => 'Giriş ekranına git';
 	@override String get phone => 'Telefon';
-	@override String get email => 'Email';
+	@override String get email => 'E-posta';
 	@override String get phoneHint => '5XX XXX XX XX';
 	@override String get emailHint => 'ornek@email.com';
 	@override String get password => 'Şifre';
 	@override String get passwordHint => '••••••••';
-	@override String get emailLogin => 'Email ile Giriş Yap';
+	@override String get emailLogin => 'E-posta ile Giriş Yap';
 	@override String get phoneLogin => 'Telefon ile Giriş Yap';
 	@override String get or => 'veya';
 	@override String get noAccount => 'Hesabınız yok mu? Kaydolun';
@@ -909,7 +958,7 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get copyright => '© Vefa Yazılım';
 	@override String get createAccount => 'Yeni Hesap Oluştur';
 	@override String get name => 'Ad Soyad';
-	@override String get nameHint => 'Örn: Furkan Kaya';
+	@override String get nameHint => 'Örn: Ayşe Yılmaz';
 	@override String get phoneOptional => 'Telefon (Opsiyonel)';
 	@override String get phoneHintOptional => '5XX XXX XXXX';
 	@override String get minLength => 'En az 6 karakter';
@@ -920,7 +969,7 @@ class _Translations$features$auth$tr implements Translations$features$auth$en {
 	@override String get hasSpecialChar => 'Özel karakter (isteğe bağlı)';
 	@override String get confirmPassword => 'Şifre Tekrar';
 	@override String get passwordsDoNotMatch => 'Şifreler eşleşmiyor';
-	@override String get emailAndPasswordRequired => 'Email ve şifre boş bırakılamaz';
+	@override String get emailAndPasswordRequired => 'E-posta ve şifre boş bırakılamaz';
 	@override String get hasAccount => 'Zaten hesabınız var mı? Giriş yapın';
 	@override String get joinApartment => 'Apartmana Katıl';
 	@override String get inviteCode => 'Davet Kodu';
@@ -1034,6 +1083,37 @@ class _Translations$features$tickets$tr implements Translations$features$tickets
 	@override String get templateAppointmentSetText => 'Daire sakini ile görüşüldü, randevu ayarlandı.';
 	@override String get templateResolvedCheck => 'Çözüldü / kontrol';
 	@override String get templateResolvedCheckText => 'Sorun giderildi, kontrol sağlandı.';
+	@override String get reportInappropriate => 'Uygunsuz içerik bildir';
+	@override String get reportSuccess => 'Bildiriminiz alındı';
+	@override String get reportOwnContentBlocked => 'Kendi içeriğinizi bildiremezsiniz';
+	@override String get badgeReported => 'Bildirilen';
+	@override String get badgeNeedsReview => 'İncelemesi gereken';
+	@override String get moderationFilterAll => 'Tümü';
+	@override String get moderationFilterReported => 'Bildirilen';
+	@override String get moderationFilterNeedsReview => 'İncelemesi gereken';
+	@override String get restrictionSheetTitle => 'Talep gönderimini kısıtla';
+	@override String get restrictionSheetSubtitle => 'Sakin yeni talep oluşturamaz; geçmiş talepler görünür kalır.';
+	@override String get restrictionSelectTicket => 'Gerekçe için bir talep seçin';
+	@override String get restrictionTicketRequired => 'Lütfen gerekçe için bir talep seçin';
+	@override String get restrictionNoTickets => 'Bu sakin için seçilebilecek talep bulunamadı.';
+	@override String get restrictionNoteLabel => 'Gerekçe (sakine gösterilir)';
+	@override String get restrictionNoteHint => 'Gerekçeyi kısaca yazın (en az 3 karakter)';
+	@override String get restrictionReasonTooShort => 'Gerekçe en az 3 karakter olmalıdır';
+	@override String get restrictionApplyAction => 'Kısıtla';
+	@override String get restrictionManageAction => 'Kısıtlama';
+	@override String get restrictionLiftAction => 'Kısıtlamayı kaldır';
+	@override String get restrictionApplied => 'Talep gönderimi kısıtlandı';
+	@override String get restrictionLifted => 'Kısıtlama kaldırıldı';
+	@override String get restrictionActiveTitle => 'Aktif kısıt';
+	@override String get restrictionQuotedTicket => 'Alıntılanan talep';
+	@override String get restrictionManagerNote => 'Yönetici notu';
+	@override String get restrictionEndsAt => 'Bitiş: {expiresAt}';
+	@override String get restrictionBannerIntro => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.';
+	@override String get restrictionBannerBody => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.';
+	@override String get reportConfirmTitle => 'İçeriği bildir';
+	@override String get reportConfirmBody => 'Bu içerik uygunsuz olarak bildirilecek ve incelemeye alınacak. Devam edilsin mi?';
+	@override String get reportConfirmAction => 'Bildir';
+	@override String get reportLongPressHint => 'Uygunsuz bir mesajı bildirmek için mesaja uzun basın.';
 }
 
 // Path: features.dekont
@@ -1050,7 +1130,7 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get paymentMethodEft => 'Havale / EFT';
 	@override String get paymentMethodDekont => 'Dekont Yükle';
 	@override String get paymentCardComingSoon => 'Kart ile ödeme yakında eklenecek.';
-	@override String get uploadReceiptHint => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 5 MB).';
+	@override String get uploadReceiptHint => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 10 MB).';
 	@override String get myDekontsTitle => 'Dekontlarım';
 	@override String get managerTitle => 'Dekont İnceleme';
 	@override String get reviewAction => 'Dekont İncele';
@@ -1076,7 +1156,7 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get uploadFailed => 'Dekont yüklenemedi';
 	@override String get errorUploadDuplicate => 'Bu dekontu daha önce yüklemişsiniz. Dekontlarım bölümünden kontrol edebilirsiniz.';
 	@override String get errorUploadRateLimit => 'Kısa sürede çok fazla dekont yüklediniz. Lütfen bir süre bekleyin.';
-	@override String get errorUploadServer => 'Dekont sunucuya kaydedilemedi. Biraz sonra tekrar deneyin.';
+	@override String get errorUploadServer => 'Dekont kaydedilemedi. Biraz sonra tekrar deneyin.';
 	@override String get errorUploadFileRequired => 'Lütfen bir dosya seçin.';
 	@override String get errorPaymentInfo => 'Havale bilgileri alınamadı. Tekrar deneyin.';
 	@override String get errorListLoad => 'Dekont listesi yüklenemedi. Tekrar deneyin.';
@@ -1085,9 +1165,9 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get errorReviewPaymentDone => 'Bu dekont için ödeme zaten işlenmiş.';
 	@override String get errorReviewRejected => 'Reddedilmiş bir dekont tekrar onaylanamaz.';
 	@override String get errorReviewNeedDue => 'Onaylamak için bir aidat seçmelisiniz.';
-	@override String get errorReviewNeedAmount => 'Dekont tutarı okunamadı. Onaylamak için tutarı giriniz.';
+	@override String get errorReviewNeedAmount => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.';
 	@override String get reviewAmountLabel => 'Onaylanacak tutar (₺)';
-	@override String get reviewAmountRequiredHint => 'Bu dekonttan tutar okunamadı. Kalan borcun tamamını kapatmak istemiyorsanız tutarı elle girin.';
+	@override String get reviewAmountRequiredHint => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.';
 	@override String get reviewApplyAmount => 'Uygulanacak tutar: {amount}';
 	@override String get reviewRemainingAmount => 'Onay sonrası kalan: {amount}';
 	@override String get errorReviewStatus => 'Bu dekont şu an onaylanamaz veya reddedilemez. Biraz sonra tekrar deneyin.';
@@ -1136,6 +1216,10 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get shareFile => 'Dosyayı paylaş';
 	@override String get approve => 'Onayla';
 	@override String get reject => 'Reddet';
+	@override String get reviewConfirmApproveTitle => 'Dekont onaylansın mı?';
+	@override String get reviewConfirmApproveBody => '{amount} ödeme olarak aidata işlenecek. Bu işlem geri alınamaz.';
+	@override String get reviewConfirmRejectTitle => 'Dekont reddedilsin mi?';
+	@override String get reviewConfirmRejectBody => 'Sakin, dekontunun reddedildiğini görecek. Bu işlem geri alınamaz.';
 	@override String get reviewNote => 'Not (opsiyonel)';
 	@override String get reviewSuccess => 'İnceleme kaydedildi';
 	@override String get reviewFailed => 'İnceleme kaydedilemedi';
@@ -1181,6 +1265,8 @@ class _Translations$features$dekont$tr implements Translations$features$dekont$e
 	@override String get bankQnb => 'QNB Finansbank';
 	@override String get bankGeneric => 'Banka (genel)';
 	@override String get bankUnknown => 'Banka bilgisi okunamadı';
+	@override String get submitReceipt => 'Dekontu Gönder';
+	@override String get removeFile => 'Dosyayı kaldır';
 }
 
 // Path: features.expenses
@@ -1241,7 +1327,7 @@ class _Translations$features$expenses$tr implements Translations$features$expens
 	@override String get receiptPendingBackend => 'Makbuz daha sonra yüklenecek.';
 	@override String get receiptUploadFailed => 'Dosya yüklenemedi. Gider kaydı oluşturuldu.';
 	@override String get receiptPickFailed => 'Dosya seçilemedi';
-	@override String get receiptStoredOnServer => 'Sunucuda kayıtlı dosya';
+	@override String get receiptStoredOnServer => 'Kayıtlı makbuz dosyası';
 	@override String get detailTitle => 'Gider Detayı';
 	@override String get fieldCreatedAt => 'Eklenme zamanı';
 	@override String get viewReceipt => 'Dosyayı gör';
@@ -1259,6 +1345,7 @@ class _Translations$features$expenses$tr implements Translations$features$expens
 	@override String get carryForwardDialogTitle => 'Ödenmiş aidatlar';
 	@override String get carryForwardAuto => 'Farkı sonraki aya ekle';
 	@override String get carryForwardManual => 'Manuel halledeceğim';
+	@override String get amountFromReceipt => 'Fişten okunan: {amount}';
 }
 
 // Path: features.notifications
@@ -1332,6 +1419,8 @@ class _Translations$features$notifications$tr implements Translations$features$n
 	@override String get titleTooLong => 'Başlık en fazla 120 karakter olabilir';
 	@override String get bodyTooLong => 'Mesaj en fazla 2000 karakter olabilir';
 	@override String get noBuilding => 'Önce bir bina ekleyin';
+	@override String get sendAllConfirmTitle => 'Tüm binalara gönder';
+	@override String get sendAllConfirmBody => 'Duyuru {count} binanın tüm sakinlerine gönderilecek. Emin misiniz?';
 }
 
 // Path: features.profile
@@ -1793,6 +1882,39 @@ class _Translations$features$buildings$list$tr implements Translations$features$
 	@override String get monthlyDuesShort => 'Aylık Aidat';
 }
 
+// Path: features.buildings.inviteTime
+class _Translations$features$buildings$inviteTime$tr implements Translations$features$buildings$inviteTime$en {
+	_Translations$features$buildings$inviteTime$tr._(this._root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get expired => 'Süresi doldu';
+	@override String get daysHours => '{days} gün {hours} saat';
+	@override String get days => '{days} gün';
+	@override String get hoursMinutes => '{hours} saat {minutes} dk';
+	@override String get hours => '{hours} saat';
+	@override String get minutes => '{minutes} dk';
+}
+
+// Path: features.buildings.inviteShare
+class _Translations$features$buildings$inviteShare$tr implements Translations$features$buildings$inviteShare$en {
+	_Translations$features$buildings$inviteShare$tr._(this._root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get subject => 'AidatPanel Davet Kodu';
+	@override String get header => 'AidatPanel davet kodu';
+	@override String get site => 'Site: {value}';
+	@override String get block => 'Blok: {value}';
+	@override String get building => 'Bina: {value}';
+	@override String get code => 'Kod: {value}';
+	@override String get join => 'Katıl: {url}';
+	@override String get expires => 'Son kullanma: {date} (7 gün geçerli)';
+	@override String get footer => 'Linke dokunun veya AidatPanel uygulamasını indirip bu kodu kullanın.';
+}
+
 // Path: features.auth.onboarding
 class _Translations$features$auth$onboarding$tr implements Translations$features$auth$onboarding$en {
 	_Translations$features$auth$onboarding$tr._(this._root);
@@ -1829,7 +1951,7 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get managerIdentifierHint => 'ornek@mail.com veya 05321234567';
 	@override String get managerIdentifierPhoneNote => 'Telefon numarasını 0 ile başlayarak 11 hane girin.';
 	@override String get identifierRequired => 'E-posta veya telefon giriniz';
-	@override String get phoneInvalidElevenDigits => 'Telefon numarasını 0 ile başlayarak 11 hane giriniz';
+	@override String get phoneInvalidElevenDigits => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.';
 	@override String get managerLoginPasswordTitle => 'Şifrenizi girin';
 	@override String get managerLoginWelcomeTitle => 'Tekrar hoş geldiniz!';
 	@override String get managerLoginWelcomeNamedTitle => 'Tekrar hoş geldiniz, {name}!';
@@ -1844,7 +1966,7 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get residentReturningOption => 'Daha önce giriş yapmıştım';
 	@override String get residentInviteOption => 'Davet kodum var';
 	@override String get residentPhoneTitle => 'Telefon numaranız';
-	@override String get residentPhoneSubtitle => 'Size tek kullanımlık giriş şifresi göndereceğiz.';
+	@override String get residentPhoneSubtitle => 'Telefonunuza giriş için bir doğrulama kodu göndereceğiz.';
 	@override String get residentPhoneNote => 'Ülke kodu +90 sabittir. Numaranızı (5XX) XXX XX XX şeklinde girin.';
 	@override String get residentWelcomeTitle => 'Adınız nedir?';
 	@override String get residentWelcomeSubtitle => 'Telefon numaranız doğrulandı. Size nasıl hitap edelim?';
@@ -1864,8 +1986,8 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get step3RegisterPasswordTitle => 'Şifrenizi belirleyin';
 	@override String get step3SecureVerify => 'Güvenli doğrulama ile hesabınızı koruyoruz.';
 	@override String get step3DevOtpHint => 'Test numarası kullanıyorsanız Firebase Console\'daki test şifresini girin.';
-	@override String get residentOtpTitle => 'Tek kullanımlık şifreniz';
-	@override String get residentOtpSubtitlePhone => '{phone} numarasına gönderilen 6 haneli tek kullanımlık şifreyi giriniz.';
+	@override String get residentOtpTitle => 'Doğrulama kodunuz';
+	@override String get residentOtpSubtitlePhone => '{phone} numarasına gönderilen 6 haneli doğrulama kodunu girin.';
 	@override String get step4InviteTitle => 'Davet Kodunuzu Giriniz';
 	@override String get step4InviteSubtitle => 'Yöneticinizin size verdiği kodu buraya girin.';
 	@override String get step4InviteHint => 'Davet kodunuzu yönetimden veya yöneticinizden alabilirsiniz.';
@@ -1899,27 +2021,27 @@ class _Translations$features$auth$onboarding$tr implements Translations$features
 	@override String get step6ManagerSubtitle => 'Yönetici paneline hoş geldiniz! Artık sitenizi yönetmeye başlayabilir, sakinlerinize daha iyi hizmet sunabilirsiniz.';
 	@override String get step6ResidentTitle => 'Giriş tamamlandı';
 	@override String get step6ResidentSubtitle => 'Aidat ve ödemelerinizi buradan takip edebilirsiniz.';
-	@override String get otpInvalid => 'Tek kullanımlık şifre yanlış. Tekrar deneyin.';
-	@override String get otpExpired => 'Tek kullanımlık şifrenin süresi doldu. Yeni şifre isteyin.';
-	@override String get phoneInvalid => 'Geçerli bir telefon numarası girin (5XX XXX XX XX).';
+	@override String get otpInvalid => 'Doğrulama kodu yanlış. Tekrar deneyin.';
+	@override String get otpExpired => 'Doğrulama kodunun süresi doldu. Yeni kod isteyin.';
+	@override String get phoneInvalid => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.';
 	@override String get inviteInvalid => 'Davet kodu geçersiz veya süresi dolmuş.';
-	@override String get otpSendFailed => 'Tek kullanımlık şifre gönderilemedi. Tekrar deneyin.';
+	@override String get otpSendFailed => 'Doğrulama kodu gönderilemedi. Tekrar deneyin.';
 	@override String get phoneOtpDisabledHint => 'Telefon ile giriş yakında. Şimdilik e-posta ile devam edebilirsiniz.';
 	@override String get residentLoginTitle => 'Sakin Girişi';
 	@override String get residentLoginSubtitle => 'Bilgilerinizi girerek devam edin.';
 	@override String get residentLoginWelcomeTitle => 'Tekrar hoş geldiniz!';
 	@override String get residentLoginWelcomeNamedTitle => 'Tekrar hoş geldiniz, {name}!';
-	@override String get residentLoginWelcomeSubtitle => 'Devam etmek için tek kullanımlık şifrenizi girin';
+	@override String get residentLoginWelcomeSubtitle => 'Devam etmek için doğrulama kodunu girin';
 	@override String get residentSendCodeButton => 'Şifre Gönder';
-	@override String get residentPhoneVerifyNote => 'Telefon numaranıza tek kullanımlık şifre gönderilecektir.';
-	@override String get residentOtpSubtitle => 'Telefonunuza gelen 6 haneli tek kullanımlık şifreyi girin.';
+	@override String get residentPhoneVerifyNote => 'Telefon numaranıza doğrulama kodu gönderilecektir.';
+	@override String get residentOtpSubtitle => 'Telefonunuza gelen 6 haneli doğrulama kodunu girin.';
 	@override String get residentResendPrompt => 'Şifre gelmedi mi?';
 	@override String get residentResendLink => 'Şifreyi yeniden gönder';
 	@override String get residentResendOtp => 'Şifreyi yeniden gönder ({time})';
 	@override String get residentInviteSubtitle => 'Yöneticinizden aldığınız davet kodunu girerek devam etmenizi rica ederiz.';
 	@override String get residentJoinButton => 'Apartmana Katıl';
 	@override String get residentInviteCodeLabel => 'Davet Kodu';
-	@override String get residentInviteCodeHint => 'Örn: APF-45532';
+	@override String get residentInviteCodeHint => 'Örn: APB-794-11FF';
 	@override String get residentNameRequired => 'Lütfen ad soyadınızı girin.';
 }
 
@@ -2097,6 +2219,12 @@ extension on TranslationsTr {
 			'common.delete' => 'Sil',
 			'common.edit' => 'Düzenle',
 			'common.close' => 'Kapat',
+			'common.showPassword' => 'Şifreyi göster',
+			'common.previousMonth' => 'Önceki ay',
+			'common.nextMonth' => 'Sonraki ay',
+			'common.hidePassword' => 'Şifreyi gizle',
+			'common.download' => 'İndir',
+			'common.refresh' => 'Yenile',
 			'common.yes' => 'Evet',
 			'common.no' => 'Hayır',
 			'common.register' => 'Kaydol',
@@ -2128,9 +2256,9 @@ extension on TranslationsTr {
 			'common.themeDark' => 'Koyu',
 			'common.themeSystem' => 'Sistem',
 			'common.themeSheetDescription' => 'Uygulamanın görünümünü buradan değiştirebilirsiniz.',
-			'common.themeLightSubtitle' => 'Light',
-			'common.themeDarkSubtitle' => 'Dark',
-			'common.themeSystemSubtitle' => 'System',
+			'common.themeLightSubtitle' => 'Açık tema',
+			'common.themeDarkSubtitle' => 'Koyu tema',
+			'common.themeSystemSubtitle' => 'Cihaz ayarı',
 			'common.turkish' => 'Türkçe',
 			'common.notifications' => 'Bildirimler',
 			'common.info' => 'Bilgi',
@@ -2145,7 +2273,7 @@ extension on TranslationsTr {
 			'common.manager' => 'Yönetici',
 			'common.resident' => 'Sakin',
 			'common.tokenExpiryTest' => 'Token Süresi Kontrol (Test)',
-			'common.tokenExpired' => 'Token süresi DOLMUŞ! Login ekranına atılıyorsunuz.',
+			'common.tokenExpired' => 'Oturumunuz sona erdi. Giriş ekranına yönlendiriliyorsunuz.',
 			'common.tokenActive' => 'Token aktif! Kalan süre',
 			'common.pressBackAgainToExit' => 'Çıkmak için geri tuşuna tekrar basın',
 			'common.loading' => 'Yükleniyor…',
@@ -2153,11 +2281,11 @@ extension on TranslationsTr {
 			'common.loadFailed' => 'Yüklenemedi',
 			'common.unexpectedError' => 'İşlem tamamlanamadı. Tekrar deneyin.',
 			'common.api.networkError' => 'İnternet bağlantınızı kontrol edip tekrar deneyin.',
-			'common.api.serverError' => 'Sunucuya ulaşılamadı. Biraz sonra tekrar deneyin.',
+			'common.api.serverError' => 'Bir sorun oluştu. Biraz sonra tekrar deneyin; sürerse destek ile iletişime geçin.',
 			'common.api.validationError' => 'Girdiğiniz bilgileri kontrol edin.',
 			'common.api.notFound' => 'İstenen kayıt bulunamadı.',
 			'common.api.unauthorized' => 'Oturumunuz sona erdi. Tekrar giriş yapın.',
-			'common.api.rateLimit' => 'Çok fazla deneme yaptınız. Lütfen kısa süre bekleyip tekrar deneyin.',
+			'common.api.rateLimit' => 'Çok fazla deneme yaptınız. Güvenlik için bir süre beklemeniz gerekiyor (en fazla 1 saat). Sonra tekrar deneyin.',
 			'common.api.forbidden' => 'Bu işlem için yetkiniz yok.',
 			'common.api.genericError' => 'İşlem tamamlanamadı. Tekrar deneyin.',
 			'common.api.invalidCredentials' => 'E-posta, telefon veya şifre hatalı. Bilgilerinizi kontrol edip tekrar deneyin.',
@@ -2171,7 +2299,7 @@ extension on TranslationsTr {
 			'common.api.inviteCodeExpired' => 'Davet kodunun süresi dolmuş. Yöneticinizden yeni kod isteyin.',
 			'common.api.resetTokenInvalid' => 'Kod hatalı veya süresi dolmuş. Yeni kod isteyip tekrar deneyin.',
 			'common.api.recordConflict' => 'Bu kayıt zaten mevcut.',
-			'common.api.relatedRecordMissing' => 'İşlem için gerekli bağlı kayıt bulunamadı.',
+			'common.api.relatedRecordMissing' => 'Bağlı kayıt bulunamadı. Listeyi yenileyip tekrar deneyin.',
 			'common.api.buildingAccessDenied' => 'Bina bulunamadı veya bu binaya erişim yetkiniz yok.',
 			'common.api.invalidIban' => 'IBAN geçersiz. TR ile başlayan 26 haneli IBAN girin.',
 			'common.api.apartmentNoResident' => 'Bu dairede çıkarılacak sakin yok.',
@@ -2190,7 +2318,36 @@ extension on TranslationsTr {
 			'common.api.noApartmentForPayment' => 'Ödeme bilgisi için önce bir daireye atanmanız gerekir.',
 			'common.api.alreadyLinkedToApartment' => 'Zaten bir daireye bağlısınız.',
 			'common.api.apartmentAlreadyOccupied' => 'Bu dairede zaten bir sakin kayıtlı.',
-			'common.rateLimitHint' => 'Sunucu şu an yoğun görünüyor. Kısa süre sonra yeniden denenecek.',
+			'common.api.recordChanged' => 'Bu kayıt başka bir işlemle değişti. Listeyi yenileyip tekrar deneyin.',
+			'common.api.dueAlreadyPaid' => 'Bu aidat zaten ödenmiş. Listeyi yenileyip kontrol edin.',
+			'common.api.dueWaived' => 'Bu aidat muaf tutulmuş; ödendi olarak işaretlenemez.',
+			'common.api.dueNothingToPay' => 'Seçilen aidatlarda ödenecek tutar kalmadı. Listeyi yenileyin.',
+			'common.api.duePaidNeedsResident' => 'Bu dairede kayıtlı sakin yok; aidat ödendi olarak işaretlenemez.',
+			'common.api.dueNotInApartment' => 'Seçtiğiniz aidat bu daireye ait değil. Listeyi yenileyip tekrar seçin.',
+			'common.api.duesSameApartment' => 'Seçtiğiniz aidatlar aynı daireye ait olmalı.',
+			'common.api.phoneVerificationInvalid' => 'Telefon doğrulaması geçersiz veya süresi dolmuş. Yeni kod isteyin.',
+			'common.api.phoneUsedByOtherRole' => 'Bu telefon numarası başka türde bir hesaba kayıtlı. Farklı bir numara kullanın.',
+			'common.api.buildingQuotaReached' => 'Bina hakkınız doldu. Daha fazla bina eklemek için aboneliğinizi yükseltin.',
+			'common.api.subscriptionRequired' => 'Yeni bina eklemek için abonelik gerekiyor. Abonelik ekranından bir plan seçin.',
+			'common.api.ticketAttachmentClosed' => 'Yalnızca açık taleplere fotoğraf eklenebilir.',
+			'common.api.deleteBlockedByRelated' => 'Bu kayda bağlı bilgiler olduğu için silinemiyor. Önce bağlı kayıtları kaldırın.',
+			'common.api.accountClosed' => 'Hesabınız bulunamadı veya kapatılmış. Giriş yapın ya da yeni hesap oluşturun.',
+			'common.api.photoTooLarge' => 'Fotoğraf en fazla 5 MB olabilir. Daha küçük bir fotoğraf seçin.',
+			'common.api.photoTypeUnsupported' => 'Bu dosya türü desteklenmiyor. JPG veya PNG fotoğraf seçin.',
+			'common.api.photoUnreadable' => 'Görsel okunamadı. Başka bir fotoğraf seçin.',
+			'common.api.fileTooLarge' => 'Dosya çok büyük. Daha küçük bir dosya seçin.',
+			'common.api.apartmentForbidden' => 'Bu daire üzerinde işlem yapma yetkiniz yok.',
+			'common.api.siteHasNoApartments' => 'Sitede henüz daire yok. Önce blok ekleyin.',
+			'common.api.buildingHasNoApartments' => 'Binada henüz daire yok. Önce daire ekleyin.',
+			'common.api.expenseSplitNeedsReceipt' => 'Gideri aylara bölmek için önce makbuz yükleyin.',
+			'common.api.ticketRestricted' => 'Talep gönderme hakkınız geçici olarak kısıtlandı. Ayrıntı için yöneticinizle görüşün.',
+			'common.api.contactRequired' => 'En az bir iletişim bilgisi (e-posta veya telefon) kayıtlı olmalıdır.',
+			'common.api.currentPasswordRequired' => 'Telefon veya e-posta değiştirmek için mevcut şifrenizi girin.',
+			'common.api.currentSessionRevoke' => 'Bu cihazdaki oturumu kapatmak için Çıkış Yap\'ı kullanın.',
+			'common.api.smsSendFailed' => 'SMS gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
+			'common.api.selectDueFirst' => 'Dekont yüklemek için önce bir aidat seçin.',
+			'common.api.noApartmentLinked' => 'Henüz bir daireye bağlı değilsiniz. Yöneticinizden davet kodu isteyin.',
+			'common.rateLimitHint' => 'Kısa sürede çok fazla istek oluştu. Bilgiler biraz sonra yeniden yüklenecek.',
 			'common.tryAgain' => 'Tekrar Dene',
 			'common.documentPreview.title' => 'Belge görüntüle',
 			'common.documentPreview.share' => 'Paylaş',
@@ -2493,13 +2650,13 @@ extension on TranslationsTr {
 			'common.changePasswordSubtitle' => 'Güvenliğiniz için şifrenizi düzenli olarak değiştirin.',
 			'common.changePasswordSuccess' => 'Şifreniz başarıyla değiştirildi.',
 			'common.changePasswordFailed' => 'Şifre değiştirilemedi. Tekrar deneyin.',
-			'common.changePasswordWrongCurrent' => 'Mevcut şifre hatalı.',
+			'common.changePasswordWrongCurrent' => 'Mevcut şifreniz hatalı. Kontrol edip tekrar deneyin.',
 			'common.languageSheetDescription' => 'Uygulama dilini buradan değiştirebilirsiniz.',
 			'common.friendlyError.networkTitle' => 'İnternet bağlantısı yok',
 			'common.friendlyError.networkMessage' => 'Telefonunuzun internete bağlı olduğundan emin olup tekrar deneyin.',
 			'common.friendlyError.unauthorizedTitle' => 'Oturum sona erdi',
-			'common.friendlyError.unauthorizedMessage' => 'Lütfen uygulamayı kapatıp tekrar giriş yapın.',
-			'common.friendlyError.serverTitle' => 'Sunucuya ulaşılamıyor',
+			'common.friendlyError.unauthorizedMessage' => 'Oturumunuz sona erdi. Lütfen tekrar giriş yapın.',
+			'common.friendlyError.serverTitle' => 'İşlem şu an yapılamıyor',
 			'common.friendlyError.serverMessage' => 'Biraz sonra tekrar deneyebilir misiniz?',
 			'common.friendlyError.genericTitle' => 'Bu sayfa açılamadı',
 			'common.friendlyError.genericMessage' => 'Lütfen uygulamayı kapatıp tekrar açın.',
@@ -2566,6 +2723,8 @@ extension on TranslationsTr {
 			'common.errorKeys.apartmentsFetchFailed' => 'Daireler yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.apartmentCreateFailed' => 'Daire eklenemedi. Tekrar deneyin.',
 			'common.errorKeys.apartmentUpdateFailed' => 'Daire güncellenemedi. Tekrar deneyin.',
+			_ => null,
+		} ?? switch (path) {
 			'common.errorKeys.apartmentDeleteFailed' => 'Daire silinemedi. Tekrar deneyin.',
 			'common.errorKeys.residentRemoveFailed' => 'Sakin çıkarılamadı. Tekrar deneyin.',
 			'common.errorKeys.rejoinFailed' => 'Binaya katılım tamamlanamadı. Tekrar deneyin.',
@@ -2601,8 +2760,6 @@ extension on TranslationsTr {
 			'common.errorKeys.notificationsMarkAllReadFailed' => 'Bildirimler okunamadı. Tekrar deneyin.',
 			'common.errorKeys.announcementSendFailed' => 'Duyuru gönderilemedi. Tekrar deneyin.',
 			'common.errorKeys.sitesFetchFailed' => 'Siteler yüklenemedi. Tekrar deneyin.',
-			_ => null,
-		} ?? switch (path) {
 			'common.errorKeys.siteDetailFetchFailed' => 'Site detayı yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.siteBuildingsFetchFailed' => 'Bloklar yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.siteCreateFailed' => 'Site eklenemedi. Tekrar deneyin.',
@@ -2639,11 +2796,19 @@ extension on TranslationsTr {
 			'common.errorKeys.downloadFallbackShare' => 'Paylaşım ekranı açıldı.',
 			'common.errorKeys.downloadError' => 'Dosya indirilirken bir hata oluştu.',
 			'common.errorKeys.galleryPermissionDenied' => 'Galeriye erişim izni reddedildi.',
-			'validation.emailRequired' => 'Email adresi boş bırakılamaz',
-			'validation.emailInvalid' => 'Geçerli bir email adresi giriniz',
-			'validation.emailTooLong' => 'Email adresi çok uzun',
+			'common.errorKeys.otpVerifyFailed' => 'Telefon doğrulanamadı. Yeni kod isteyip tekrar deneyin.',
+			'common.errorKeys.ticketReportFailed' => 'Uygunsuz içerik bildirimi gönderilemedi. Tekrar deneyin.',
+			'common.errorKeys.ticketRestrictionFetchFailed' => 'Talep kısıtlaması bilgisi alınamadı. Tekrar deneyin.',
+			'common.errorKeys.ticketRestrictionCreateFailed' => 'Talep kısıtlaması uygulanamadı. Tekrar deneyin.',
+			'common.errorKeys.ticketRestrictionLiftFailed' => 'Talep kısıtlaması kaldırılamadı. Tekrar deneyin.',
+			'common.clearField' => 'Temizle',
+			'common.subscriptionLimitTitle' => 'Abonelik gerekiyor',
+			'common.goToSubscription' => 'Aboneliğe git',
+			'validation.emailRequired' => 'E-posta adresi boş bırakılamaz',
+			'validation.emailInvalid' => 'Geçerli bir e-posta adresi giriniz',
+			'validation.emailTooLong' => 'E-posta adresi çok uzun',
 			'validation.phoneRequired' => 'Telefon numarası boş bırakılamaz',
-			'validation.phoneInvalid' => 'Telefon numarası 10 haneli olmalıdır',
+			'validation.phoneInvalid' => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.',
 			'validation.passwordRequired' => 'Şifre boş bırakılamaz',
 			'validation.passwordTooShort' => 'Şifre en az 6 karakter olmalıdır',
 			'validation.passwordTooLong' => 'Şifre çok uzun',
@@ -2657,6 +2822,10 @@ extension on TranslationsTr {
 			'validation.field_too_short' => 'Girilen değer çok kısa',
 			'validation.field_too_long' => 'Girilen değer çok uzun',
 			'validation.field_invalid' => 'Geçerli bir değer giriniz',
+			'validation.nameRequired' => 'Ad soyad boş bırakılamaz',
+			'validation.nameTooShort' => 'Ad soyad en az 2 karakter olmalıdır',
+			'validation.nameTooLong' => 'Ad soyad en fazla 50 karakter olabilir',
+			'validation.nameInvalid' => 'Ad soyad yalnızca harf ve boşluk içermelidir',
 			'features.buildings.managerPanel' => 'Yönetici',
 			'features.buildings.buildingDetail' => 'Bina Detayı',
 			'features.buildings.addBuilding' => 'Bina Ekle',
@@ -2762,6 +2931,21 @@ extension on TranslationsTr {
 			'features.buildings.list.unitsWaiting' => '{count} daire bekliyor',
 			'features.buildings.list.allPaymentsComplete' => 'Tüm ödemeler tamam',
 			'features.buildings.list.monthlyDuesShort' => 'Aylık Aidat',
+			'features.buildings.inviteTime.expired' => 'Süresi doldu',
+			'features.buildings.inviteTime.daysHours' => '{days} gün {hours} saat',
+			'features.buildings.inviteTime.days' => '{days} gün',
+			'features.buildings.inviteTime.hoursMinutes' => '{hours} saat {minutes} dk',
+			'features.buildings.inviteTime.hours' => '{hours} saat',
+			'features.buildings.inviteTime.minutes' => '{minutes} dk',
+			'features.buildings.inviteShare.subject' => 'AidatPanel Davet Kodu',
+			'features.buildings.inviteShare.header' => 'AidatPanel davet kodu',
+			'features.buildings.inviteShare.site' => 'Site: {value}',
+			'features.buildings.inviteShare.block' => 'Blok: {value}',
+			'features.buildings.inviteShare.building' => 'Bina: {value}',
+			'features.buildings.inviteShare.code' => 'Kod: {value}',
+			'features.buildings.inviteShare.join' => 'Katıl: {url}',
+			'features.buildings.inviteShare.expires' => 'Son kullanma: {date} (7 gün geçerli)',
+			'features.buildings.inviteShare.footer' => 'Linke dokunun veya AidatPanel uygulamasını indirip bu kodu kullanın.',
 			'features.sites.addSiteTitle' => 'Yeni Site Ekle',
 			'features.sites.createSite' => 'Site Oluştur',
 			'features.sites.siteName' => 'Site adı',
@@ -2833,16 +3017,16 @@ extension on TranslationsTr {
 			'features.auth.loginSuccessWelcomeBackNamed' => 'Tekrar hoş geldiniz, {name}!',
 			'features.auth.appTitle' => 'AidatPanel',
 			'features.auth.appSubtitle' => 'Apartman Yönetim Sistemi',
-			'features.auth.splashConnectionError' => 'Sunucuya bağlanılamadı',
+			'features.auth.splashConnectionError' => 'Bağlantı kurulamadı',
 			'features.auth.splashConnectionHint' => 'İnternet bağlantını kontrol edip tekrar dene.',
 			'features.auth.skipToLogin' => 'Giriş ekranına git',
 			'features.auth.phone' => 'Telefon',
-			'features.auth.email' => 'Email',
+			'features.auth.email' => 'E-posta',
 			'features.auth.phoneHint' => '5XX XXX XX XX',
 			'features.auth.emailHint' => 'ornek@email.com',
 			'features.auth.password' => 'Şifre',
 			'features.auth.passwordHint' => '••••••••',
-			'features.auth.emailLogin' => 'Email ile Giriş Yap',
+			'features.auth.emailLogin' => 'E-posta ile Giriş Yap',
 			'features.auth.phoneLogin' => 'Telefon ile Giriş Yap',
 			'features.auth.or' => 'veya',
 			'features.auth.noAccount' => 'Hesabınız yok mu? Kaydolun',
@@ -2857,7 +3041,7 @@ extension on TranslationsTr {
 			'features.auth.copyright' => '© Vefa Yazılım',
 			'features.auth.createAccount' => 'Yeni Hesap Oluştur',
 			'features.auth.name' => 'Ad Soyad',
-			'features.auth.nameHint' => 'Örn: Furkan Kaya',
+			'features.auth.nameHint' => 'Örn: Ayşe Yılmaz',
 			'features.auth.phoneOptional' => 'Telefon (Opsiyonel)',
 			'features.auth.phoneHintOptional' => '5XX XXX XXXX',
 			'features.auth.minLength' => 'En az 6 karakter',
@@ -2868,7 +3052,7 @@ extension on TranslationsTr {
 			'features.auth.hasSpecialChar' => 'Özel karakter (isteğe bağlı)',
 			'features.auth.confirmPassword' => 'Şifre Tekrar',
 			'features.auth.passwordsDoNotMatch' => 'Şifreler eşleşmiyor',
-			'features.auth.emailAndPasswordRequired' => 'Email ve şifre boş bırakılamaz',
+			'features.auth.emailAndPasswordRequired' => 'E-posta ve şifre boş bırakılamaz',
 			'features.auth.hasAccount' => 'Zaten hesabınız var mı? Giriş yapın',
 			'features.auth.joinApartment' => 'Apartmana Katıl',
 			'features.auth.inviteCode' => 'Davet Kodu',
@@ -2907,7 +3091,7 @@ extension on TranslationsTr {
 			'features.auth.onboarding.managerIdentifierHint' => 'ornek@mail.com veya 05321234567',
 			'features.auth.onboarding.managerIdentifierPhoneNote' => 'Telefon numarasını 0 ile başlayarak 11 hane girin.',
 			'features.auth.onboarding.identifierRequired' => 'E-posta veya telefon giriniz',
-			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Telefon numarasını 0 ile başlayarak 11 hane giriniz',
+			'features.auth.onboarding.phoneInvalidElevenDigits' => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.',
 			'features.auth.onboarding.managerLoginPasswordTitle' => 'Şifrenizi girin',
 			'features.auth.onboarding.managerLoginWelcomeTitle' => 'Tekrar hoş geldiniz!',
 			'features.auth.onboarding.managerLoginWelcomeNamedTitle' => 'Tekrar hoş geldiniz, {name}!',
@@ -2922,7 +3106,7 @@ extension on TranslationsTr {
 			'features.auth.onboarding.residentReturningOption' => 'Daha önce giriş yapmıştım',
 			'features.auth.onboarding.residentInviteOption' => 'Davet kodum var',
 			'features.auth.onboarding.residentPhoneTitle' => 'Telefon numaranız',
-			'features.auth.onboarding.residentPhoneSubtitle' => 'Size tek kullanımlık giriş şifresi göndereceğiz.',
+			'features.auth.onboarding.residentPhoneSubtitle' => 'Telefonunuza giriş için bir doğrulama kodu göndereceğiz.',
 			'features.auth.onboarding.residentPhoneNote' => 'Ülke kodu +90 sabittir. Numaranızı (5XX) XXX XX XX şeklinde girin.',
 			'features.auth.onboarding.residentWelcomeTitle' => 'Adınız nedir?',
 			'features.auth.onboarding.residentWelcomeSubtitle' => 'Telefon numaranız doğrulandı. Size nasıl hitap edelim?',
@@ -2942,8 +3126,8 @@ extension on TranslationsTr {
 			'features.auth.onboarding.step3RegisterPasswordTitle' => 'Şifrenizi belirleyin',
 			'features.auth.onboarding.step3SecureVerify' => 'Güvenli doğrulama ile hesabınızı koruyoruz.',
 			'features.auth.onboarding.step3DevOtpHint' => 'Test numarası kullanıyorsanız Firebase Console\'daki test şifresini girin.',
-			'features.auth.onboarding.residentOtpTitle' => 'Tek kullanımlık şifreniz',
-			'features.auth.onboarding.residentOtpSubtitlePhone' => '{phone} numarasına gönderilen 6 haneli tek kullanımlık şifreyi giriniz.',
+			'features.auth.onboarding.residentOtpTitle' => 'Doğrulama kodunuz',
+			'features.auth.onboarding.residentOtpSubtitlePhone' => '{phone} numarasına gönderilen 6 haneli doğrulama kodunu girin.',
 			'features.auth.onboarding.step4InviteTitle' => 'Davet Kodunuzu Giriniz',
 			'features.auth.onboarding.step4InviteSubtitle' => 'Yöneticinizin size verdiği kodu buraya girin.',
 			'features.auth.onboarding.step4InviteHint' => 'Davet kodunuzu yönetimden veya yöneticinizden alabilirsiniz.',
@@ -2977,27 +3161,27 @@ extension on TranslationsTr {
 			'features.auth.onboarding.step6ManagerSubtitle' => 'Yönetici paneline hoş geldiniz! Artık sitenizi yönetmeye başlayabilir, sakinlerinize daha iyi hizmet sunabilirsiniz.',
 			'features.auth.onboarding.step6ResidentTitle' => 'Giriş tamamlandı',
 			'features.auth.onboarding.step6ResidentSubtitle' => 'Aidat ve ödemelerinizi buradan takip edebilirsiniz.',
-			'features.auth.onboarding.otpInvalid' => 'Tek kullanımlık şifre yanlış. Tekrar deneyin.',
-			'features.auth.onboarding.otpExpired' => 'Tek kullanımlık şifrenin süresi doldu. Yeni şifre isteyin.',
-			'features.auth.onboarding.phoneInvalid' => 'Geçerli bir telefon numarası girin (5XX XXX XX XX).',
+			'features.auth.onboarding.otpInvalid' => 'Doğrulama kodu yanlış. Tekrar deneyin.',
+			'features.auth.onboarding.otpExpired' => 'Doğrulama kodunun süresi doldu. Yeni kod isteyin.',
+			'features.auth.onboarding.phoneInvalid' => 'Telefon numarasını 5XX XXX XX XX biçiminde girin.',
 			'features.auth.onboarding.inviteInvalid' => 'Davet kodu geçersiz veya süresi dolmuş.',
-			'features.auth.onboarding.otpSendFailed' => 'Tek kullanımlık şifre gönderilemedi. Tekrar deneyin.',
+			'features.auth.onboarding.otpSendFailed' => 'Doğrulama kodu gönderilemedi. Tekrar deneyin.',
 			'features.auth.onboarding.phoneOtpDisabledHint' => 'Telefon ile giriş yakında. Şimdilik e-posta ile devam edebilirsiniz.',
 			'features.auth.onboarding.residentLoginTitle' => 'Sakin Girişi',
 			'features.auth.onboarding.residentLoginSubtitle' => 'Bilgilerinizi girerek devam edin.',
 			'features.auth.onboarding.residentLoginWelcomeTitle' => 'Tekrar hoş geldiniz!',
 			'features.auth.onboarding.residentLoginWelcomeNamedTitle' => 'Tekrar hoş geldiniz, {name}!',
-			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Devam etmek için tek kullanımlık şifrenizi girin',
+			'features.auth.onboarding.residentLoginWelcomeSubtitle' => 'Devam etmek için doğrulama kodunu girin',
 			'features.auth.onboarding.residentSendCodeButton' => 'Şifre Gönder',
-			'features.auth.onboarding.residentPhoneVerifyNote' => 'Telefon numaranıza tek kullanımlık şifre gönderilecektir.',
-			'features.auth.onboarding.residentOtpSubtitle' => 'Telefonunuza gelen 6 haneli tek kullanımlık şifreyi girin.',
+			'features.auth.onboarding.residentPhoneVerifyNote' => 'Telefon numaranıza doğrulama kodu gönderilecektir.',
+			'features.auth.onboarding.residentOtpSubtitle' => 'Telefonunuza gelen 6 haneli doğrulama kodunu girin.',
 			'features.auth.onboarding.residentResendPrompt' => 'Şifre gelmedi mi?',
 			'features.auth.onboarding.residentResendLink' => 'Şifreyi yeniden gönder',
 			'features.auth.onboarding.residentResendOtp' => 'Şifreyi yeniden gönder ({time})',
 			'features.auth.onboarding.residentInviteSubtitle' => 'Yöneticinizden aldığınız davet kodunu girerek devam etmenizi rica ederiz.',
 			'features.auth.onboarding.residentJoinButton' => 'Apartmana Katıl',
 			'features.auth.onboarding.residentInviteCodeLabel' => 'Davet Kodu',
-			'features.auth.onboarding.residentInviteCodeHint' => 'Örn: APF-45532',
+			'features.auth.onboarding.residentInviteCodeHint' => 'Örn: APB-794-11FF',
 			'features.auth.onboarding.residentNameRequired' => 'Lütfen ad soyadınızı girin.',
 			'features.apartments.residentPanel' => 'Sakin',
 			'features.tickets.myTickets' => 'Taleplerim',
@@ -3053,6 +3237,8 @@ extension on TranslationsTr {
 			'features.tickets.managerTitle' => 'Bina Talepleri',
 			'features.tickets.statusLabel' => 'Durum',
 			'features.tickets.updatesTitle' => 'Güncellemeler',
+			_ => null,
+		} ?? switch (path) {
 			'features.tickets.changeStatus' => 'Durum değiştir',
 			'features.tickets.managerNote' => 'Yönetici notu',
 			'features.tickets.addNote' => 'Not ekle',
@@ -3084,6 +3270,37 @@ extension on TranslationsTr {
 			'features.tickets.templateAppointmentSetText' => 'Daire sakini ile görüşüldü, randevu ayarlandı.',
 			'features.tickets.templateResolvedCheck' => 'Çözüldü / kontrol',
 			'features.tickets.templateResolvedCheckText' => 'Sorun giderildi, kontrol sağlandı.',
+			'features.tickets.reportInappropriate' => 'Uygunsuz içerik bildir',
+			'features.tickets.reportSuccess' => 'Bildiriminiz alındı',
+			'features.tickets.reportOwnContentBlocked' => 'Kendi içeriğinizi bildiremezsiniz',
+			'features.tickets.badgeReported' => 'Bildirilen',
+			'features.tickets.badgeNeedsReview' => 'İncelemesi gereken',
+			'features.tickets.moderationFilterAll' => 'Tümü',
+			'features.tickets.moderationFilterReported' => 'Bildirilen',
+			'features.tickets.moderationFilterNeedsReview' => 'İncelemesi gereken',
+			'features.tickets.restrictionSheetTitle' => 'Talep gönderimini kısıtla',
+			'features.tickets.restrictionSheetSubtitle' => 'Sakin yeni talep oluşturamaz; geçmiş talepler görünür kalır.',
+			'features.tickets.restrictionSelectTicket' => 'Gerekçe için bir talep seçin',
+			'features.tickets.restrictionTicketRequired' => 'Lütfen gerekçe için bir talep seçin',
+			'features.tickets.restrictionNoTickets' => 'Bu sakin için seçilebilecek talep bulunamadı.',
+			'features.tickets.restrictionNoteLabel' => 'Gerekçe (sakine gösterilir)',
+			'features.tickets.restrictionNoteHint' => 'Gerekçeyi kısaca yazın (en az 3 karakter)',
+			'features.tickets.restrictionReasonTooShort' => 'Gerekçe en az 3 karakter olmalıdır',
+			'features.tickets.restrictionApplyAction' => 'Kısıtla',
+			'features.tickets.restrictionManageAction' => 'Kısıtlama',
+			'features.tickets.restrictionLiftAction' => 'Kısıtlamayı kaldır',
+			'features.tickets.restrictionApplied' => 'Talep gönderimi kısıtlandı',
+			'features.tickets.restrictionLifted' => 'Kısıtlama kaldırıldı',
+			'features.tickets.restrictionActiveTitle' => 'Aktif kısıt',
+			'features.tickets.restrictionQuotedTicket' => 'Alıntılanan talep',
+			'features.tickets.restrictionManagerNote' => 'Yönetici notu',
+			'features.tickets.restrictionEndsAt' => 'Bitiş: {expiresAt}',
+			'features.tickets.restrictionBannerIntro' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı.',
+			'features.tickets.restrictionBannerBody' => 'Yeni talep gönderiminiz geçici olarak kısıtlandı. Gerekçe: {reason}. Bitiş: {expiresAt}.',
+			'features.tickets.reportConfirmTitle' => 'İçeriği bildir',
+			'features.tickets.reportConfirmBody' => 'Bu içerik uygunsuz olarak bildirilecek ve incelemeye alınacak. Devam edilsin mi?',
+			'features.tickets.reportConfirmAction' => 'Bildir',
+			'features.tickets.reportLongPressHint' => 'Uygunsuz bir mesajı bildirmek için mesaja uzun basın.',
 			'features.dekont.makePaymentTitle' => 'Ödeme Yap',
 			'features.dekont.payDebtTitle' => 'Borcu Öde',
 			'features.dekont.paymentMethodTitle' => 'Ödeme Yöntemi',
@@ -3091,7 +3308,7 @@ extension on TranslationsTr {
 			'features.dekont.paymentMethodEft' => 'Havale / EFT',
 			'features.dekont.paymentMethodDekont' => 'Dekont Yükle',
 			'features.dekont.paymentCardComingSoon' => 'Kart ile ödeme yakında eklenecek.',
-			'features.dekont.uploadReceiptHint' => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 5 MB).',
+			'features.dekont.uploadReceiptHint' => 'Dekont yükleyin (jpg, png, webp, PDF — en fazla 10 MB).',
 			'features.dekont.myDekontsTitle' => 'Dekontlarım',
 			'features.dekont.managerTitle' => 'Dekont İnceleme',
 			'features.dekont.reviewAction' => 'Dekont İncele',
@@ -3115,11 +3332,9 @@ extension on TranslationsTr {
 			'features.dekont.uploadSuccess' => 'Dekont yüklendi',
 			'features.dekont.uploadRecoveredExisting' => 'Bu dekont zaten kayıtlı; mevcut kaydınız açıldı.',
 			'features.dekont.uploadFailed' => 'Dekont yüklenemedi',
-			_ => null,
-		} ?? switch (path) {
 			'features.dekont.errorUploadDuplicate' => 'Bu dekontu daha önce yüklemişsiniz. Dekontlarım bölümünden kontrol edebilirsiniz.',
 			'features.dekont.errorUploadRateLimit' => 'Kısa sürede çok fazla dekont yüklediniz. Lütfen bir süre bekleyin.',
-			'features.dekont.errorUploadServer' => 'Dekont sunucuya kaydedilemedi. Biraz sonra tekrar deneyin.',
+			'features.dekont.errorUploadServer' => 'Dekont kaydedilemedi. Biraz sonra tekrar deneyin.',
 			'features.dekont.errorUploadFileRequired' => 'Lütfen bir dosya seçin.',
 			'features.dekont.errorPaymentInfo' => 'Havale bilgileri alınamadı. Tekrar deneyin.',
 			'features.dekont.errorListLoad' => 'Dekont listesi yüklenemedi. Tekrar deneyin.',
@@ -3128,9 +3343,9 @@ extension on TranslationsTr {
 			'features.dekont.errorReviewPaymentDone' => 'Bu dekont için ödeme zaten işlenmiş.',
 			'features.dekont.errorReviewRejected' => 'Reddedilmiş bir dekont tekrar onaylanamaz.',
 			'features.dekont.errorReviewNeedDue' => 'Onaylamak için bir aidat seçmelisiniz.',
-			'features.dekont.errorReviewNeedAmount' => 'Dekont tutarı okunamadı. Onaylamak için tutarı giriniz.',
+			'features.dekont.errorReviewNeedAmount' => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.',
 			'features.dekont.reviewAmountLabel' => 'Onaylanacak tutar (₺)',
-			'features.dekont.reviewAmountRequiredHint' => 'Bu dekonttan tutar okunamadı. Kalan borcun tamamını kapatmak istemiyorsanız tutarı elle girin.',
+			'features.dekont.reviewAmountRequiredHint' => 'Bu dekonttan tutar okunamadı. Onaylamak için ödenen tutarı elle girin.',
 			'features.dekont.reviewApplyAmount' => 'Uygulanacak tutar: {amount}',
 			'features.dekont.reviewRemainingAmount' => 'Onay sonrası kalan: {amount}',
 			'features.dekont.errorReviewStatus' => 'Bu dekont şu an onaylanamaz veya reddedilemez. Biraz sonra tekrar deneyin.',
@@ -3207,6 +3422,10 @@ extension on TranslationsTr {
 			'features.dekont.shareFile' => 'Dosyayı paylaş',
 			'features.dekont.approve' => 'Onayla',
 			'features.dekont.reject' => 'Reddet',
+			'features.dekont.reviewConfirmApproveTitle' => 'Dekont onaylansın mı?',
+			'features.dekont.reviewConfirmApproveBody' => '{amount} ödeme olarak aidata işlenecek. Bu işlem geri alınamaz.',
+			'features.dekont.reviewConfirmRejectTitle' => 'Dekont reddedilsin mi?',
+			'features.dekont.reviewConfirmRejectBody' => 'Sakin, dekontunun reddedildiğini görecek. Bu işlem geri alınamaz.',
 			'features.dekont.reviewNote' => 'Not (opsiyonel)',
 			'features.dekont.reviewSuccess' => 'İnceleme kaydedildi',
 			'features.dekont.reviewFailed' => 'İnceleme kaydedilemedi',
@@ -3252,6 +3471,8 @@ extension on TranslationsTr {
 			'features.dekont.bankQnb' => 'QNB Finansbank',
 			'features.dekont.bankGeneric' => 'Banka (genel)',
 			'features.dekont.bankUnknown' => 'Banka bilgisi okunamadı',
+			'features.dekont.submitReceipt' => 'Dekontu Gönder',
+			'features.dekont.removeFile' => 'Dosyayı kaldır',
 			'features.expenses.title' => 'Giderler',
 			'features.expenses.createTitle' => 'Gider Ekle',
 			'features.expenses.fieldTitle' => 'Başlık',
@@ -3303,7 +3524,7 @@ extension on TranslationsTr {
 			'features.expenses.receiptPendingBackend' => 'Makbuz daha sonra yüklenecek.',
 			'features.expenses.receiptUploadFailed' => 'Dosya yüklenemedi. Gider kaydı oluşturuldu.',
 			'features.expenses.receiptPickFailed' => 'Dosya seçilemedi',
-			'features.expenses.receiptStoredOnServer' => 'Sunucuda kayıtlı dosya',
+			'features.expenses.receiptStoredOnServer' => 'Kayıtlı makbuz dosyası',
 			'features.expenses.detailTitle' => 'Gider Detayı',
 			'features.expenses.fieldCreatedAt' => 'Eklenme zamanı',
 			'features.expenses.viewReceipt' => 'Dosyayı gör',
@@ -3321,6 +3542,7 @@ extension on TranslationsTr {
 			'features.expenses.carryForwardDialogTitle' => 'Ödenmiş aidatlar',
 			'features.expenses.carryForwardAuto' => 'Farkı sonraki aya ekle',
 			'features.expenses.carryForwardManual' => 'Manuel halledeceğim',
+			'features.expenses.amountFromReceipt' => 'Fişten okunan: {amount}',
 			'features.notifications.markAllRead' => 'Tümünü oku',
 			'features.notifications.markAllReadLong' => 'Tümünü okundu işaretle',
 			'features.notifications.viewRelated' => 'İlgili kayda git',
@@ -3405,6 +3627,8 @@ extension on TranslationsTr {
 			'features.notifications.titleTooLong' => 'Başlık en fazla 120 karakter olabilir',
 			'features.notifications.bodyTooLong' => 'Mesaj en fazla 2000 karakter olabilir',
 			'features.notifications.noBuilding' => 'Önce bir bina ekleyin',
+			'features.notifications.sendAllConfirmTitle' => 'Tüm binalara gönder',
+			'features.notifications.sendAllConfirmBody' => 'Duyuru {count} binanın tüm sakinlerine gönderilecek. Emin misiniz?',
 			'features.profile.title' => 'Profil Bilgileri',
 			'features.profile.fullName' => 'Ad Soyad',
 			'features.profile.email' => 'E-posta',
@@ -3527,6 +3751,8 @@ extension on TranslationsTr {
 			'features.subscription.toggleMonthly' => 'Aylık',
 			'features.subscription.toggleAnnual' => 'Yıllık',
 			'features.subscription.currentPlanBadge' => 'Mevcut Planınız',
+			_ => null,
+		} ?? switch (path) {
 			'features.subscription.buildingProgress' => 'Bina Kullanımı',
 			'features.subscription.planBasic' => 'Temel',
 			'features.subscription.featureBasicBuildings' => '20 binaya kadar',
@@ -3629,8 +3855,6 @@ extension on TranslationsTr {
 			'features.dashboard.noBuildingTitle' => 'Şu an bir binada değilsiniz',
 			'features.dashboard.noBuildingBody' => 'Yöneticinizin davet kodunu veya paylaşım linkini kullanarak yeni binanıza katılabilirsiniz.',
 			'features.dashboard.joinBuildingCta' => 'Binaya Katıl',
-			_ => null,
-		} ?? switch (path) {
 			'features.dashboard.rejoinSheetTitle' => 'Yeni Binaya Katıl',
 			'features.dashboard.rejoinSheetSubtitle' => 'Yöneticinizin verdiği davet kodunu girin',
 			'features.dashboard.rejoinBuildingLabel' => 'Katılacağınız yer',

@@ -1,158 +1,193 @@
-<%- include('flash') %>
+<%
+  const isManager = user.role === 'MANAGER';
+  const sub = user.subscription;
+  const ringColor = health ? (health.level === 'healthy' ? 'var(--ok)' : health.level === 'watch' ? 'var(--warn)' : 'var(--danger)') : '';
+%>
+<div class="page-head">
+  <div>
+    <a class="back-link" href="<%= isManager ? '/customers' : '/search?role=RESIDENT' %>"><%- include('icon', { name: 'back' }) %><%= isManager ? 'Yöneticiler' : 'Kişi arama' %></a>
+    <h1 class="page-head__title"><%= user.name %></h1>
+    <p class="page-head__desc"><%= isManager ? 'Yönetici' : 'Sakin' %>, <%= fmt.date(user.createdAt) %> tarihinde kaydoldu.<% if (user.deletedAt) { %> Hesap <%= fmt.date(user.deletedAt) %> tarihinde kapatıldı.<% } %></p>
+  </div>
+  <% if (can('users.resetPassword') && !user.deletedAt && user.email) { %>
+  <div class="page-head__actions">
+    <form method="post" action="/users/<%= user.id %>/reset-password" data-confirm="<%= user.name %> adlı kişinin e-posta adresine şifre sıfırlama bağlantısı gönderilecek." data-confirm-action="Bağlantıyı gönder">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn btn--secondary">Şifre sıfırlama gönder</button>
+    </form>
+  </div>
+  <% } %>
+</div>
 
-<a href="/explorer?focus=<%= user.id %>" class="btn btn--ghost btn--sm mb-4">
-  <%- include('icon', { name: 'arrowLeft' }) %> Gezgine dön
-</a>
-
-<div class="detail-grid detail-grid--2 mb-4">
-  <div class="card">
-    <div class="card__header">
-      <div>
-        <h2 class="card__title"><%= user.name %></h2>
-        <p class="card__subtitle">Kullanıcı profili</p>
+<div class="grid-main">
+  <div class="stack">
+    <section class="panel" aria-labelledby="p-info">
+      <div class="panel__head"><h2 class="panel__title" id="p-info">Kişi bilgileri</h2><%- user.deletedAt ? '<span class="badge badge--danger">Kapatıldı</span>' : '<span class="badge badge--ok">Açık hesap</span>' %></div>
+      <div class="panel__body">
+        <dl class="facts">
+          <dt>E-posta</dt><dd><%= user.email || '—' %></dd>
+          <dt>Telefon</dt><dd class="num"><%= user.phone || '—' %></dd>
+          <dt>Rol</dt><dd><%= labels.tr(labels.USER_ROLE_TR, user.role) %></dd>
+          <% if (!isManager) { %>
+            <dt>Daire</dt>
+            <dd><% if (user.apartment) { %><a href="/explorer?apartment=<%= user.apartment.id %>"><%= user.apartment.building?.name %>, daire <%= user.apartment.number %></a> <span class="muted"><%= user.apartment.building?.city || '' %></span><% } else { %>Daireye bağlı değil<% } %></dd>
+          <% } %>
+          <dt>Son görülme</dt><dd><%= user.sessions && user.sessions.length ? fmt.ago(user.sessions[0].lastSeenAt) : 'Açık oturum yok' %></dd>
+        </dl>
       </div>
-      <% if (user.deletedAt) { %>
-        <span class="badge badge--danger">Kapatılmış</span>
+    </section>
+
+    <% if (isManager) { %>
+    <section class="panel" aria-labelledby="p-build">
+      <div class="panel__head">
+        <div><h2 class="panel__title" id="p-build">Binalar ve siteler</h2><p class="panel__sub"><%= fmt.num((user.managedBuildings || []).length) %> bina, <%= fmt.num((user.managedSites || []).length) %> site</p></div>
+        <a class="small" href="/explorer?focus=<%= user.id %>">Gezginde aç</a>
+      </div>
+      <% if (!(user.managedBuildings || []).length && !(user.managedSites || []).length) { %>
+        <div class="empty"><p class="empty__title">Henüz bina eklenmemiş</p><p class="empty__text">Yönetici kurulumu tamamlamadı. İlk binayı eklemesi için iletişime geçebilirsiniz.</p></div>
       <% } else { %>
-        <span class="badge badge--success">Aktif</span>
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <thead><tr><th scope="col">Ad</th><th scope="col">Tür</th><th scope="col">Konum</th></tr></thead>
+          <tbody>
+            <% (user.managedSites || []).forEach(s => { %>
+            <tr><td class="is-primary" data-label=""><span class="cell-main"><%= s.name %></span></td><td data-label="Tür">Site</td><td data-label="Konum"><%= s.city %><%= s.district ? ', ' + s.district : '' %></td></tr>
+            <% }) %>
+            <% (user.managedBuildings || []).forEach(b => { %>
+            <tr><td class="is-primary" data-label=""><a class="cell-main" href="/explorer?building=<%= b.id %>"><%= b.name %></a></td><td data-label="Tür">Bina</td><td data-label="Konum"><%= b.city %><%= b.district ? ', ' + b.district : '' %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
       <% } %>
-    </div>
-    <ul class="info-list">
-      <li><span class="info-list__label">E-posta</span><span class="info-list__value"><%= user.email || '—' %></span></li>
-      <li><span class="info-list__label">Telefon</span><span class="info-list__value"><%= user.phone || '—' %></span></li>
-      <li><span class="info-list__label">Rol</span><span class="info-list__value"><span class="badge badge--<%= user.role === 'MANAGER' ? 'primary' : 'muted' %>"><%= user.role === 'MANAGER' ? 'Yönetici' : 'Sakin' %></span></span></li>
-      <li><span class="info-list__label">Kayıt tarihi</span><span class="info-list__value"><%= new Date(user.createdAt).toLocaleDateString('tr-TR') %></span></li>
-    </ul>
-  </div>
-
-  <% if (user.subscription) { %>
-  <div class="card">
-    <div class="card__header">
-      <div>
-        <h3 class="card__title">Abonelik</h3>
-        <p class="card__subtitle">Mevcut plan bilgisi</p>
-      </div>
-      <span class="badge badge--<%= user.subscription.status === 'ACTIVE' ? 'success' : 'warning' %>"><%= typeof labels !== 'undefined' ? (labels.SUBSCRIPTION_STATUS_TR[user.subscription.status] || user.subscription.status) : user.subscription.status %></span>
-    </div>
-    <ul class="info-list">
-      <li><span class="info-list__label">Plan</span><span class="info-list__value"><%= user.subscription.plan %></span></li>
-      <li><span class="info-list__label">Bitiş</span><span class="info-list__value"><%= new Date(user.subscription.currentPeriodEnd).toLocaleDateString('tr-TR') %></span></li>
-    </ul>
-  </div>
-  <% } %>
-</div>
-
-<% if (user.managedBuildings && user.managedBuildings.length) { %>
-<div class="card mb-4">
-  <div class="card__header">
-    <div>
-      <h3 class="card__title">Yönetilen Binalar</h3>
-      <p class="card__subtitle"><%= user.managedBuildings.length %> bina</p>
-    </div>
-  </div>
-  <div class="data-table-wrap" style="display:block;border:none">
-    <table class="data-table">
-      <thead><tr><th>Bina</th><th>Konum</th></tr></thead>
-      <tbody>
-        <% user.managedBuildings.forEach(b => { %>
-        <tr>
-          <td><strong><%= b.name %></strong></td>
-          <td class="text-secondary"><%= b.city %><%= b.district ? ', ' + b.district : '' %></td>
-        </tr>
-        <% }) %>
-      </tbody>
-    </table>
-  </div>
-</div>
-<% } %>
-
-<% if (!user.deletedAt) { %>
-<div class="card mb-4" x-data="{ showGrant: false, showPromo: false, promoType: 'FREE_PERIOD' }">
-  <div class="card__header">
-    <div>
-      <h3 class="card__title">Abonelik & Promosyon</h3>
-      <p class="card__subtitle">Bu kullanıcı için hızlı işlemler</p>
-    </div>
-  </div>
-  <div class="action-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
-    <% if (user.role === 'MANAGER') { %>
-    <button type="button" class="action-tile" @click="showGrant = !showGrant; showPromo = false">
-      <span class="action-tile__label">Abonelik Hediye Et</span>
-      <span class="action-tile__desc">Manuel tanımlama</span>
-    </button>
+    </section>
     <% } %>
-    <button type="button" class="action-tile" @click="showPromo = !showPromo; showGrant = false">
-      <span class="action-tile__label">Promosyon Oluştur</span>
-      <span class="action-tile__desc">Ücretsiz süre / indirim</span>
-    </button>
-  </div>
 
-  <% if (user.role === 'MANAGER') { %>
-  <div class="mt-4" x-show="showGrant" x-cloak>
-    <form method="post" action="/users/<%= user.id %>/grant" class="form-grid form-grid--2">
-      <div class="form-group"><label>Süre (gün)</label><input class="form-control" type="number" name="durationDays" value="30" min="1"></div>
-      <div class="form-group"><label>Plan</label><select class="form-control" name="plan"><option value="monthly">Aylık</option><option value="annual">Yıllık</option></select></div>
-      <div class="form-group" style="grid-column:1/-1"><label>Gerekçe</label><input class="form-control" name="reason" required minlength="3"></div>
-      <div><button type="submit" class="btn btn--primary btn--sm">Abonelik Tanımla</button></div>
-    </form>
-  </div>
-  <% } %>
-
-  <div class="mt-4" x-show="showPromo" x-cloak>
-    <form method="post" action="/users/<%= user.id %>/promo" class="form-grid form-grid--2">
-      <input type="hidden" name="userId" value="<%= user.id %>">
-      <div class="form-group">
-        <label>Promo türü</label>
-        <select class="form-control" name="type" x-model="promoType">
-          <option value="FREE_PERIOD">Ücretsiz süre</option>
-          <option value="DISCOUNT_PERCENT">İndirim yüzdesi</option>
-        </select>
+    <% if (habits) { %>
+    <section class="panel" aria-labelledby="p-habit">
+      <div class="panel__head"><h2 class="panel__title" id="p-habit">Ödeme alışkanlığı</h2></div>
+      <div class="panel__body">
+        <dl class="facts">
+          <dt>Ödenen aidat</dt><dd class="num"><%= fmt.num(habits.paidCount) %> / <%= fmt.num(habits.totalDues) %></dd>
+          <dt>Zamanında ödeme</dt><dd class="num"><%= fmt.pct(habits.onTimeRate) %></dd>
+          <dt>Ortalama gecikme</dt><dd class="num"><%= habits.avgDelayDays ? habits.avgDelayDays + ' gün' : 'yok' %></dd>
+          <dt>Geciken aidat</dt><dd class="num"><%= fmt.num(habits.overdueCount) %></dd>
+        </dl>
       </div>
-      <div class="form-group"><label>Plan</label><select class="form-control" name="plan"><option value="monthly">Aylık</option><option value="annual">Yıllık</option></select></div>
-      <div class="form-group" x-show="promoType === 'FREE_PERIOD'"><label>Süre (gün)</label><input class="form-control" type="number" name="durationDays" value="30" min="1"></div>
-      <div class="form-group" x-show="promoType === 'DISCOUNT_PERCENT'"><label>İndirim (%)</label><input class="form-control" type="number" name="discountPercent" min="1" max="100"></div>
-      <div class="form-group" style="grid-column:1/-1"><label>Gerekçe</label><input class="form-control" name="reason" required minlength="3"></div>
-      <div><button type="submit" class="btn btn--primary btn--sm">Promosyon Oluştur</button></div>
-    </form>
-  </div>
-</div>
-<% } %>
+    </section>
+    <% } %>
 
-<% if (!user.deletedAt && user.email) { %>
-<div class="card mb-4">
-  <div class="card__header">
-    <div>
-      <h3 class="card__title">Hesap İşlemleri</h3>
-      <p class="card__subtitle">Destek ekibi işlemleri</p>
-    </div>
-  </div>
-  <form method="post" action="/users/<%= user.id %>/reset-password">
-    <button type="submit" class="btn btn--secondary">Şifre Sıfırlama E-postası Gönder</button>
-  </form>
-</div>
-<% } %>
+    <% if ((user.sessions || []).length) { %>
+    <section class="panel" aria-labelledby="p-dev">
+      <div class="panel__head"><h2 class="panel__title" id="p-dev">Cihazlar</h2></div>
+      <ul class="check-list">
+        <% user.sessions.forEach(s => { %>
+        <li><span class="check-list__label"><%= s.deviceLabel || 'Bilinmeyen cihaz' %> <span class="muted"><%= s.platform === 'ios' ? 'iOS' : s.platform === 'android' ? 'Android' : (s.platform || '') %></span></span><span class="meta"><%= fmt.ago(s.lastSeenAt) %></span></li>
+        <% }) %>
+      </ul>
+    </section>
+    <% } %>
 
-<% if (admin.role === 'SUPER_ADMIN' && !user.deletedAt) { %>
-<div class="card">
-  <div class="card__header">
-    <div>
-      <h3 class="card__title">KVKK Hesap Kapatma</h3>
-      <p class="card__subtitle">Bu işlem geri alınamaz. Audit log'a kaydedilir.</p>
-    </div>
+    <% if (health && health.timeline.length) { %>
+    <section class="panel" aria-labelledby="p-time">
+      <div class="panel__head"><h2 class="panel__title" id="p-time">Geçmiş</h2></div>
+      <div class="panel__body">
+        <ol class="timeline">
+          <% health.timeline.slice(0, 20).forEach(ev => { %>
+          <li>
+            <div><%= ev.type === 'admin' ? labels.tr(labels.AUDIT_ACTION_TR, ev.label) : ev.label %><% if (ev.by) { %> <span class="muted">(<%= ev.by %>)</span><% } %></div>
+            <div class="meta"><%= fmt.dateTime(ev.at) %></div>
+          </li>
+          <% }) %>
+        </ol>
+      </div>
+    </section>
+    <% } %>
   </div>
-  <form method="post" action="/users/<%= user.id %>/close-account" class="form-grid form-grid--2">
-    <div class="form-group">
-      <label for="reason">Gerekçe</label>
-      <input class="form-control" id="reason" name="reason" required minlength="5" placeholder="Kapatma gerekçesini yazın">
-    </div>
-    <div class="form-group" style="display:flex;align-items:flex-end">
-      <label style="display:flex;align-items:center;gap:var(--space-2);cursor:pointer;margin:0">
-        <input type="checkbox" name="forceManager"> Yönetici + bina override
-      </label>
-    </div>
-    <div style="grid-column:1/-1">
-      <button type="submit" class="btn btn--danger" onclick="return confirm('Hesap kalıcı olarak kapatılacak. Emin misiniz?')">Hesabı Kapat</button>
-    </div>
-  </form>
+
+  <div class="stack">
+    <% if (health) { %>
+    <section class="panel" aria-labelledby="p-health">
+      <div class="panel__head"><h2 class="panel__title" id="p-health">Müşteri sağlığı</h2><span class="badge badge--<%= labels.HEALTH_TONE[health.level] %>"><%= labels.HEALTH_LEVEL_TR[health.level] %></span></div>
+      <div class="panel__body stack stack--sm">
+        <div class="score">
+          <div class="score__ring" data-value="<%= health.score %>" style="--pct: <%= health.score %>; --c: <%= ringColor %>" role="img" aria-label="Sağlık puanı 100 üzerinden <%= health.score %>"></div>
+          <dl class="facts">
+            <dt>Son görülme</dt><dd><%= health.daysSinceSeen === null ? 'hiç' : health.daysSinceSeen === 0 ? 'bugün' : health.daysSinceSeen + ' gün önce' %></dd>
+            <dt>Doluluk</dt><dd class="num">%<%= health.occupancy %> <span class="muted">(<%= health.occupiedApartments %>/<%= health.apartmentCount %>)</span></dd>
+            <dt>Tahsilat (90 g)</dt><dd class="num"><%= fmt.pct(health.collectionRate90d) %></dd>
+          </dl>
+        </div>
+        <% if (health.risks.length) { %>
+          <ul class="risk-list">
+            <% health.risks.forEach(r => { %><li><%= r %></li><% }) %>
+          </ul>
+        <% } else { %>
+          <p class="small muted">Belirgin bir risk yok.</p>
+        <% } %>
+        <p class="meta">Puan: aktiflik 35, tahsilat 25, doluluk 20, abonelik 20 üzerinden.</p>
+      </div>
+    </section>
+    <% } %>
+
+    <% if (isManager) { %>
+    <section class="panel" aria-labelledby="p-sub">
+      <div class="panel__head"><h2 class="panel__title" id="p-sub">Abonelik</h2><%- include('sub-badge', { sub }) %></div>
+      <div class="panel__body stack stack--sm">
+        <% if (sub) { %>
+        <dl class="facts">
+          <dt>Plan</dt><dd><%= labels.tr(labels.SUBSCRIPTION_PLAN_TR, sub.plan) %></dd>
+          <dt>Kaynak</dt><dd><%= labels.tr(labels.PLATFORM_TR, sub.platform || 'unknown') %></dd>
+          <dt>Dönem sonu</dt><dd class="num"><%= fmt.date(sub.currentPeriodEnd) %><% if (health && health.subscription && health.subscription.daysLeft !== null && health.subscription.daysLeft >= 0) { %> <span class="muted">(<%= health.subscription.daysLeft %> gün)</span><% } %></dd>
+        </dl>
+        <% } %>
+
+        <% if (!user.deletedAt && can('subscriptions.grant')) { %>
+        <details>
+          <summary class="btn btn--secondary btn--block">Abonelik tanımla</summary>
+          <form method="post" action="/users/<%= user.id %>/grant" class="form-grid mt-4" data-confirm="<%= user.name %> için abonelik tanımlanacak. Mevcut dönem varsa üzerine eklenir." data-confirm-action="Tanımla">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field"><label for="g-days">Süre (gün)</label><input class="input" id="g-days" name="durationDays" type="number" min="1" max="730" value="30" required></div>
+            <div class="field"><label for="g-plan">Plan</label>
+              <select class="select" id="g-plan" name="plan"><option value="monthly">Aylık</option><option value="annual">Yıllık</option><option value="business_monthly">İşletme, aylık</option><option value="business_annual">İşletme, yıllık</option></select>
+            </div>
+            <div class="field"><label for="g-reason">Gerekçe</label><input class="input" id="g-reason" name="reason" minlength="3" required placeholder="Örn. ödeme sorunu telafisi"><span class="field__hint">Denetim kaydına yazılır.</span></div>
+            <button type="submit" class="btn btn--primary">Aboneliği tanımla</button>
+          </form>
+        </details>
+        <% } %>
+        <% if (!user.deletedAt && can('promos.create')) { %>
+        <details x-data="{ type: 'FREE_PERIOD' }">
+          <summary class="btn btn--secondary btn--block">Promosyon ver</summary>
+          <form method="post" action="/users/<%= user.id %>/promo" class="form-grid mt-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field"><label for="p-type">Tür</label>
+              <select class="select" id="p-type" name="type" x-model="type"><option value="FREE_PERIOD">Ücretsiz süre</option><option value="DISCOUNT_PERCENT">İndirim</option></select>
+            </div>
+            <div class="field" x-show="type === 'FREE_PERIOD'"><label for="p-days">Süre (gün)</label><input class="input" id="p-days" name="durationDays" type="number" min="1" max="365" value="30"></div>
+            <div class="field" x-show="type === 'DISCOUNT_PERCENT'" x-cloak><label for="p-pct">İndirim yüzdesi</label><input class="input" id="p-pct" name="discountPercent" type="number" min="1" max="100" value="20"></div>
+            <div class="field"><label for="p-reason">Gerekçe</label><input class="input" id="p-reason" name="reason" minlength="3" required></div>
+            <button type="submit" class="btn btn--primary">Promosyonu oluştur</button>
+          </form>
+        </details>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+
+    <% if (!user.deletedAt && can('users.close')) { %>
+    <section class="panel" aria-labelledby="p-danger">
+      <div class="panel__head"><h2 class="panel__title" id="p-danger">Hesabı kapat</h2></div>
+      <div class="panel__body">
+        <p class="small">Kişisel veriler anonimleştirilir, oturumlar kapanır. Geri alınamaz. KVKK silme talepleri için kullanın.</p>
+        <form method="post" action="/users/<%= user.id %>/close-account" class="form-grid mt-4" data-confirm="<%= user.name %> hesabı kalıcı olarak kapatılacak ve kişisel verileri anonimleştirilecek." data-confirm-type="KAPAT" data-confirm-action="Hesabı kapat" data-confirm-danger>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label for="c-reason">Gerekçe</label><input class="input" id="c-reason" name="reason" minlength="5" required placeholder="Örn. KVKK silme talebi, 16.12.2026"></div>
+          <% if (isManager) { %><label class="check"><input type="checkbox" name="forceManager"> Binaları olsa da kapat</label><% } %>
+          <button type="submit" class="btn btn--danger-outline">Hesabı kapat</button>
+        </form>
+      </div>
+    </section>
+    <% } %>
+  </div>
 </div>
-<% } %>

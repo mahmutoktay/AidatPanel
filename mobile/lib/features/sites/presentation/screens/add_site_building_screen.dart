@@ -17,6 +17,7 @@ import '../../../../shared/widgets/toast_overlay.dart';
 import '../../../buildings/presentation/providers/buildings_cache_refresh.dart';
 import '../../../buildings/presentation/widgets/building_collection_fields.dart';
 import '../../data/sites_store.dart';
+import '../../../../core/utils/money_parser.dart';
 
 const int _kFloorsMin = 1;
 const int _kFloorsMax = 200;
@@ -121,7 +122,7 @@ class _AddSiteBuildingScreenState extends ConsumerState<AddSiteBuildingScreen> {
       case 3:
         if (_overrideDue) {
           final dueAmount =
-              double.tryParse(_monthlyDuesController.text.trim()) ?? 0;
+              AppMoneyParser.tryParse(_monthlyDuesController.text) ?? 0;
           if (dueAmount <= 0) {
             ref.read(toastProvider.notifier).show(
                   context.t.common.fillRequiredFields,
@@ -169,7 +170,7 @@ class _AddSiteBuildingScreenState extends ConsumerState<AddSiteBuildingScreen> {
 
     double? dueAmount;
     if (_overrideDue) {
-      dueAmount = double.tryParse(_monthlyDuesController.text.trim());
+      dueAmount = AppMoneyParser.tryParse(_monthlyDuesController.text);
       if (dueAmount == null || dueAmount <= 0) {
         ref.read(toastProvider.notifier).show(
               context.t.common.fillRequiredFields,
@@ -346,8 +347,10 @@ class _AddSiteBuildingScreenState extends ConsumerState<AddSiteBuildingScreen> {
                 label: context.t.common.monthlyDuesLabel,
                 hint: context.t.common.monthlyDuesHint,
                 icon: Icons.payments_outlined,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+              ],
               ),
               const SizedBox(height: AppSizes.spacingFieldSpacing),
               MinimalPickerField(

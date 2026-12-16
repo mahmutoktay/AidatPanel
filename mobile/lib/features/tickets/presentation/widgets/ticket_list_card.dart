@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../l10n/strings.g.dart';
 import '../../../../shared/widgets/action_chevron.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -8,6 +9,8 @@ import '../../../../shared/theme/dashboard_screen_style.dart';
 import '../../domain/entities/ticket_entity.dart';
 import '../utils/ticket_labels.dart';
 import '../utils/ticket_status_style.dart';
+import 'ticket_moderation_badges.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 class TicketListCard extends StatelessWidget {
   final TicketEntity ticket;
@@ -28,13 +31,15 @@ class TicketListCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusColor = ticketStatusColor(ticket.status);
     final date =
-        '${ticket.createdAt.day}.${ticket.createdAt.month}.${ticket.createdAt.year}';
+        AppDateFormat.dateNumeric(ticket.createdAt);
     final apt = ticket.apartmentNumber?.trim();
     final meta = showSubtitleMeta
         ? [
             if (subtitlePrefix != null && subtitlePrefix!.isNotEmpty)
               subtitlePrefix,
-            if (apt != null && apt.isNotEmpty) apt,
+            // Yalın "6" daire numarası olarak anlaşılmıyordu. [UX-40]
+            if (apt != null && apt.isNotEmpty)
+              context.t.features.tickets.apartmentNumberTag.replaceAll('{number}', apt),
             ticket.category.label(context),
           ].join(' · ')
         : '';
@@ -118,18 +123,24 @@ class TicketListCard extends StatelessWidget {
                         ),
                       ],
                       const SizedBox(height: AppSizes.spacingS),
+                      TicketModerationBadges(
+                        isReported: ticket.isReported,
+                        needsReview: ticket.needsReview,
+                      ),
+                      if (ticket.isReported || ticket.needsReview)
+                        const SizedBox(height: AppSizes.spacingXS),
                       Row(
                         children: [
                           Icon(
                             Icons.schedule_outlined,
                             size: 14,
-                            color: AppColors.textDisabled,
+                            color: AppColors.textSecondary,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             date,
                             style: AppTypography.caption.copyWith(
-                              color: AppColors.textDisabled,
+                              color: AppColors.textSecondary, // [UX-36]
                             ),
                           ),
                         ],
