@@ -2,7 +2,7 @@
 
 > Her oturumda otomatik okunur (CLAUDE.md içinden). Kısa tut: 80 satırı geçerse eski günlük kayıtlarını `docs/progress-arsiv.md`'ye taşı.
 
-**Son güncelleme:** 2026-12-29 · **Dal:** `guvenlik/sec-26-sir-yenileme` (push edilmedi, `main`'e birleştirilmedi)
+**Son güncelleme:** 2026-12-29 · **Dal:** `main` (tek dal)
 
 ## Şu an
 
