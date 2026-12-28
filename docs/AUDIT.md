@@ -308,6 +308,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | SEC-23 | P2 | Mükerrer dekont 409 yanıtı başka sakinin dekontunu döndürüyor; dosya GET'i kayıt siliyor | `backend/src/services/dekontService.js:182-203,551-583` | Ayrıntıyı yalnızca kendi kaydına dönmek | S | hayır | düzeltildi (8063ea9, ekleme: yeniden yüklemede yalnız yönetilebilir ve ödemesiz kayıt temizlenir) |
 | SEC-24 | P3 | Sertifika sabitleme varsayılan kapalı, yedek pin yer tutucu; eski dokümanlar "tamam" diyordu | `mobile/lib/core/network/certificate_pinning.dart:10-25` | Bilinçli kapalı olduğunu belgelemek ya da SPKI pin + gerçek yedekle açmak | S | hayır | açık |
 | SEC-25 | P3 | Admin hata yanıtları Prisma meta bilgisini sızdırıyor; P2002 → 400 | `backend/src/middlewares/errorHandler.js:48-81` | `error` alanını yalnızca geliştirmede döndürmek | S | hayır | düzeltildi (c969f3a; P2002 durum kodu 400 olarak bırakıldı, ARC-10 ile birlikte) |
+| SEC-26 | P1 | Yanlış adlandırılmış sır dosyaları (`key.properties.txt`, noktasız `backend/env`) ignore kurallarına takılmadan eski bir dala commit edilmiş | `.gitignore` | Dalı silmek, ignore kalıplarını genişletmek, sırları yenilemek | S | evet (sır yenileme) | kısmi (dal silindi, `.gitignore` genişletildi; sır yenileme kullanıcıda) |
 
 ### Mimari ve para
 

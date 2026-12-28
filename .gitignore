@@ -28,7 +28,12 @@ adminpanel/scripts/deploy.local.json
 *.keystore
 *.p8
 *.p12
-**/key.properties
+# Yanlis adlandirilmis kopyalar da (or. key.properties.txt, noktasiz env)
+**/key.properties*
+!**/key.properties.example
+/backend/env
+/adminpanel/env
+*.env
 *-firebase-adminsdk-*.json
 **/deploy.local.json
 

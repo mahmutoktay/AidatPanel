@@ -2,7 +2,7 @@
 
 > Her oturumda otomatik okunur (CLAUDE.md içinden). Kısa tut: 80 satırı geçerse eski günlük kayıtlarını `docs/progress-arsiv.md`'ye taşı.
 
-**Son güncelleme:** 2026-12-16 · **Dal:** `claude/denetim-20261211` → `main` (merge + push bu oturumda, kullanıcı yetkisiyle)
+**Son güncelleme:** 2026-12-28 · **Dal:** `main` (tek dal; birleşmiş/eskimiş 7 dal silindi)
 
 ## Şu an
 
@@ -36,6 +36,8 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 
 ## Senin yapman gerekenler
 
+- [ ] **SEC-26 sır yenileme (öncelikli):** keystore + anahtar şifresi, `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, veritabanı şifresi, RevenueCat webhook sırrı. JWT sırları değişince herkes yeniden giriş yapar.
+- [ ] **SEC-26 GitHub:** GitHub Support'tan silinen dalın önbellekteki commit'lerinin temizlenmesini iste.
 - [ ] **Donanım** (yukarıda). Bozuk geçici dizinler silinebilir (düzeldikten sonra): `~/.local/share/aidatpanel-gradle` (tamamı) ve `~/.gradle/wrapper/dists/gradle-8.14-all` (bozuk jar'lar var; Gradle yeniden indirir).
 - [ ] **Flutter genel ayarı:** derleme için `flutter config --jdk-dir=~/.local/jdk-21` yazıldı (önceden Android Studio JBR/Java 25 seçiliyordu ve Gradle 8.14 ile çalışmıyordu). Geri almak: `flutter config --jdk-dir=`.
 - [ ] **AAB/APK 0.6.15** (Sıradaki işler 2) ve isteğe bağlı Play dahili test yüklemesi.
@@ -59,6 +61,9 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 - UX-03: tüm `fontSize` 9–13 → 14 (taşma riski cihazda kontrol edilmeli).
 
 ## Oturum günlüğü
+
+### 2026-12-28
+- SEC-26: sır içeren eski dal ve artık kullanılmayan diğer dallar uzaktan/yerelden silindi (silmeden önce repo dışına yerel yedek alındı); `.gitignore` genişletildi, CI tetikleyicilerinden `mobile/app` çıkarıldı.
 
 ### 2026-12-16 (gece)
 - Commitler: eec2434 (ADM-01), c1f6382/3f1840b (ADM-02), mobil 731ca22..b752bd6 (UX-20..38), hata mesajları bd6fd31..4c4f85b (ERR), 0ccb499/4aa9b2b (ADM-03), 8a9ec2c (ADM-04, E2E'de bulundu), 4c1da3f (ADM-06 = verifier NEW-1..6), 56a8ca0 (UX-40), 497b735 (UX-41).
