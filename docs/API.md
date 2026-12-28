@@ -1140,6 +1140,21 @@ bash adminpanel/scripts/deploy.sh
 
 `.env`, `uploads/dekonts/`, Firebase JSON **üzerine yazılmaz**. Landing `.well-known` bilinçli güncelleme: `bash web/scripts/deploy.sh --include-well-known`.
 
+### Sır yenileme
+
+Sunucuda, API dizininde (`db` ve `webhook-*` root ile). Betik sır değeri yazdırmaz; yazmadan önce `.env.bak-pre-sec26-*` yedeği alır. Her adımdan sonra `pm2 restart aidapanel-api` (kullanıcı `aidatpanel-api`).
+
+```bash
+node scripts/rotate-secrets.js check --as-production
+node scripts/rotate-secrets.js jwt --totp-enrolled N       # N: "totpEnabledAt" dolu AdminUser sayısı
+node scripts/rotate-secrets.js probe --old-env <yedek>     # 6 satır da GEÇTİ olmalı
+node scripts/rotate-secrets.js db                          # sonra probe-db --old-env <yedek>
+node scripts/rotate-secrets.js webhook-stage               # değer RevenueCat'e "Bearer <değer>" girilir
+node scripts/rotate-secrets.js webhook-apply               # sonra probe-webhook --old-env <yedek>
+```
+
+`jwt` tüm mobil ve admin oturumlarını kapatır. Karar: `docs/DECISIONS.md` #8.
+
 | Subdomain | Hedef |
 |-----------|-------|
 | `aidatpanel.com` | Landing |

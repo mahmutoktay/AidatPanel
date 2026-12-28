@@ -2,6 +2,19 @@
 
 > Kısa karar kayıtları (ADR). En yeni en üstte. Bir karar değişirse eskisini silme, "Yerini aldı: #N" ekle.
 
+## #8: Sızan sırlarda sert geçiş (2026-12-29)
+
+- **Tarih:** 2026-12-29
+- **Durum:** kabul edildi, uygulandı (kullanıcı onayı; ssh yetkisi yalnız bu iş için)
+- **Bağlam:** `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, `DATABASE_URL`, RevenueCat webhook sırrı ve keystore şifreleri eski bir dalda sızdı (SEC-26). `sid` içermeyen sahte access token oturum kontrolünden geçtiği için eski sırrı geçici kabul etmek açığı sürdürürdü.
+- **Karar:**
+  - Sırlar tek seferde değişir, eski sır hiçbir süre kabul edilmez; herkes yeniden giriş yapar. Yeni AAB beklenmedi.
+  - Yenileme `backend/scripts/rotate-secrets.js` ile yapılır: değer yazdırmaz, yedek alır, eski sırrın reddedildiğini çalışan API'ye sorarak doğrular.
+  - TOTP şifreleme anahtarı artık ayrı: `ADMIN_TOTP_ENC_KEY`. Sonraki `ADMIN_JWT_SECRET` değişimi kurulu TOTP'leri bozmaz.
+  - Canlı API `NODE_ENV=production` ile çalışır. `.env`'deki mevcut sınırlar (`API_RATE_LIMIT_MAX=500`, `OTP_RATE_LIMIT_MAX=40`) korundu.
+- **Sonuçlar:** Geri dönüşte sızmış sır geri konmaz, yenisi üretilir. `ADMIN_TOTP_ENC_KEY` kaybolursa TOTP'ler yeniden kurulmalı.
+- **İlgili:** SEC-16, SEC-26, SEC-27, UX-42
+
 ## #7: Admin panel ekibi, rol modeli ve yeniden tasarım (2026-12-16)
 
 - **Tarih:** 2026-12-16

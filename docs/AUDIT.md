@@ -308,7 +308,8 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | SEC-23 | P2 | Mükerrer dekont 409 yanıtı başka sakinin dekontunu döndürüyor; dosya GET'i kayıt siliyor | `backend/src/services/dekontService.js:182-203,551-583` | Ayrıntıyı yalnızca kendi kaydına dönmek | S | hayır | düzeltildi (8063ea9, ekleme: yeniden yüklemede yalnız yönetilebilir ve ödemesiz kayıt temizlenir) |
 | SEC-24 | P3 | Sertifika sabitleme varsayılan kapalı, yedek pin yer tutucu; eski dokümanlar "tamam" diyordu | `mobile/lib/core/network/certificate_pinning.dart:10-25` | Bilinçli kapalı olduğunu belgelemek ya da SPKI pin + gerçek yedekle açmak | S | hayır | açık |
 | SEC-25 | P3 | Admin hata yanıtları Prisma meta bilgisini sızdırıyor; P2002 → 400 | `backend/src/middlewares/errorHandler.js:48-81` | `error` alanını yalnızca geliştirmede döndürmek | S | hayır | düzeltildi (c969f3a; P2002 durum kodu 400 olarak bırakıldı, ARC-10 ile birlikte) |
-| SEC-26 | P1 | Yanlış adlandırılmış sır dosyaları (`key.properties.txt`, noktasız `backend/env`) ignore kurallarına takılmadan eski bir dala commit edilmiş | `.gitignore` | Dalı silmek, ignore kalıplarını genişletmek, sırları yenilemek | S | evet (sır yenileme) | kısmi (dal silindi, `.gitignore` genişletildi; sır yenileme kullanıcıda) |
+| SEC-26 | P1 | Yanlış adlandırılmış sır dosyaları (`key.properties.txt`, noktasız `backend/env`) ignore kurallarına takılmadan eski bir dala commit edilmiş | `.gitignore` | Dalı silmek, ignore kalıplarını genişletmek, sırları yenilemek | S | evet (sır yenileme) | kısmi (2026-12-29: JWT, admin ve veritabanı sırları canlıda yenilendi, eskileri reddediliyor; RevenueCat webhook sırrı ve keystore şifreleri kullanıcıda) |
+| SEC-27 | P1 | `/auth/refresh` hız sınırı anahtarı token'ın ilk 32 karakteriydi (herkeste aynı JWT başlığı): birkaç düzine başarısız yenileme tüm kullanıcıların yenilemesini 15 dk kapatıyordu | `backend/src/utils/authRateLimitKey.js` | Token'ın SHA-256 özeti | S | hayır | düzeltildi (9dadfd0, canlıda) |
 
 ### Mimari ve para
 
@@ -387,6 +388,7 @@ Ayrıntılı gerekçeler denetçi notlarındadır; uygularken ilgili dosyayı ok
 | OPS-04 | P2 | Play Data Safety dışa aktarımı "kullanıcı veri silme talep edebilir: Hayır" diyor; uygulamada silme var | `resources/play-console/data_safety_export.csv:11-13` | Play Console'da "Evet" yapmak (insan) | S | hayır | açık (insan) |
 | OPS-05 | P2 | Üretimde `DUE_AUTO_GENERATE_ENABLED` ve `TICKET_RESTRICTION_JOB_ENABLED` açık mı bilinmiyor (`.env.example`'da yorum satırı) | `backend/.env.example:121`, `backend/src/jobs/*` | VPS `.env`'de doğrulamak (insan) | S | hayır | açık (insan) |
 | OPS-06 | P2 | adminpanel `ecosystem.config.cjs` PM2 adı `aidatpanel-admin`, deploy script'i `aidat-admin` kullanıyor | `adminpanel/ecosystem.config.cjs` | Tek ada indirmek (sunucuda hangisi çalışıyor, insan doğrular) | S | evet (deploy) | onay bekliyor |
+| OPS-07 | P1 | Şifre sıfırlama kodları kullanıcıya ulaşmıyor: Resend alan adı doğrulanmamış (403), `TWILIO_PHONE_FROM` tanımsız | canlı `backend/.env`, `passwordResetService.js` | Resend'de `aidatpanel.com` doğrulamak + `RESEND_FROM_EMAIL`; SMS için gönderici numara/başlık | S | hayır | açık (konsol adımı kullanıcıda) |
 | DOC-01 | P2 | Bağlam notu "Firebase e-posta/şifre girişine geçildi" diyor; kod Firebase Phone Auth kullanıyor (hiçbir dalda e-posta/şifreli Firebase yok) | `mobile/lib/features/auth/data/datasources/firebase_phone_auth_datasource.dart:136` | Gerçek durum CONTEXT.md'ye yazıldı; Spark plan SMS kotası kullanıcıyla netleşmeli | S | hayır | açık |
 | DOC-02 | P3 | Yasal sayfa tarihleri eski (Ağustos/Eylül 2026); `sitemap.xml`'de `hesap-silme.html` yok | `web/gizlilik.html:38`, `web/kvkk.html:38`, `web/hesap-silme.html:40`, `web/sitemap.xml` | İçerik SEC-07 ile birlikte güncellenmeli | S | hayır | açık |
 | DOC-03 | P3 | `.env.example` drift: `LOG_LEVEL`, `PRISMA_DATABASE_ADAPTER`, `TESSERACT_CMD/LANG`, `DEKONT_DEBUG` eksik; kullanılmayan `JWT_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`, `DEKONT_UPLOAD_RATE_MAX`, `REVENUECAT_API_KEY`, `DEKONT_AI_AUTO_THRESHOLD` | `backend/.env.example` | Senkronize etmek | S | hayır | düzeltildi (710168c) |
@@ -420,6 +422,7 @@ Kapsam: mobil yönetici ve sakin ekranları (taşma, boyut/renk tutarlılığı,
 | UX-38 | P3 | Tema dışı `fontSize` kalıntıları | çözüldü (ecc07b6) |
 | UX-40 | P2 | Gider ekranında `4.200 ₺`, diğer ekranlarda `₺2.805`; talep kartında yalın daire numarası | çözüldü (56a8ca0, emülatörde bulundu) |
 | UX-41 | P2 | 1.3× yazıda hızlı işlem kutusu 2 px taşıyor; tek kelimelik sekme etiketi kelime ortasından bölünüyor | çözüldü (497b735, emülatörde bulundu) |
+| UX-42 | P2 | Sunucu oturumu reddedince uygulama girişe dönmüyor; geri çağrı hiçbir yere bağlı değildi | çözüldü (d542738; yeni AAB ile yayılır, cihazda görülmedi) |
 | UX-39 | P3 | Yönetici grafiklerinde Semantics özeti yok; dekont kart başlığında dosya adı; "ödendi" rozeti kontrastı; form autofill | açık |
 
 ### Hata mesajları

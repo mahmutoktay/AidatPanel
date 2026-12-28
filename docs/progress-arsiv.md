@@ -2,6 +2,13 @@
 
 PROGRESS.md'den taşınan eski oturum günlükleri.
 
+## 2026-12-16 (gece)
+- Commitler: eec2434 (ADM-01), c1f6382/3f1840b (ADM-02), mobil 731ca22..b752bd6 (UX-20..38), hata mesajları bd6fd31..4c4f85b (ERR), 0ccb499/4aa9b2b (ADM-03), 8a9ec2c (ADM-04, E2E'de bulundu), 4c1da3f (ADM-06 = verifier NEW-1..6), 56a8ca0 (UX-40), 497b735 (UX-41).
+- Admin panel E2E (yerel backend + QA DB): hatalı şifre, zorunlu TOTP kurulumu, 10 kurtarma kodu, 15 sayfa, davet → Destek rolü (Ekip menüsü yok, Yedekler 403).
+- Ekran kontrolü: admin panel Firefox headless (açık/koyu, 1440/420); mobil emülatörde yönetici akışı.
+- Merge + push: `main` 4aac485 (dal `claude/denetim-20261211` da push edildi). Deploy: API + migration, admin panel (PM2 açılış servisi, `NODE_ENV=production`), web. Emülatör kapatıldı, yerel süreçler durduruldu.
+- Durduruldu: Android derlemesi (donanım kaynaklı dosya sistemi bozulması riski), imzalı AAB/APK (`key.properties` yok).
+
 ## 2026-12-11
 
 - Güvenlik ayarları ve `.gitignore` (7b44cd2); keşif + 5 paralel denetim → `docs/AUDIT.md`.

@@ -2,9 +2,11 @@
 
 > Her oturumda otomatik okunur (CLAUDE.md içinden). Kısa tut: 80 satırı geçerse eski günlük kayıtlarını `docs/progress-arsiv.md`'ye taşı.
 
-**Son güncelleme:** 2026-12-28 · **Dal:** `main` (tek dal; birleşmiş/eskimiş 7 dal silindi)
+**Son güncelleme:** 2026-12-29 · **Dal:** `guvenlik/sec-26-sir-yenileme` (push edilmedi, `main`'e birleştirilmedi)
 
 ## Şu an
+
+**2026-12-29 (SEC-26 sır yenileme):** Kullanıcı yalnız bu iş için ssh yetkisi verdi. Canlıda JWT + admin sırları ve veritabanı şifresi yenilendi, `NODE_ENV=production` oldu; eski sırların reddedildiği API'ye sorularak doğrulandı. Tüm oturumlar kapandı. Önce SEC-27 (yenileme hız sınırı ortak kovadaydı) canlıya alındı. Mobil UX-42 kodda düzeldi, yeni AAB bekliyor. Sızan dosyada yalnız `DATABASE_URL`, iki JWT sırrı, RevenueCat webhook sırrı ve keystore **şifreleri** vardı; `.jks`, Resend, Twilio, Firebase sızmadı. Kalan: webhook sırrı ve keystore şifresi. Yedek: `/root/aidatpanel-db-yedek/pre-sec26-20261228-2333.dump`.
 
 **2026-12-16 gece oturumu (0.6.15):** Kullanıcı bu oturuma özel push/merge/deploy/`ssh contabo` yetkisi verdi ve soru sorulmamasını istedi (kök CLAUDE.md kuralı değişmedi). Yapılanlar: mobil arayüz düzeltmeleri (UX-20..41), hata mesajları (ERR-01..35), admin çoklu yönetici + istatistik + yeniden tasarım (ADM-01..06), dokümanlar, 0.6.15 sürüm notları (`docs/surum-notlari/0.6.15.md`). Verifier: ADM-02/04, UX, ERR kabul; ADM-01/03 kısmi → NEW-1..6 düzeltildi (4c1da3f). Kontroller: backend 374/374, admin panel 64/64, mobil analyze 0 hata + 63/63. Gerçek backend + QA DB'ye karşı admin panel uçtan uca (giriş, zorunlu TOTP, 15 sayfa, davet, rol kısıtı) geçti; emülatörde yönetici akışı açık/koyu, 1.0/1.3× yazı ölçeğinde gezildi.
 
@@ -36,13 +38,16 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 
 ## Senin yapman gerekenler
 
-- [ ] **SEC-26 sır yenileme (öncelikli):** keystore + anahtar şifresi, `JWT_SECRET`, `REFRESH_TOKEN_SECRET`, veritabanı şifresi, RevenueCat webhook sırrı. JWT sırları değişince herkes yeniden giriş yapar.
+- [ ] **SEC-26 RevenueCat webhook (yarım kaldı):** yeni sır VPS'te `/root/rc-webhook-yeni` dosyasında. RevenueCat → Integrations → Webhooks → Authorization alanına `Bearer <değer>` yaz; ardından `webhook-apply` + restart + `probe-webhook`, dosyayı sil (`docs/API.md` → Sır yenileme).
+- [ ] **SEC-26 keystore:** `.jks` sızmadı, şifreleri sızdı. `keytool -storepasswd` ile değiştir, `key.properties`'i güncelle (AAB'den önce). Yükleme anahtarı sıfırlama gerekmez.
+- [ ] **OPS-07 şifre sıfırlama kodları gitmiyor (öncelikli):** Resend'de `aidatpanel.com` alan adını doğrula, canlı `.env`'ye `RESEND_FROM_EMAIL` ekle. SMS için `TWILIO_PHONE_FROM` ya da NetGsm.
+- [ ] **Sır yenileme sonrası deneme:** mobilde giriş, bina listesi, 20 dk sonra hâlâ oturumda mı.
+- [ ] **31 Aralık'tan sonra temizlik (VPS):** API dizinindeki `.env.bak-pre-sec26-*` ve `.env.bak-pre-0615`, `/root/authRateLimitKey.js.pre-sec27`; ayrıca Haziran'dan kalma `/home/aidatpanel-api/htdocs/.env` (kullanılmıyor görünüyor, bakıp sil).
 - [ ] **SEC-26 GitHub:** GitHub Support'tan silinen dalın önbellekteki commit'lerinin temizlenmesini iste.
 - [ ] **Donanım** (yukarıda). Bozuk geçici dizinler silinebilir (düzeldikten sonra): `~/.local/share/aidatpanel-gradle` (tamamı) ve `~/.gradle/wrapper/dists/gradle-8.14-all` (bozuk jar'lar var; Gradle yeniden indirir).
 - [ ] **Flutter genel ayarı:** derleme için `flutter config --jdk-dir=~/.local/jdk-21` yazıldı (önceden Android Studio JBR/Java 25 seçiliyordu ve Gradle 8.14 ile çalışmıyordu). Geri almak: `flutter config --jdk-dir=`.
 - [ ] **AAB/APK 0.6.15** (Sıradaki işler 2) ve isteğe bağlı Play dahili test yüklemesi.
-- [ ] **Canlı `NODE_ENV=development`:** API üretimde development modunda çalışıyor (hız sınırları gevşek, SEC-16/IP allowlist kontrolleri kapalı, hata ayrıntısı açık). `production` yapmak davranışı geniş çapta değiştirir; ben değiştirmedim. Karar verip `.env`'de düzelt, `pm2 restart aidapanel-api`.
-- [ ] **Süper Admin ilk giriş:** panel iki adımlı doğrulama kurulumuna yönlendirir; 10 kurtarma kodunu sakla. Ekibi **Ekip → Davet** ile ekle (bağlantı panelde bir kez görünür, 72 saat).
+- [ ] **Süper Admin yok:** canlı `AdminUser` tablosu boş (2026-12-29), panele kimse giremez. VPS'te API dizininde `node scripts/seed-admin.js` (`ADMIN_SEED_*` `.env`'de), sonra ilk girişte iki adımlı doğrulamayı kur, 10 kurtarma kodunu sakla, ekibi **Ekip → Davet** ile ekle.
 - [ ] **QA veritabanı:** VPS'te `aidatpanel_qa` DB ve aynı adlı rol (test verisi + 3 QA Süper Admin). İşin bitince: `sudo -u postgres dropdb aidatpanel_qa && sudo -u postgres dropuser aidatpanel_qa`.
 - [ ] **Deploy kontrolü:** admin panele gir, iki adımlı doğrulamayı kur. Sorun yoksa birkaç gün sonra `/root/*-pre-0615`, `.env.bak-pre-0615` ve eski dump'ları temizle.
 - [ ] **SEC-06 geçişi:** `LEGACY_PUBLIC_UPLOADS=true` eklendi; yeni AAB yaygınlaşınca kaldır. nginx'te `/uploads/` için ayrı `location` varsa kapat.
@@ -62,12 +67,9 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 
 ## Oturum günlüğü
 
+### 2026-12-29
+- Commitler: 9dadfd0 (SEC-27), d2a6380 (sır yenileme betiği), d542738 (UX-42). Backend 388/388, mobil analyze 0 hata + 66/66.
+- Canlı: üç backend dosyası kopyalandı (bu makinede `deploy.local.json` yok), `jwt`, `NODE_ENV=production`, `db` adımları ayrı ayrı yeniden başlatılıp doğrulandı. Migration yok.
+
 ### 2026-12-28
 - SEC-26: sır içeren eski dal ve artık kullanılmayan diğer dallar uzaktan/yerelden silindi (silmeden önce repo dışına yerel yedek alındı); `.gitignore` genişletildi, CI tetikleyicilerinden `mobile/app` çıkarıldı.
-
-### 2026-12-16 (gece)
-- Commitler: eec2434 (ADM-01), c1f6382/3f1840b (ADM-02), mobil 731ca22..b752bd6 (UX-20..38), hata mesajları bd6fd31..4c4f85b (ERR), 0ccb499/4aa9b2b (ADM-03), 8a9ec2c (ADM-04, E2E'de bulundu), 4c1da3f (ADM-06 = verifier NEW-1..6), 56a8ca0 (UX-40), 497b735 (UX-41).
-- Admin panel E2E (yerel backend + QA DB): hatalı şifre, zorunlu TOTP kurulumu, 10 kurtarma kodu, 15 sayfa, davet → Destek rolü (Ekip menüsü yok, Yedekler 403).
-- Ekran kontrolü: admin panel Firefox headless (açık/koyu, 1440/420); mobil emülatörde yönetici akışı.
-- Merge + push: `main` 4aac485 (dal `claude/denetim-20261211` da push edildi). Deploy: API + migration, admin panel (PM2 açılış servisi, `NODE_ENV=production`), web. Emülatör kapatıldı, yerel süreçler durduruldu.
-- Durduruldu: Android derlemesi (donanım kaynaklı dosya sistemi bozulması riski), imzalı AAB/APK (`key.properties` yok).
