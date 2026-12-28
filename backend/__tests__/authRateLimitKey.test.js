@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import { authRouteKey } from "../src/utils/authRateLimitKey.js";
 
 const ip = "203.0.113.10";
@@ -88,5 +89,17 @@ describe("authRouteKey", () => {
       ip,
     });
     expect(key).toBe("invite:ABC123");
+  });
+
+  test("refresh anahtarı token başına ayrılır [SEC-27]", () => {
+    const refreshKey = (token) => authRouteKey({ path: "/refresh", body: { refreshToken: token }, ip });
+    const a = jwt.sign({ id: "kullanici-a" }, "a".repeat(40));
+    const b = jwt.sign({ id: "kullanici-b" }, "a".repeat(40));
+    // Ön koşul: JWT başlığı herkeste aynı; önek anahtar olamaz.
+    expect(a.slice(0, 32)).toBe(b.slice(0, 32));
+
+    expect(refreshKey(a)).not.toBe(refreshKey(b));
+    expect(refreshKey(a)).toBe(refreshKey(a));
+    expect(refreshKey(a)).toMatch(/^refresh:[0-9a-f]{64}$/);
   });
 });

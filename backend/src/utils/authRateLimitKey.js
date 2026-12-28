@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { normalizeTrPhone } from "./normalizeTrPhone.js";
 
 function normalizeAuthKeyPart(value) {
@@ -76,7 +77,9 @@ export function authRouteKey(req) {
   }
 
   if (path === "/refresh" && body.refreshToken) {
-    return `refresh:${String(body.refreshToken).slice(0, 32)}`;
+    // Token'ın başı (JWT başlığı) herkeste aynıdır; önek kullanmak tüm kullanıcıları tek kovada toplar [SEC-27].
+    const digest = createHash("sha256").update(String(body.refreshToken)).digest("hex");
+    return `refresh:${digest}`;
   }
 
   return req.ip;
