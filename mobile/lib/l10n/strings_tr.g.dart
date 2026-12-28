@@ -87,6 +87,7 @@ class _Translations$common$tr implements Translations$common$en {
 	@override String get noOtherSessions => 'Başka aktif cihaz oturumu yok.';
 	@override String get sessionsScreenHint => 'Hesabınıza giriş yapmış cihazları buradan görebilir ve istediğinizi kapatabilirsiniz.';
 	@override String get sessionExpired => 'Bu cihazdaki oturumunuz başka bir cihazdan sonlandırıldı.';
+	@override String get sessionEnded => 'Oturumunuz sona erdi. Tekrar giriş yapın.';
 	@override String get account => 'Hesap';
 	@override String get editProfile => 'Profili Düzenle';
 	@override String get changePassword => 'Şifre Değiştir';
@@ -2247,6 +2248,7 @@ extension on TranslationsTr {
 			'common.noOtherSessions' => 'Başka aktif cihaz oturumu yok.',
 			'common.sessionsScreenHint' => 'Hesabınıza giriş yapmış cihazları buradan görebilir ve istediğinizi kapatabilirsiniz.',
 			'common.sessionExpired' => 'Bu cihazdaki oturumunuz başka bir cihazdan sonlandırıldı.',
+			'common.sessionEnded' => 'Oturumunuz sona erdi. Tekrar giriş yapın.',
 			'common.account' => 'Hesap',
 			'common.editProfile' => 'Profili Düzenle',
 			'common.changePassword' => 'Şifre Değiştir',
@@ -2722,9 +2724,9 @@ extension on TranslationsTr {
 			'common.errorKeys.inviteCodeCreateFailed' => 'Davet kodu oluşturulamadı. Tekrar deneyin.',
 			'common.errorKeys.apartmentsFetchFailed' => 'Daireler yüklenemedi. Tekrar deneyin.',
 			'common.errorKeys.apartmentCreateFailed' => 'Daire eklenemedi. Tekrar deneyin.',
-			'common.errorKeys.apartmentUpdateFailed' => 'Daire güncellenemedi. Tekrar deneyin.',
 			_ => null,
 		} ?? switch (path) {
+			'common.errorKeys.apartmentUpdateFailed' => 'Daire güncellenemedi. Tekrar deneyin.',
 			'common.errorKeys.apartmentDeleteFailed' => 'Daire silinemedi. Tekrar deneyin.',
 			'common.errorKeys.residentRemoveFailed' => 'Sakin çıkarılamadı. Tekrar deneyin.',
 			'common.errorKeys.rejoinFailed' => 'Binaya katılım tamamlanamadı. Tekrar deneyin.',
@@ -3236,9 +3238,9 @@ extension on TranslationsTr {
 			'features.tickets.detailTitle' => 'Talep Detayı',
 			'features.tickets.managerTitle' => 'Bina Talepleri',
 			'features.tickets.statusLabel' => 'Durum',
-			'features.tickets.updatesTitle' => 'Güncellemeler',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.updatesTitle' => 'Güncellemeler',
 			'features.tickets.changeStatus' => 'Durum değiştir',
 			'features.tickets.managerNote' => 'Yönetici notu',
 			'features.tickets.addNote' => 'Not ekle',
@@ -3750,9 +3752,9 @@ extension on TranslationsTr {
 			'features.subscription.purchaseBusinessAnnualCta' => 'Business yıllık abone ol',
 			'features.subscription.toggleMonthly' => 'Aylık',
 			'features.subscription.toggleAnnual' => 'Yıllık',
-			'features.subscription.currentPlanBadge' => 'Mevcut Planınız',
 			_ => null,
 		} ?? switch (path) {
+			'features.subscription.currentPlanBadge' => 'Mevcut Planınız',
 			'features.subscription.buildingProgress' => 'Bina Kullanımı',
 			'features.subscription.planBasic' => 'Temel',
 			'features.subscription.featureBasicBuildings' => '20 binaya kadar',

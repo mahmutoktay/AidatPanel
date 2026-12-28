@@ -163,6 +163,9 @@ class Translations$common$en {
 	/// en: 'Your session on this device has been ended by another device.'
 	String get sessionExpired => 'Your session on this device has been ended by another device.';
 
+	/// en: 'Your session has ended. Please sign in again.'
+	String get sessionEnded => 'Your session has ended. Please sign in again.';
+
 	/// en: 'Account'
 	String get account => 'Account';
 
@@ -5829,6 +5832,7 @@ extension on Translations {
 			'common.noOtherSessions' => 'No other active device sessions.',
 			'common.sessionsScreenHint' => 'View devices signed in to your account and sign out any you do not recognize.',
 			'common.sessionExpired' => 'Your session on this device has been ended by another device.',
+			'common.sessionEnded' => 'Your session has ended. Please sign in again.',
 			'common.account' => 'Account',
 			'common.editProfile' => 'Edit Profile',
 			'common.changePassword' => 'Change Password',
@@ -6304,9 +6308,9 @@ extension on Translations {
 			'common.errorKeys.inviteCodeCreateFailed' => 'Could not create the invite code. Try again.',
 			'common.errorKeys.apartmentsFetchFailed' => 'Could not load apartments. Try again.',
 			'common.errorKeys.apartmentCreateFailed' => 'Could not add the apartment. Try again.',
-			'common.errorKeys.apartmentUpdateFailed' => 'Could not update the apartment. Try again.',
 			_ => null,
 		} ?? switch (path) {
+			'common.errorKeys.apartmentUpdateFailed' => 'Could not update the apartment. Try again.',
 			'common.errorKeys.apartmentDeleteFailed' => 'Could not delete the apartment. Try again.',
 			'common.errorKeys.residentRemoveFailed' => 'Could not remove the resident. Try again.',
 			'common.errorKeys.rejoinFailed' => 'Could not join the building. Try again.',
@@ -6818,9 +6822,9 @@ extension on Translations {
 			'features.tickets.detailTitle' => 'Request details',
 			'features.tickets.managerTitle' => 'Building requests',
 			'features.tickets.statusLabel' => 'Status',
-			'features.tickets.updatesTitle' => 'Updates',
 			_ => null,
 		} ?? switch (path) {
+			'features.tickets.updatesTitle' => 'Updates',
 			'features.tickets.changeStatus' => 'Change status',
 			'features.tickets.managerNote' => 'Manager note',
 			'features.tickets.addNote' => 'Add note',
@@ -7332,9 +7336,9 @@ extension on Translations {
 			'features.subscription.purchaseBusinessAnnualCta' => 'Subscribe to Business annually',
 			'features.subscription.toggleMonthly' => 'Monthly',
 			'features.subscription.toggleAnnual' => 'Annual',
-			'features.subscription.currentPlanBadge' => 'Your Current Plan',
 			_ => null,
 		} ?? switch (path) {
+			'features.subscription.currentPlanBadge' => 'Your Current Plan',
 			'features.subscription.buildingProgress' => 'Building Usage',
 			'features.subscription.planBasic' => 'Basic',
 			'features.subscription.featureBasicBuildings' => 'Up to 20 buildings',

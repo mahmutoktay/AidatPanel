@@ -16,7 +16,7 @@ import '../../../../core/utils/phone_utils.dart';
 import '../../../../l10n/strings.g.dart';
 
 export '../../../../core/providers/app_providers.dart'
-    show dioClientProvider, secureStorageProvider, onSessionExpiredProvider;
+    show dioClientProvider, secureStorageProvider;
 
 final authRemoteDataSourceProvider = Provider((ref) {
   return AuthRemoteDataSourceImpl(dioClient: ref.watch(dioClientProvider));
@@ -38,7 +38,7 @@ final authStateProvider = NotifierProvider<AuthNotifier, AuthState>(
   AuthNotifier.new,
 );
 
-enum LogoutReason { manual, otherDevices }
+enum LogoutReason { manual, otherDevices, expired }
 
 class AuthState {
   final LogoutReason? logoutReason;
@@ -659,7 +659,11 @@ class AuthNotifier extends Notifier<AuthState> {
     );
   }
 
-  Future<void> logoutRemoteSession(WidgetRef ref) async {
+  /// Kullanıcı istemeden biten oturum: başka cihazdan kapatma ya da sunucunun reddi.
+  Future<void> logoutRemoteSession(
+    WidgetRef ref, {
+    LogoutReason reason = LogoutReason.otherDevices,
+  }) async {
     resetManagerTabIndex(ref);
     resetResidentTabIndex(ref);
     ref.read(dioClientProvider).clearResponseCache();
@@ -671,8 +675,8 @@ class AuthNotifier extends Notifier<AuthState> {
       // Oturum zaten sunucuda kapatılmış olabilir; yerel temizlik yeterli.
     }
     await Future.delayed(const Duration(milliseconds: 300));
-    state = const AuthState(
-      logoutReason: LogoutReason.otherDevices,
+    state = AuthState(
+      logoutReason: reason,
       isManualLogout: false,
       showLogoutToast: true,
     );

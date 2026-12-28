@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -10,12 +11,15 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'core/constants/app_constants.dart';
 import 'core/notifications/fcm_scope.dart';
 import 'core/notifications/firebase_bootstrap.dart';
+import 'core/providers/app_providers.dart';
 import 'core/providers/theme_mode_provider.dart';
 import 'core/router/app_router.dart';
 import 'core/subscription/revenue_cat_service.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/init_date_formatting.dart';
 import 'core/storage/secure_storage.dart';
+import 'features/auth/presentation/providers/auth_provider.dart'
+    show LogoutReason, authStateProvider;
 import 'features/dekont/presentation/providers/share_intent_provider.dart';
 import 'core/deep_link/invite_deep_link.dart';
 import 'shared/widgets/friendly_error_screen.dart';
@@ -227,6 +231,16 @@ class _MyAppContentState extends ConsumerState<_MyAppContent>
   Widget build(BuildContext context) {
     ref.watch(shareIntentProvider);
     ref.watch(inviteDeepLinkProvider);
+    ref.listen<int>(sessionExpiredSignalProvider, (_, _) {
+      final auth = ref.read(authStateProvider);
+      // Elle çıkış sürüyorsa (isLoading) onun akışı tamamlasın.
+      if (!auth.isAuthenticated || auth.isLoading) return;
+      unawaited(
+        ref
+            .read(authStateProvider.notifier)
+            .logoutRemoteSession(ref, reason: LogoutReason.expired),
+      );
+    });
 
     final themePref = ref.watch(themeModeProvider);
     final platformBrightness = MediaQuery.platformBrightnessOf(context);

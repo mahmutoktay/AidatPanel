@@ -3,18 +3,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../network/dio_client.dart';
 import '../storage/secure_storage.dart';
 
-/// Oturum sonlandığında callback almak için Provider.
-/// DioClient > TokenRefreshService token yenileyemezse bu callback tetiklenir.
-typedef SessionExpiredCallback = void Function();
+/// Sunucu oturumu reddedince (refresh 401/403) artan sayaç.
+/// `main.dart` dinler ve kullanıcıyı giriş ekranına döndürür [UX-42].
+class SessionExpiredSignal extends Notifier<int> {
+  @override
+  int build() => 0;
 
-/// Provider üzerinden erişilebilir session expired callback.
-final onSessionExpiredProvider = Provider<SessionExpiredCallback?>((ref) => null);
+  void emit() => state++;
+}
+
+final sessionExpiredSignalProvider =
+    NotifierProvider<SessionExpiredSignal, int>(SessionExpiredSignal.new);
 
 final secureStorageProvider = Provider((ref) => SecureStorage());
 
 final dioClientProvider = Provider((ref) {
   return DioClient(
     secureStorage: ref.watch(secureStorageProvider),
-    onSessionExpiredGetter: () => ref.read(onSessionExpiredProvider),
+    onSessionExpiredGetter: () =>
+        ref.read(sessionExpiredSignalProvider.notifier).emit,
   );
 });

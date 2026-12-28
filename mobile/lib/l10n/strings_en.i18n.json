@@ -37,6 +37,7 @@
     "noOtherSessions": "No other active device sessions.",
     "sessionsScreenHint": "View devices signed in to your account and sign out any you do not recognize.",
     "sessionExpired": "Your session on this device has been ended by another device.",
+    "sessionEnded": "Your session has ended. Please sign in again.",
     "account": "Account",
     "editProfile": "Edit Profile",
     "changePassword": "Change Password",

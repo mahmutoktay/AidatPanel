@@ -302,13 +302,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshListenable = ValueNotifier<int>(0);
   ref.listen<AuthState>(authStateProvider, (previous, next) {
     // Oturum sonlanınca toast bildirimi göster.
-    // Normal logout → başarı mesajı, başka cihazdan çıkış / refresh başarısız → sessionExpired mesajı.
+    // Normal logout → başarı, sunucu oturumu reddetti → sessionEnded, başka cihazdan çıkış → sessionExpired.
     if (previous?.isAuthenticated == true && !next.isAuthenticated) {
       if (next.showLogoutToast) {
         // GoRouter henüz yönlendirme yapmadı; toast'ı gecikmeli göster.
         Future.microtask(() {
           final message = next.isManualLogout
               ? t.common.logoutSuccess
+              : next.logoutReason == LogoutReason.expired
+              ? t.common.sessionEnded
               : t.common.sessionExpired;
           final type = next.isManualLogout ? ToastType.success : ToastType.error;
           ref

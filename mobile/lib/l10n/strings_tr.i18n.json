@@ -37,6 +37,7 @@
     "noOtherSessions": "Başka aktif cihaz oturumu yok.",
     "sessionsScreenHint": "Hesabınıza giriş yapmış cihazları buradan görebilir ve istediğinizi kapatabilirsiniz.",
     "sessionExpired": "Bu cihazdaki oturumunuz başka bir cihazdan sonlandırıldı.",
+    "sessionEnded": "Oturumunuz sona erdi. Tekrar giriş yapın.",
     "account": "Hesap",
     "editProfile": "Profili Düzenle",
     "changePassword": "Şifre Değiştir",
