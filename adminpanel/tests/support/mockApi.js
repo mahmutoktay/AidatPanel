@@ -107,6 +107,7 @@ export function startMockApi(state) {
       body = s < 400 ? { success: true, data } : { success: false, message: "Oturum yok.", data: null };
     }
     state.calls.push(key);
+    state.ips?.push([key, req.headers["x-forwarded-for"]]);
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(JSON.stringify(body));
   });

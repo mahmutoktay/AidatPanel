@@ -4,7 +4,7 @@ const API_BASE = (process.env.ADMIN_API_BASE || "http://localhost:4200/api/v1/ad
  * Backend admin API çağrısı. Hiçbir zaman fırlatmaz; ağ hatasında `fetchError: true` döner.
  * @returns {Promise<{ status: number, ok: boolean, json: any, fetchError?: boolean }>}
  */
-export async function adminApi(path, { method = "GET", body, cookies, query, userAgent } = {}) {
+export async function adminApi(path, { method = "GET", body, cookies, query, userAgent, clientIp } = {}) {
   const url = new URL(`${API_BASE}${path}`);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
@@ -16,6 +16,7 @@ export async function adminApi(path, { method = "GET", body, cookies, query, use
   if (body) headers["Content-Type"] = "application/json";
   if (cookies) headers.Cookie = cookies;
   if (userAgent) headers["User-Agent"] = String(userAgent).slice(0, 300);
+  if (clientIp) headers["X-Forwarded-For"] = clientIp;
 
   try {
     const res = await fetch(url, {
@@ -44,9 +45,14 @@ export function cookieHeader(req) {
   return parts.join("; ");
 }
 
-/** İstek bağlamıyla (çerez + tarayıcı) API çağrısı. */
+/** API'nin limitleri, oturum listesi ve denetim kaydı panel sunucusunu değil gerçek istemciyi görsün. [SEC-12] */
+export function clientContext(req) {
+  return { userAgent: req.get("user-agent"), clientIp: req.ip };
+}
+
+/** İstek bağlamıyla (çerez + tarayıcı + IP) API çağrısı. */
 export function api(req, path, opts = {}) {
-  return adminApi(path, { cookies: cookieHeader(req), userAgent: req.get("user-agent"), ...opts });
+  return adminApi(path, { cookies: cookieHeader(req), ...clientContext(req), ...opts });
 }
 
 /** Hata mesajı: doğrulama hatalarında alan ayrıntılarını da birleştirir. */

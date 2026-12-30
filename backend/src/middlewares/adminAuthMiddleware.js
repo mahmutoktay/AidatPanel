@@ -18,6 +18,14 @@ function deny(res, status, message) {
   return res.status(status).json({ success: false, message, data: null });
 }
 
+/** ADMIN_ALLOWED_IPS doluysa (yalnız üretim) giriş, davet ve yenileme dahil tüm admin uçlarını listeyle sınırlar. [NEW-8] */
+export const adminIpAllowlist = (req, res, next) => {
+  if (process.env.NODE_ENV !== "production") return next();
+  const allowed = (process.env.ADMIN_ALLOWED_IPS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (allowed.length === 0 || allowed.includes((req.ip ?? "").replace("::ffff:", ""))) return next();
+  return deny(res, 403, "Bu IP adresinden admin paneline erişim izni yok.");
+};
+
 /** İki adımlı doğrulama kurulmadan erişilebilen uçlar (kurulum, profil, çıkış). */
 const TOTP_SETUP_ALLOWED = [/^\/auth\//];
 

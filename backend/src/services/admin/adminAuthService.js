@@ -44,17 +44,6 @@ const INVALID_CREDENTIALS = "E-posta veya şifre hatalı. Art arda 5 hatalı den
 const LOCKED_MESSAGE =
   "Çok fazla hatalı deneme yapıldı. Hesap güvenliğiniz için girişi 15 dakika sonra tekrar deneyin.";
 
-function assertIpAllowed(ip) {
-  const allowlist = process.env.ADMIN_ALLOWED_IPS;
-  if (!allowlist || process.env.NODE_ENV !== "production") return;
-  const allowed = allowlist.split(",").map((s) => s.trim()).filter(Boolean);
-  if (allowed.length === 0) return;
-  const normalized = (ip || "").replace("::ffff:", "");
-  if (!allowed.includes(normalized)) {
-    throw new HttpError(403, "Bu IP adresinden admin paneline erişim izni yok.");
-  }
-}
-
 export function publicAdmin(admin) {
   return {
     id: admin.id,
@@ -137,7 +126,6 @@ async function completeLogin(admin, { ipAddress, userAgent, method }) {
  * 1. adım: e-posta + şifre. TOTP etkinse `stage: "totp"` ve ara belirteç döner.
  */
 export async function adminLoginService({ email, password, ipAddress, userAgent }) {
-  assertIpAllowed(ipAddress);
   const normalizedEmail = String(email ?? "").trim().toLowerCase();
   const admin = await prisma.adminUser.findFirst({
     where: { email: { equals: normalizedEmail, mode: "insensitive" } },

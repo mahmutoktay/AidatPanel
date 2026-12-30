@@ -45,7 +45,7 @@ router.get("/:id/download", async (req, res) => {
   }
   try {
     const url = `${API_BASE}/backups/${req.params.id}/download?token=${encodeURIComponent(token)}`;
-    const response = await fetch(url, { headers: { Cookie: cookieHeader(req) } });
+    const response = await fetch(url, { headers: { Cookie: cookieHeader(req), "X-Forwarded-For": req.ip } });
     if (!response.ok || !response.body) {
       const body = await response.json().catch(() => ({}));
       res.flash("error", body.message || "Yedek indirilemedi.");

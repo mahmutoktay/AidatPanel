@@ -67,6 +67,7 @@ aidatpanel/
 
 ```env
 PORT=4200
+# HOST=127.0.0.1                       # opsiyonel; üretimde varsayılan 127.0.0.1, geliştirmede tüm ağ
 NODE_ENV=development|production
 DATABASE_URL=postgresql://...
 
@@ -117,7 +118,8 @@ ADMIN_JWT_SECRET=...
 # ADMIN_PANEL_URL=https://admin.aidatpanel.com   # davet/şifre bağlantılarının adresi
 # ADMIN_TOTP_ENC_KEY=...   # TOTP anahtarlarını şifreler; yoksa ADMIN_JWT_SECRET'tan türetilir (o değişirse TOTP yeniden kurulur)
 # ADMIN_PLAN_PRICES_TRY={"monthly":99,"annual":799}   # genel bakıştaki tahmini aylık gelir için
-# ADMIN_ALLOWED_IPS=...
+# ADMIN_ALLOWED_IPS=...              # virgüllü; doluysa (üretim) giriş, davet, yenileme dahil tüm admin uçları yalnız bu IP'lere açık
+# ADMIN_AUTH_RATE_LIMIT_MAX=5        # IP + hesap başına 15 dk'da hatalı giriş; ayrıca IP başına toplam 30
 # ADMIN_BACKUP_DIR=./backups/admin
 # ADMIN_BACKUP_RETENTION_DAYS=30   # 0/boş = süresi dolan yedekler silinmez
 ```
@@ -1125,7 +1127,7 @@ Statik HTML/CSS/JS — uygulama indirme, SSS, KVKK. Domain: `aidatpanel.com`. Ad
 | Landing | `aidatpanel.com` → `/home/aidatpanel/htdocs/aidatpanel.com` |
 | Landing script | `bash web/scripts/deploy.sh` (`.well-known` varsayılan hariç) |
 | Admin UI | `admin.aidatpanel.com` → `/home/aidatpanel-admin/htdocs/admin.aidatpanel.com` |
-| Admin PM2 | `aidat-admin` (kullanıcı `aidatpanel-admin`, port 4300) |
+| Admin PM2 | `aidat-admin` (kullanıcı `aidatpanel-admin`, canlıda port 4250; kod varsayılanı 4300) |
 | Admin script | `bash adminpanel/scripts/deploy.sh` |
 | Config | Her site: `*/scripts/deploy.config.example.json` → `deploy.local.json` (gitignore) |
 

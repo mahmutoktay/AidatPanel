@@ -63,22 +63,26 @@ import {
 } from "../controllers/adminController.js";
 import {
   adminAuthMiddleware,
+  adminIpAllowlist,
   requirePermission,
   maskPiiForRestrictedRoles,
 } from "../middlewares/adminAuthMiddleware.js";
 import { PERMISSIONS as P } from "../constants/adminPermissions.js";
-import { adminAuthLimiter } from "../middlewares/adminRateLimitMiddleware.js";
+import { adminAuthLimiter, adminAuthIpLimiter, adminRefreshLimiter } from "../middlewares/adminRateLimitMiddleware.js";
 import { strictLimiter } from "../middlewares/rateLimitMiddleware.js";
 import { validate } from "../middlewares/validateMiddleware.js";
 import { adminSchemas } from "../validators/adminSchemas.js";
 
 const router = express.Router();
 
-router.post("/auth/login", adminAuthLimiter, validate(adminSchemas.login), adminLogin);
-router.post("/auth/login/totp", adminAuthLimiter, validate(adminSchemas.loginTotp), adminLoginTotp);
-router.post("/auth/refresh", validate(adminSchemas.refresh), adminRefresh);
-router.get("/auth/invite/:token", adminAuthLimiter, getInvite);
-router.post("/auth/invite/accept", adminAuthLimiter, validate(adminSchemas.acceptInvite), acceptInvite);
+router.use(adminIpAllowlist);
+
+const loginLimiters = [adminAuthIpLimiter, adminAuthLimiter];
+router.post("/auth/login", loginLimiters, validate(adminSchemas.login), adminLogin);
+router.post("/auth/login/totp", loginLimiters, validate(adminSchemas.loginTotp), adminLoginTotp);
+router.post("/auth/refresh", adminRefreshLimiter, validate(adminSchemas.refresh), adminRefresh);
+router.get("/auth/invite/:token", loginLimiters, getInvite);
+router.post("/auth/invite/accept", loginLimiters, validate(adminSchemas.acceptInvite), acceptInvite);
 
 router.use(adminAuthMiddleware);
 router.use(maskPiiForRestrictedRoles);

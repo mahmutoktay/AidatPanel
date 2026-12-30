@@ -27,6 +27,7 @@ import { apiLimiter } from "./src/middlewares/rateLimitMiddleware.js";
 import { errorHandler, notFoundHandler } from "./src/middlewares/errorHandler.js";
 import { logger, requestLogger } from "./src/config/logger.js";
 import { assertEnv } from "./src/config/env.js";
+import { TRUST_PROXY, listenHost } from "./src/config/network.js";
 import { e2eProductionWarning } from "./src/config/e2e.js";
 import { recoverStuckDekontPipelines } from "./src/services/dekontVerificationService.js";
 import { attachWebSocketServer } from "./src/realtime/wsGateway.js";
@@ -46,9 +47,8 @@ import {
 
 const app = express();
 
-// Trust proxy - reverse proxy (nginx, Cloudflare) arkasında çalışırken gerekli
-// Express-rate-limit X-Forwarded-For header'ını doğru şekilde okuyabilsin
-app.set('trust proxy', 1);
+// Reverse proxy (nginx) ve admin panel arkasında gerçek istemci IP'si [SEC-12]
+app.set("trust proxy", TRUST_PROXY);
 
 const port = process.env.PORT || 4200;
 
@@ -71,11 +71,11 @@ app.use(cors({
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
-// Rate Limiting - Tüm API'ler için 15 dakikada 100 istek
+// Rate limiting: kişi (geçerli belirteç) veya IP başına. Admin belirteci çerezde geldiği için cookieParser önce.
+app.use(cookieParser());
 app.use("/api/v1", apiLimiter);
 
 // BODY PARSING MIDDLEWARE'I
-app.use(cookieParser());
 app.use(express.json());
 
 // Request logging — development'da pretty print, production'da JSON stdout
@@ -150,8 +150,10 @@ async function bootstrap() {
   await ensureDekontStorageDirs();
   await fs.promises.mkdir("uploads/avatars", { recursive: true });
   await fs.promises.mkdir("uploads/tickets", { recursive: true });
-  server = app.listen(port, () => {
-    logger.info("Server started", { port });
+  const host = listenHost();
+  server = app.listen({ port, host }, (err) => {
+    if (err) throw err;
+    logger.info("Server started", { port, host: host ?? "*" });
   });
   realtime = attachWebSocketServer(server);
   recoverStuckDekontPipelines().catch((err) =>

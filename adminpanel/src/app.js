@@ -29,6 +29,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = process.env.ADMIN_PORT || 4300;
 
+// nginx'in ilettiği gerçek istemci IP'si; yalnız aynı makineden gelen X-Forwarded-For'a güvenilir. [SEC-12]
+app.set("trust proxy", "loopback");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
@@ -88,6 +90,9 @@ app.get("/reports/residents", keepQuery("/search"));
 
 app.use((req, res) => res.status(404).render("pages/not-found", { title: "Sayfa bulunamadı" }));
 
-app.listen(port, () => {
+// Üretimde panele yalnız nginx üzerinden ulaşılır.
+const host = process.env.ADMIN_HOST || (process.env.NODE_ENV === "production" ? "127.0.0.1" : undefined);
+app.listen({ port, host }, (err) => {
+  if (err) throw err;
   console.log(`Admin panel http://localhost:${port}`);
 });

@@ -1,4 +1,4 @@
-import { adminApi, cookieHeader } from "../services/apiClient.js";
+import { adminApi, api, clientContext } from "../services/apiClient.js";
 import { sessionCookieOptions } from "./csrf.js";
 
 const ACCESS_MAX_AGE = 15 * 60 * 1000;
@@ -21,7 +21,7 @@ async function tryRefresh(req, res) {
   const result = await adminApi("/auth/refresh", {
     method: "POST",
     body: { refreshToken },
-    userAgent: req.get("user-agent"),
+    ...clientContext(req),
   });
   // Başka sekme aynı anda yeniledi: tarayıcıda yeni çerezler zaten var; oturumu düşürme. [NEW-3]
   if (result.status === 409) return "race";
@@ -47,7 +47,7 @@ export async function requireAdminSession(req, res, next) {
 
   if (!req.cookies?.admin_token && !req.cookies?.admin_refresh) return toLogin();
 
-  let me = req.cookies?.admin_token ? await adminApi("/auth/me", { cookies: cookieHeader(req) }) : { status: 401 };
+  let me = req.cookies?.admin_token ? await api(req, "/auth/me") : { status: 401 };
   if (me.status === 401) {
     const refreshed = await tryRefresh(req, res);
     if (refreshed === "race") {
@@ -71,7 +71,7 @@ export async function requireAdminSession(req, res, next) {
       }
       return toLogin();
     }
-    if (refreshed) me = await adminApi("/auth/me", { cookies: cookieHeader(req) });
+    if (refreshed) me = await api(req, "/auth/me");
   }
   if (me.fetchError) {
     res.status(503);

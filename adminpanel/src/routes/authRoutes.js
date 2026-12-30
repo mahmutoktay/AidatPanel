@@ -1,5 +1,5 @@
 import express from "express";
-import { adminApi, api, apiMessage, cookieHeader } from "../services/apiClient.js";
+import { adminApi, api, apiMessage, clientContext, cookieHeader } from "../services/apiClient.js";
 import { sessionCookieOptions } from "../middleware/csrf.js";
 import { setSessionCookies, clearSessionCookies } from "../middleware/requireAdminSession.js";
 
@@ -38,7 +38,7 @@ router.post("/login", async (req, res) => {
   const result = await adminApi("/auth/login", {
     method: "POST",
     body: { email, password: req.body.password || "" },
-    userAgent: req.get("user-agent"),
+    ...clientContext(req),
   });
 
   if (!result.ok) {
@@ -68,7 +68,7 @@ router.post("/login/totp", async (req, res) => {
   const body = recovery
     ? { challengeToken, recoveryCode: String(req.body.recoveryCode || "").trim() }
     : { challengeToken, code: String(req.body.code || "").replace(/\s/g, "") };
-  const result = await adminApi("/auth/login/totp", { method: "POST", body, userAgent: req.get("user-agent") });
+  const result = await adminApi("/auth/login/totp", { method: "POST", body, ...clientContext(req) });
 
   if (!result.ok) {
     if (result.status === 401 && /yeniden giriş/i.test(result.json?.message || "")) {
@@ -83,7 +83,7 @@ router.post("/login/totp", async (req, res) => {
 });
 
 router.get("/invite/:token", async (req, res) => {
-  const result = await adminApi(`/auth/invite/${encodeURIComponent(req.params.token)}`);
+  const result = await adminApi(`/auth/invite/${encodeURIComponent(req.params.token)}`, clientContext(req));
   if (!result.ok) {
     return renderAuth(res, "invite-invalid", { title: "Bağlantı geçersiz", error: apiMessage(result, "Bu bağlantı geçersiz.") }, result.status || 410);
   }
@@ -93,7 +93,7 @@ router.get("/invite/:token", async (req, res) => {
 router.post("/invite/:token", async (req, res) => {
   const token = req.params.token;
   const { name, password, passwordConfirm } = req.body;
-  const info = await adminApi(`/auth/invite/${encodeURIComponent(token)}`);
+  const info = await adminApi(`/auth/invite/${encodeURIComponent(token)}`, clientContext(req));
   if (!info.ok) {
     return renderAuth(res, "invite-invalid", { title: "Bağlantı geçersiz", error: apiMessage(info, "Bu bağlantı geçersiz.") }, 410);
   }
@@ -103,7 +103,7 @@ router.post("/invite/:token", async (req, res) => {
   const result = await adminApi("/auth/invite/accept", {
     method: "POST",
     body: { token, name: name || undefined, password },
-    userAgent: req.get("user-agent"),
+    ...clientContext(req),
   });
   if (!result.ok) {
     return renderAuth(res, "invite", { title: "Hesabınızı oluşturun", invite: info.json.data, token, name, error: apiMessage(result) }, 400);

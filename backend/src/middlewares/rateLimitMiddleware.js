@@ -1,6 +1,7 @@
 import rateLimit from "express-rate-limit";
 import { isE2E as isE2EEnabled } from "../config/e2e.js";
 import { authRouteKey } from "../utils/authRateLimitKey.js";
+import { apiRateLimitKey } from "../utils/apiRateLimitKey.js";
 import {
   API_WINDOW_MS,
   API_MAX_REQUESTS,
@@ -23,12 +24,6 @@ import {
 const isProduction = process.env.NODE_ENV === "production";
 const isE2E = isE2EEnabled();
 
-/// Kullanıcı bazlı rate limit key: authenticated ise userId, yoksa IP.
-/// Böylece aynı WiFi'daki birden çok kullanıcı birbirini etkilemez.
-function userOrIpKey(req) {
-  return req.user?.id || req.ip;
-}
-
 const apiMaxRequests =
   Number(process.env.API_RATE_LIMIT_MAX) ||
   (isE2E ? 0 : isProduction ? API_MAX_REQUESTS : 5000);
@@ -42,7 +37,7 @@ const apiMaxRequests =
 export const apiLimiter = rateLimit({
   windowMs: API_WINDOW_MS,
   max: apiMaxRequests,
-  keyGenerator: userOrIpKey,
+  keyGenerator: apiRateLimitKey,
   skip: () => isE2E || (!isProduction && apiMaxRequests === 0),
   message: {
     success: false,
@@ -181,11 +176,12 @@ export const inviteAttemptLimiter = rateLimit({
 });
 
 /**
- * Strict rate limiter — hassas işlemler (şifre sıfırlama, vs.)
+ * Strict rate limiter — hassas işlemler (şifre sıfırlama, vs.). Admin panelde admin başına, diğer uçlarda IP başına.
  */
 export const strictLimiter = rateLimit({
   windowMs: STRICT_WINDOW_MS,
   max: STRICT_MAX_REQUESTS,
+  keyGenerator: (req) => (req.admin ? `admin:${req.admin.id}` : req.ip),
   message: {
     success: false,
     message: "Bu işlem için saatlik limit aşıldı. Lütfen daha sonra tekrar deneyin.",
