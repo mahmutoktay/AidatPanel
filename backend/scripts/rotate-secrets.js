@@ -42,7 +42,7 @@ const { values: opts, positionals } = parseArgs({
   },
 });
 const [command, ...rest] = positionals;
-const SETTABLE = ["NODE_ENV", "API_RATE_LIMIT_MAX", "OTP_RATE_LIMIT_MAX"];
+const SETTABLE = ["NODE_ENV", "API_RATE_LIMIT_MAX", "OTP_RATE_LIMIT_MAX", "RESEND_FROM_EMAIL"];
 
 const envPath = path.resolve(opts.env);
 const readEnv = (file = envPath) => parse(fs.readFileSync(file));

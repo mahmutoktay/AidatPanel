@@ -25,7 +25,8 @@ async function main() {
     return;
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  // Maliyet 12: giriş süresi olmayan hesaptaki sahte hash ile aynı kalır (adminAuthService). [NEW-4]
+  const passwordHash = await bcrypt.hash(password, 12);
   const admin = await prisma.adminUser.create({
     data: {
       email,
