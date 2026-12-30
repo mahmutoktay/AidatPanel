@@ -2,9 +2,11 @@
 
 > Her oturumda otomatik okunur (CLAUDE.md içinden). Kısa tut: 80 satırı geçerse eski günlük kayıtlarını `docs/progress-arsiv.md`'ye taşı.
 
-**Son güncelleme:** 2026-12-29 · **Dal:** `main` (tek dal)
+**Son güncelleme:** 2026-12-30 · **Dal:** `main` (tek dal)
 
 ## Şu an
+
+**2026-12-30 (izin testleri, SEC-10/12, canlı adımlar):** Kullanıcı bu üç iş için testler geçtikçe canlıya alma ve CloudPanel/Resend/Cloudflare/RevenueCat tarayıcı yetkisi verdi (push yok). Admin rol/izin testleri yazıldı, açık çıkmadı. Gerçek istemci IP'si ve kişi başına limitler canlıda (264b333; geri dönüş `/root/pre-sec12-20261230-2053`). İlk Süper Admin açıldı. **Oturum bekleyenler:** nginx (CloudPanel), Resend + `aidatpanel.com` DNS'i, RevenueCat webhook. Backend 753/753, panel 74/74.
 
 **2026-12-29 (SEC-26 sır yenileme):** Kullanıcı yalnız bu iş için ssh yetkisi verdi. Canlıda JWT + admin sırları ve veritabanı şifresi yenilendi, `NODE_ENV=production` oldu; eski sırların reddedildiği API'ye sorularak doğrulandı. Tüm oturumlar kapandı. Önce SEC-27 (yenileme hız sınırı ortak kovadaydı) canlıya alındı. Mobil UX-42 kodda düzeldi, yeni AAB bekliyor. Sızan dosyada yalnız `DATABASE_URL`, iki JWT sırrı, RevenueCat webhook sırrı ve keystore **şifreleri** vardı; `.jks`, Resend, Twilio, Firebase sızmadı. Kalan: webhook sırrı ve keystore şifresi. Yedek: `/root/aidatpanel-db-yedek/pre-sec26-20261228-2333.dump`.
 
@@ -22,15 +24,15 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 
 1. Donanım: memtest86+ (en az 1 tam tur), BIOS'ta XMP/EXPO ve hız aşırtmayı kapatıp tekrar dene; sonra `sudo btrfs scrub start -B /home` ve canlı USB'den `btrfs check --readonly`. Düzelmeden sürüm derlemesi alma.
 2. 0.6.15 AAB + APK: `key.properties`'i geri koy, `flutter clean && flutter build appbundle --release && flutter build apk --release` (Flutter 3.47.9, JDK 21). Sürüm `0.6.15+2000000027`, notlar `docs/surum-notlari/0.6.15.md`. Çıktıyı `apksigner verify` ile doğrula.
-3. Verifier açıkları: NEW-8 (ortak IP yüzünden ekip kilidi, `ADMIN_ALLOWED_IPS` davet/refresh'te yok) SEC-12 ile; admin middleware/route izin testleri (TST); TOTP son sayacı kalıcı değil (şema değişikliği gerekir).
-4. Önceki liste: SEC-10/SEC-12 (nginx topolojisi), ARC-05 (bölen kuralı bekleniyor), DEP-02, DEP-01 kalanı, ARC-12/13/17/19, TST-04/08/10/11, SEC-24, DOC-02, DEP-08/13, DEP-16, ERR-36 (backend hata kodu alanı), UX-39.
+3. SEC-10/SEC-12 kalanı: CloudPanel'de `admin` vhost'una Cloudflare `real_ip`, `api` vhost'unda `/api/v1/admin` dışarıya 404. TOTP son sayacı kalıcı değil (şema değişikliği gerekir).
+4. Önceki liste: ARC-05 (bölen kuralı bekleniyor), DEP-02, DEP-01 kalanı, ARC-12/13/17/19, TST-04/08/10/11, SEC-24, DOC-02, DEP-08/13, DEP-16, ERR-36 (backend hata kodu alanı), UX-39.
 
 ## Onay bekleyenler (köklü değişiklikler)
 
 | ID | Durum |
 |---|---|
 | ADM-01 (rol/TOTP/oturum, migration `20261217010000`) | kullanıcı onayladı, uygulandı (DECISIONS #7) |
-| ARC-21 backend, SEC-10/12, DEP-01 kalanı | onaylandı, uygulanmadı |
+| ARC-21 backend, DEP-01 kalanı | onaylandı, uygulanmadı |
 | ARC-05 | onaylandı, **kural bekleniyor** |
 | ERR-36 (API'ye hata kodu alanı) | sorulmadı |
 | SEC-09, SEC-15 | onaylanmadı |
@@ -47,7 +49,7 @@ Aynı zip dosyası (resmî SHA-256 ile birebir) her açılışta farklı yerlerd
 - [ ] **Donanım** (yukarıda). Bozuk geçici dizinler silinebilir (düzeldikten sonra): `~/.local/share/aidatpanel-gradle` (tamamı) ve `~/.gradle/wrapper/dists/gradle-8.14-all` (bozuk jar'lar var; Gradle yeniden indirir).
 - [ ] **Flutter genel ayarı:** derleme için `flutter config --jdk-dir=~/.local/jdk-21` yazıldı (önceden Android Studio JBR/Java 25 seçiliyordu ve Gradle 8.14 ile çalışmıyordu). Geri almak: `flutter config --jdk-dir=`.
 - [ ] **AAB/APK 0.6.15** (Sıradaki işler 2) ve isteğe bağlı Play dahili test yüklemesi.
-- [ ] **Süper Admin yok:** canlı `AdminUser` tablosu boş (2026-12-29), panele kimse giremez. VPS'te API dizininde `node scripts/seed-admin.js` (`ADMIN_SEED_*` `.env`'de), sonra ilk girişte iki adımlı doğrulamayı kur, 10 kurtarma kodunu sakla, ekibi **Ekip → Davet** ile ekle.
+- [ ] **Süper Admin ilk giriş:** hesap Gmail adresinle açıldı. Geçici şifre VPS'te `/root/admin-ilk-sifre`. Panele gir, iki adımlı doğrulamayı kur, 10 kurtarma kodunu sakla, şifreyi değiştir, dosyayı sil; ekibi **Ekip → Davet** ile ekle.
 - [ ] **QA veritabanı:** VPS'te `aidatpanel_qa` DB ve aynı adlı rol (test verisi + 3 QA Süper Admin). İşin bitince: `sudo -u postgres dropdb aidatpanel_qa && sudo -u postgres dropuser aidatpanel_qa`.
 - [ ] **Deploy kontrolü:** admin panele gir, iki adımlı doğrulamayı kur. Sorun yoksa birkaç gün sonra `/root/*-pre-0615`, `.env.bak-pre-0615` ve eski dump'ları temizle.
 - [ ] **SEC-06 geçişi:** `LEGACY_PUBLIC_UPLOADS=true` eklendi; yeni AAB yaygınlaşınca kaldır. nginx'te `/uploads/` için ayrı `location` varsa kapat.

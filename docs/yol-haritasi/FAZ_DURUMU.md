@@ -374,6 +374,8 @@ Play Console «Optimizasyon ekleme / kod karartma» için `prodRelease` R8 açı
 - [x] Admin panel çoklu yönetici: 4 rol, davet, TOTP (Süper Admin zorunlu), oturum yönetimi, hesap kilidi (ADM-01)
 - [x] Admin istatistikleri: dönem karşılaştırmalı KPI, aktivasyon hunisi, tahsilat, dekont/talep sağlığı, sistem durumu, müşteri sağlık puanı, CSV (ADM-02)
 - [x] Admin panel yeniden tasarım: açık/koyu tema, komut paleti, dikkat şeridi, dar ekranda kart tablolar (ADM-03, ADM-04)
+- [x] Admin rol/izin testleri (55 uç × 4 rol) ve kişi başına limitler (2026-12-30; SEC-10, SEC-12, ADM-07)
+- [ ] nginx: Cloudflare gerçek IP'si ve admin API'sinin dışarıya kapatılması (SEC-10, SEC-12)
 - [ ] Cihazda görsel kontrol (1.3× yazı ölçeği, koyu tema) ve Play dahili test yüklemesi
 
 ---

@@ -82,7 +82,8 @@ Eski adresler 301 ile yönlenir: `/growth` → `/subscriptions`, `/reports/dekon
 - CSRF: double-submit token (`admin_csrf` çerezi + formlarda gizli `_csrf` alanı, fetch'te `X-CSRF-Token`); eşleşmeyen POST 403. Yeni her `method="post"` form `<input type="hidden" name="_csrf" value="<%= csrfToken %>">` içermeli [SEC-11]. Kontrol: `cd adminpanel && node --test tests/*.test.js`
 - Çerezler üretimde `Secure` (HTTP üzerinden erişiliyorsa `ADMIN_COOKIE_SECURE=false`). CSP yalnız `self` betik kaynağına izin verir; `unsafe-inline`/`unsafe-eval` Alpine için kalır.
 - `next` parametresi yalnız panel içi yollara yönlendirir (açık yönlendirme yok).
-- Bilinen sınır: oturumlarda görünen IP admin panel sunucusunun IP'si (SEC-12/ADM-05).
+- İstemci IP'si: panel tarayıcının IP'sini API'ye `X-Forwarded-For` ile iletir (`apiClient.js` `clientContext`). API'yi çağıran yeni kod `api(req, …)` kullanmalı; yoksa limitler ve oturum listesi yanlış IP görür (`tests/client-ip.test.js`).
+- Giriş limiti: IP + hesap başına 15 dk'da 5, IP başına toplam 30 hatalı deneme.
 - Web panelinden DB **geri yükleme yok**: SSH `backend/scripts/restore-db.sh`
 
 ## 7. Performans
@@ -95,7 +96,7 @@ Eski adresler 301 ile yönlenir: `/growth` → `/subscriptions`, `/reports/dekon
 
 - **API:** `bash backend/scripts/deploy.sh` (admin route'ları dahil; PM2 `aidapanel-api`)
 - **UI:** `bash adminpanel/scripts/deploy.sh` → `/home/aidatpanel-admin/htdocs/admin.aidatpanel.com`
-  - PM2 süreç: `aidat-admin` (kullanıcı `aidatpanel-admin`, port 4300)
+  - PM2 süreç: `aidat-admin` (kullanıcı `aidatpanel-admin`, canlıda port 4250; kod varsayılanı 4300)
   - Config: `adminpanel/scripts/deploy.config.example.json` → `deploy.local.json`
   - `.env` üzerine yazılmaz; log: `bash adminpanel/scripts/deploy.sh --logs`
 - **Env (panel):** `ADMIN_API_BASE`, `ADMIN_PORT`, `ADMIN_COOKIE_SECURE`. **Env (backend):** `ADMIN_JWT_SECRET`, `ADMIN_PANEL_URL`, `ADMIN_TOTP_ENC_KEY`, `ADMIN_PLAN_PRICES_TRY`, `ADMIN_BACKUP_DIR`

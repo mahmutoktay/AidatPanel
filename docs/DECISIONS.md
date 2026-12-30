@@ -2,6 +2,19 @@
 
 > Kısa karar kayıtları (ADR). En yeni en üstte. Bir karar değişirse eskisini silme, "Yerini aldı: #N" ekle.
 
+## #9: İstemci IP'si zinciri ve kişi başına limitler (2026-12-30)
+
+- **Tarih:** 2026-12-30
+- **Durum:** kabul edildi (SEC-10/SEC-12 onayı #5; canlıya alma yetkisi kullanıcıdan, yalnız bu iş için)
+- **Bağlam:** API admin panelden gelen herkesi panel sunucusunun IP'siyle görüyordu: 5 hatalı giriş tüm ekibi kilitliyor, oturum listesi yanlış IP gösteriyordu. Genel limit kimlik doğrulamadan önce çalıştığı için hep IP'ye göre sayıyordu.
+- **Karar:**
+  - API ve panel yalnız aynı makineden gelen `X-Forwarded-For`'a güvenir (`trust proxy: loopback`) ve üretimde 127.0.0.1 dinler. Panel istemci IP'sini API'ye iletir. Ayrı bir paylaşılan sır eklenmedi.
+  - Cloudflare yalnız `admin` için kullanılıyor; gerçek IP nginx'te `CF-Connecting-IP` ile, yalnız Cloudflare aralıklarından alınır.
+  - Genel limit, imzası geçerli belirteçte kişiye göre sayar; veritabanına gidilmez.
+  - Admin girişi IP + hesap başına 5, IP başına toplam 30; yenileme ayrı sayılır.
+- **Sonuçlar:** Cloudflare aralıkları değişirse `admin` vhost'u güncellenmeli. Panel başka bir makineye taşınırsa bu güven modeli değişmeli.
+- **İlgili:** SEC-10, SEC-12, ADM-05, ADM-07
+
 ## #8: Sızan sırlarda sert geçiş (2026-12-29)
 
 - **Tarih:** 2026-12-29

@@ -63,8 +63,9 @@ Prisma 7 + PostgreSQL; 28 model, 11 enum, 30 migrasyon. Ana ilişkiler:
 - **Token:** access JWT 15 dk (`{id, role, rv, sid}`), refresh 30 gün. Çıkışta `User.refreshTokenVersion` artar; `rv` uyuşmazsa refresh geçersiz. `UserSession.lastTokenHash` (SHA-256) refresh tekrar kullanımını (replay) yakalar. Mobil 401'de `token_refresh_service.dart` ile yeniler; token'lar yalnızca `flutter_secure_storage`'da.
 - **Roller:** `roleMiddleware.js` ile route bazlı (`MANAGER` / `RESIDENT`). `deletedAt` dolu kullanıcı reddedilir.
 - **Kaynak kapsamı:** her yönetici işlemi `assertManagerOwnsBuilding/Site/Expense/SiteExpense`, sakin işlemi `assertResidentOwnsApartment`, talep erişimi `assertCanAccessTicket` ile kontrol edilir (`src/utils/access.js`). Başka yöneticinin kaynağı 404/403 döner.
-- **Admin:** ayrı `AdminUser` + `ADMIN_JWT_SECRET`; `adminAuthMiddleware.js`, ayrı rate limit, isteğe bağlı `ADMIN_ALLOWED_IPS`. Admin paneli token'ları `admin_token`/`admin_refresh` çerezlerinde tutar.
-- **Rate limit:** `rateLimitMiddleware.js`: genel API, `/auth`, OTP, hassas uçlar, dekont yükleme; `adminRateLimitMiddleware.js` admin için. Üretim değerleri yalnızca `NODE_ENV=production`'da.
+- **Admin:** ayrı `AdminUser` + `ADMIN_JWT_SECRET`; `adminAuthMiddleware.js`, ayrı rate limit, isteğe bağlı `ADMIN_ALLOWED_IPS` (tüm `/admin` uçları). Rol/izin matrisi `__tests__/adminRoutesPermissions.test.js`'te; yeni admin ucu oraya da yazılmalı. Admin paneli token'ları `admin_token`/`admin_refresh` çerezlerinde tutar.
+- **İstemci IP'si:** `config/network.js`; API ve panel yalnız aynı makineden gelen `X-Forwarded-For`'a güvenir (`trust proxy: loopback`) ve üretimde 127.0.0.1 dinler. Uygulama → nginx → API; admin: Cloudflare → nginx → panel → API (panel IP'yi `X-Forwarded-For` ile iletir).
+- **Rate limit:** `rateLimitMiddleware.js`: genel API (geçerli belirteçte kişi, yoksa IP başına; `utils/apiRateLimitKey.js`), `/auth`, OTP, hassas uçlar, dekont yükleme; `adminRateLimitMiddleware.js` admin için. Üretim değerleri yalnızca `NODE_ENV=production`'da.
 - **Mobil ek önlem:** `api.aidatpanel.com` için sertifika sabitleme (`certificate_pinning.dart`).
 
 ## Kritik akışlar
@@ -100,7 +101,7 @@ Dağıtım betikleri repoda mevcuttur ve yalnızca insan tarafından çalıştı
 | Birim | Betik | Hedef | Süreç |
 |---|---|---|---|
 | Backend | `backend/scripts/deploy.sh` | `api.aidatpanel.com` (CloudPanel Nginx reverse proxy → port 4200) | PM2 `aidapanel-api` (t harfi yok) |
-| Admin panel | `adminpanel/scripts/deploy.sh` | `admin.aidatpanel.com` (port 4300) | PM2 `aidat-admin` |
+| Admin panel | `adminpanel/scripts/deploy.sh` | `admin.aidatpanel.com` (Cloudflare → nginx → canlıda port 4250) | PM2 `aidat-admin` |
 | Landing | `web/scripts/deploy.sh` | `aidatpanel.com` (statik) | Süreç yok; `.well-known` varsayılan hariç, `--include-well-known` ile dahil |
 
 - Backend `.env`, `uploads/dekonts/` ve Firebase JSON'ları asla üzerine yazılmaz. Prisma şeması değişince sunucuda `npx prisma migrate deploy` gerekir.
